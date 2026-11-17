@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { ToastConfig } from '@cherrystudio/ui'
 import { loggerService } from '@logger'
+import type { AskUserQuestionOptimisticInputs } from '@renderer/components/chat/messages/tools/agent'
 import {
   isAskUserQuestionToolName,
   parseAskUserQuestionToolInput
@@ -167,7 +168,7 @@ export interface AgentChatRuntimeState {
   historyActions: ReturnType<typeof useAgentSessionParts>['historyActions']
   partsByMessageId: MessagePartRows
   streamingLayers: MessageStreamingLayers
-  optimisticAskUserQuestionInputsByToolCallId: Record<string, unknown>
+  optimisticAskUserQuestionInputsByToolCallId: AskUserQuestionOptimisticInputs
   isLoading: boolean
   hasOlder?: boolean
   loadOlder?: () => void
@@ -415,9 +416,8 @@ export function useAgentChatRuntimeState({
     () => ({ historyPartsByMessageId: historyPartsByMessageId, liveMessageIds }),
     [historyPartsByMessageId, liveMessageIds]
   )
-  const [optimisticAskUserQuestionInputsByToolCallId, setOptimisticAskUserQuestionInputsByToolCallId] = useState<
-    Record<string, unknown>
-  >({})
+  const [optimisticAskUserQuestionInputsByToolCallId, setOptimisticAskUserQuestionInputsByToolCallId] =
+    useState<AskUserQuestionOptimisticInputs>({})
 
   // Ref-guarded against <Activity> re-show: hide/show re-runs this effect with
   // an unchanged streamTopicId, and the fresh {} literal would defeat React's
@@ -469,12 +469,15 @@ export function useAgentChatRuntimeState({
     async (input: MessageToolApprovalInput) => {
       const { match, approved, reason, updatedInput } = input
       const approvalId = match.approvalId
-      const optimisticToolCallId = isAskUserQuestionApprovalResponse(input) ? match.toolCallId : undefined
+      const optimisticInput = isAskUserQuestionApprovalResponse(input)
+        ? parseAskUserQuestionToolInput(input.updatedInput)
+        : undefined
+      const optimisticToolCallId = optimisticInput ? match.toolCallId : undefined
 
-      if (optimisticToolCallId) {
+      if (optimisticToolCallId && optimisticInput) {
         setOptimisticAskUserQuestionInputsByToolCallId((current) => ({
           ...current,
-          [optimisticToolCallId]: input.updatedInput
+          [optimisticToolCallId]: optimisticInput
         }))
       }
 
