@@ -75,6 +75,7 @@ type AnthropicStreamEvent =
  * ```
  */
 export class AiSdkToAnthropicSse extends BaseStreamAdapter<AnthropicStreamEvent> {
+export class AiSdkToAnthropicSse extends BaseStreamAdapter<RawMessageStreamEvent, Message> {
   private readonly toClientToolName?: (toolName: string) => string
   private readonly captureReplay?: StreamAdapterOptions['captureReplay']
   /** Split cache writes from the cache-inclusive input total for Anthropic usage. */

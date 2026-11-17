@@ -5,7 +5,7 @@ import { loggerService } from '@logger'
 import { SseListener, type StreamListener } from '@main/ai/streamManager'
 import type { SerializedError } from '@shared/types/error'
 
-import type { ISseFormatter, IStreamAdapter } from './adapters'
+import type { ISseFormatter } from './adapters'
 import { StreamAdapterFactory } from './adapters'
 import { buildStreamErrorFrame, internalGatewayError } from './errors'
 import type { MessageConfig } from './gatewayRequest'
