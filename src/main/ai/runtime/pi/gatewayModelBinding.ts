@@ -80,25 +80,24 @@ export async function createPiGatewayModelBinding(
   // Native provider re-registration replaces its models and stream handler.
   const providerName =
     nativeProviders?.[0] ?? (sharedModels ? `cherry-gateway/${input.sessionId}/${randomUUID()}` : provider.id)
+  const definition: NonNullable<Parameters<ModelRuntime['registerProvider']>[1]['models']>[number] = {
+    id: modelId,
+    name: model.name,
+    reasoning: model.capabilities.includes(MODEL_CAPABILITY.REASONING) || model.reasoning !== undefined,
+    input: modalities,
+    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+    contextWindow: resolveAgentContextWindow(model),
+    maxTokens: model.maxOutputTokens ?? 8_192
+  }
+  // CherryIN can omit the signature delta on thinking blocks that must be replayed.
+  if (provider.id === 'cherryin' && api === 'anthropic-messages') definition.compat = { allowEmptySignature: true }
   const registration: Parameters<ModelRuntime['registerProvider']>[1] = {
     name: provider.name,
     api,
     baseUrl: 'http://cherry-runtime.invalid',
     // Native clients require a key even though object calls use Cherry's trusted execution path.
     apiKey: OBJECT_TRANSPORT_API_KEY,
-    models: [
-      {
-        id: modelId,
-        name: model.name,
-        reasoning: model.capabilities.includes(MODEL_CAPABILITY.REASONING) || model.reasoning !== undefined,
-        input: modalities,
-        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-        contextWindow: resolveAgentContextWindow(model),
-        maxTokens: model.maxOutputTokens ?? 8_192,
-        // CherryIN can omit the signature delta on thinking blocks that must be replayed.
-        ...(provider.id === 'cherryin' && api === 'anthropic-messages' ? { compat: { allowEmptySignature: true } } : {})
-      }
-    ],
+    models: [definition],
     streamSimple: (model, context, options) => {
       const output = createAssistantMessageEventStream()
       void (async () => {
