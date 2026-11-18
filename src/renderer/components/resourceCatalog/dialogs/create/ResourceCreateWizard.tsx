@@ -544,6 +544,8 @@ export function ResourceCreateWizard({
       }
     }
     try {
+      const avatar: Pick<ResourceCreateWizardValues, 'avatar' | 'avatarImage'> = { avatar: values.avatar }
+      if (kind === 'agent' && values.avatarImage) avatar.avatarImage = values.avatarImage
       const id = await onSubmit(payload)
       const image = values.avatarImage
       const saved = image && (kind === 'agent' || (await saveAssistantAvatar(id, image.data)))
