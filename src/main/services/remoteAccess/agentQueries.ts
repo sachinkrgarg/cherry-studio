@@ -105,8 +105,7 @@ export function getSession(sessionId: string): AgentSessionEntity {
 
 export type ProjectedPart = { part: AgentPart; text: string }
 
-function dataPart(partId: string, revision: string, name: string, value: unknown): ProjectedPart {
-  const text = JSON.stringify(value)
+function dataPart(partId: string, revision: string, name: string, text: string): ProjectedPart {
   return { part: { partId, revision, kind: 'data', name, content: contentOf(partId, revision, text) }, text }
 }
 
@@ -177,7 +176,12 @@ export function projectMessagePart(
   } else if (part.type === 'data-error') {
     const failure = toExecutionFailure(part.data as SerializedError, modelId ?? undefined)
     projected.push(
-      dataPart(partId, revision, 'data-error', { data: { message: failure.message, executionFailure: failure } })
+      dataPart(
+        partId,
+        revision,
+        'data-error',
+        JSON.stringify({ data: { message: failure.message, executionFailure: failure } })
+      )
     )
   } else if (part.type === 'file') {
     const metadata = readCherryMeta(part)?.remoteAttachment
@@ -199,10 +203,17 @@ export function projectMessagePart(
         }
       })
     } else
-      projected.push(dataPart(partId, revision, 'file', { mediaType: part.mediaType, filename: part.filename ?? null }))
+      projected.push(
+        dataPart(
+          partId,
+          revision,
+          'file',
+          JSON.stringify({ mediaType: part.mediaType, filename: part.filename ?? null })
+        )
+      )
   } else if (part.type !== 'step-start') {
     const { type, ...rest } = part as { type: string }
-    projected.push(dataPart(partId, revision, type, rest))
+    projected.push(dataPart(partId, revision, type, JSON.stringify(rest)))
   }
   return projected
 }
@@ -231,22 +242,22 @@ function toMessageMetadata(message: AgentSessionMessageEntity) {
   const usage = toMessageUsage(message.stats)
   const model = toMessageModel(message)
   const error = message.data.parts?.find((part) => part.type === 'data-error')
-  const identity: Pick<AgentMessage, 'messageId' | 'usage' | 'model'> = { messageId: message.id }
-  if (usage) Object.assign(identity, { usage })
-  if (model) Object.assign(identity, { model })
-  const state: Pick<AgentMessage, 'revision' | 'role' | 'status' | 'failure'> = {
+  return {
+    messageId: message.id,
+    ...(usage ? { usage } : {}),
+    ...(model ? { model } : {}),
     revision: revisionOf(message.updatedAt),
     role: message.role,
-    status: message.status
+    status: message.status,
+    ...(message.status === 'error'
+      ? {
+          failure: toExecutionFailure(
+            (error?.data as SerializedError) ?? { name: null, message: null, stack: null },
+            message.modelId ?? undefined
+          )
+        }
+      : {})
   }
-  if (message.status === 'error')
-    Object.assign(state, {
-      failure: toExecutionFailure(
-        (error?.data as SerializedError) ?? { name: null, message: null, stack: null },
-        message.modelId ?? undefined
-      )
-    })
-  return { ...identity, ...state }
 }
 
 export function toMessage(message: AgentSessionMessageEntity): AgentMessage {
