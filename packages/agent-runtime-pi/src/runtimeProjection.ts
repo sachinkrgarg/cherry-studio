@@ -74,6 +74,7 @@ export class PiProjection {
   constructor(
     readonly ref: Thread,
     private session: AgentSession,
+    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Queued projection work and ThreadFeed observer callbacks forward original rejection values to the runtime host.
     private readonly report: (error: unknown) => void,
     children: boolean
   ) {
@@ -418,6 +419,7 @@ export class PiProjection {
       })
   }
 
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Native tool_execution_update.partialResult is unconstrained; preserve it as preliminary output alongside completed native result envelopes.
   private result(update: ToolResultMessage | { toolCallId: string; partialResult: unknown }): void {
     const callId = update.toolCallId
     const address = this.calls.get(callId)
