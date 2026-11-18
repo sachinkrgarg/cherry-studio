@@ -228,22 +228,23 @@ export class AiSdkToOpenAiSse extends BaseStreamAdapter<OpenAiCompatibleChunk, O
   }
 
   private buildUsage(): NonNullable<ChatCompletion['usage']> {
-    return {
+    const usage: NonNullable<ChatCompletion['usage']> = {
       prompt_tokens: this.state.inputTokens,
       completion_tokens: this.state.outputTokens,
-      total_tokens: this.state.inputTokens + this.state.outputTokens,
-      ...(this.state.cacheReadTokens !== undefined || this.state.cacheWriteTokens !== undefined
-        ? {
-            prompt_tokens_details: {
-              ...(this.state.cacheReadTokens !== undefined ? { cached_tokens: this.state.cacheReadTokens } : {}),
-              ...(this.state.cacheWriteTokens !== undefined ? { cache_write_tokens: this.state.cacheWriteTokens } : {})
-            }
-          }
-        : {}),
-      ...(this.state.reasoningTokens !== undefined
-        ? { completion_tokens_details: { reasoning_tokens: this.state.reasoningTokens } }
-        : {})
+      total_tokens: this.state.inputTokens + this.state.outputTokens
     }
+    if (this.state.cacheReadTokens !== undefined || this.state.cacheWriteTokens !== undefined) {
+      const promptTokensDetails: NonNullable<NonNullable<ChatCompletion['usage']>['prompt_tokens_details']> & {
+        cache_write_tokens?: number
+      } = {}
+      if (this.state.cacheReadTokens !== undefined) promptTokensDetails.cached_tokens = this.state.cacheReadTokens
+      if (this.state.cacheWriteTokens !== undefined) promptTokensDetails.cache_write_tokens = this.state.cacheWriteTokens
+      usage.prompt_tokens_details = promptTokensDetails
+    }
+    if (this.state.reasoningTokens !== undefined) {
+      usage.completion_tokens_details = { reasoning_tokens: this.state.reasoningTokens }
+    }
+    return usage
   }
 
   private emitContentDelta(content: string): void {
