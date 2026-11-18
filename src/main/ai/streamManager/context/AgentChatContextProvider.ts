@@ -44,7 +44,7 @@ import type { ChatContextProvider, DispatchContext, PreparedDispatch } from './C
 import type { MainDispatchRequest } from './dispatch'
 
 function toReservedAgentUIMessage(row: AgentSessionMessageEntity): CherryUIMessage {
-  return {
+  const message: CherryUIMessage & { metadata: NonNullable<CherryUIMessage['metadata']> } = {
     id: row.id,
     role: row.role,
     parts: row.data.parts ?? [],
@@ -54,10 +54,11 @@ function toReservedAgentUIMessage(row: AgentSessionMessageEntity): CherryUIMessa
       modelId: row.modelId ?? undefined,
       messageSnapshot: row.messageSnapshot ?? undefined,
       delivery: row.delivery ?? undefined,
-      stats: row.stats ?? undefined,
-      ...(row.stats?.totalTokens ? { totalTokens: row.stats.totalTokens } : {})
+      stats: row.stats ?? undefined
     }
   }
+  if (row.stats?.totalTokens) message.metadata.totalTokens = row.stats.totalTokens
+  return message
 }
 
 export type ValidatedAgentDispatch = {
@@ -218,7 +219,25 @@ export class AgentChatContextProvider implements ChatContextProvider {
         ? !agentSessionMessageService.hasSessionMessages(sessionId, deliveryMessage.id)
         : !agentSessionMessageService.hasSessionMessages(sessionId)) ||
       (!session.isNameManuallyEdited && isLocalAgentPlaceholderTitle(session.name, () => localRuntime?.presetId))
-    return {
+    const messageSnapshot: MessageSnapshot = {
+      id: agent.id,
+      name: agent.name,
+      // Normalized effective avatar (mirrors renderer `getAgentAvatar`).
+      emoji: agent.configuration?.avatar?.trim() || '🤖'
+    }
+    if (agent.avatarFileId) messageSnapshot.avatarFileId = agent.avatarFileId
+    if (providerModel) {
+      messageSnapshot.model = {
+        id: providerModel.modelId,
+        name: modelName ?? providerModel.modelId,
+        provider: providerModel.providerId
+      }
+    } else {
+      messageSnapshot.nativeModel = {
+        runtime: localRuntime ? getLocalAgentProtocol(localRuntime.presetId) : 'local'
+      }
+    }
+    const validated: ValidatedAgentDispatch = {
       sessionId,
       parentMessageId,
       topicId: req.topicId,
@@ -232,32 +251,18 @@ export class AgentChatContextProvider implements ChatContextProvider {
       serviceTier: req.serviceTier ?? agent.configuration?.service_tier ?? 'standard',
       fastMode: req.fastMode,
       headless: isHeadless,
-      ...(permissionModeOverride ? { permissionModeOverride } : {}),
-      ...(authority.trustedNotifyChannels !== undefined
-        ? { trustedNotifyChannels: authority.trustedNotifyChannels }
-        : {}),
-      messageSnapshot: {
-        id: agent.id,
-        name: agent.name,
-        // Normalized effective avatar (mirrors renderer `getAgentAvatar`).
-        emoji: agent.configuration?.avatar?.trim() || '🤖',
-        ...(agent.avatarFileId ? { avatarFileId: agent.avatarFileId } : {}),
-        ...(providerModel
-          ? {
-              model: {
-                id: providerModel.modelId,
-                name: modelName ?? providerModel.modelId,
-                provider: providerModel.providerId
-              }
-            }
-          : { nativeModel: { runtime: localRuntime ? getLocalAgentProtocol(localRuntime.presetId) : 'local' } })
-      },
+      messageSnapshot,
       userMessageId: deliveryMessage?.id ?? uuidv7(),
       userMessageParts,
-      ...(deliveryMessage ? { deliveryMessage } : {}),
-      ...(unsent && { resendUnsent: { id: unsent.id, updatedAt: unsent.updatedAt } }),
       shouldAutoNameInitialTurn
     }
+    if (permissionModeOverride) validated.permissionModeOverride = permissionModeOverride
+    if (authority.trustedNotifyChannels !== undefined) {
+      validated.trustedNotifyChannels = authority.trustedNotifyChannels
+    }
+    if (deliveryMessage) validated.deliveryMessage = deliveryMessage
+    if (unsent) validated.resendUnsent = { id: unsent.id, updatedAt: unsent.updatedAt }
+    return validated
   }
 
   persistDispatchTx(
