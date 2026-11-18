@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 
 import type { ToastConfig } from '@cherrystudio/ui'
 import { loggerService } from '@logger'
-import type { AskUserQuestionOptimisticInputs } from '@renderer/components/chat/messages/tools/agent'
 import {
   isAskUserQuestionToolName,
   parseAskUserQuestionToolInput
@@ -313,18 +312,21 @@ export function useAgentChatRuntimeState({
   const { activeExecutions, stop, projection } = useChatWithHistory(streamTopicId, refresh)
   const ensureConversation = useCallback(() => ({ topicId: sessionTopicId }), [sessionTopicId])
   const buildStreamRequest = useCallback(
-    (input: AgentTurnInput, conversation: { topicId: string }): AiStreamOpenRequest => ({
-      trigger: 'submit-message',
-      topicId: conversation.topicId,
-      userMessageParts: getAgentTurnParts(input),
-      reasoningEffort: input.options?.body?.reasoningEffort,
-      serviceTier: input.options?.body?.serviceTier,
-      ...(input.options?.body?.fastMode === true ? { fastMode: true } : {}),
-      ...(input.options?.body?.followUp === true ? { followUp: true } : {}),
-      ...(input.options?.body?.resendUnsentMessageId
-        ? { resendUnsentMessageId: input.options.body.resendUnsentMessageId }
-        : {})
-    }),
+    (input: AgentTurnInput, conversation: { topicId: string }): AiStreamOpenRequest => {
+      const request: AiStreamOpenRequest = {
+        trigger: 'submit-message',
+        topicId: conversation.topicId,
+        userMessageParts: getAgentTurnParts(input),
+        reasoningEffort: input.options?.body?.reasoningEffort,
+        serviceTier: input.options?.body?.serviceTier
+      }
+      if (input.options?.body?.fastMode === true) request.fastMode = true
+      if (input.options?.body?.followUp === true) request.followUp = true
+      if (input.options?.body?.resendUnsentMessageId) {
+        request.resendUnsentMessageId = input.options.body.resendUnsentMessageId
+      }
+      return request
+    },
     []
   )
   const { send } = useConversationTurnController<AgentTurnInput, { topicId: string }>({
