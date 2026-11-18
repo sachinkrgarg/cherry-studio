@@ -3763,11 +3763,11 @@ export class AgentSessionMessageService {
       }
 
       const delivery: AgentSessionDeliveryEnvelope = {
-        ...existing.delivery,
-        ...(options.outcome !== undefined ? { outcome: options.outcome } : {}),
-        ...(options.error !== undefined ? { error: options.error } : {}),
-        statusAt: new Date().toISOString()
+        ...existing.delivery
       }
+      if (options.outcome !== undefined) delivery.outcome = options.outcome
+      if (options.error !== undefined) delivery.error = options.error
+      delivery.statusAt = new Date().toISOString()
       const [row] = tx
         .update(sessionMessagesTable)
         .set({
