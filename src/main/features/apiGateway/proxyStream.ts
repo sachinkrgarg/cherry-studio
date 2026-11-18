@@ -50,7 +50,7 @@ async function startMessage(config: MessageConfig, release?: () => void): Promis
     const encoder = new TextEncoder()
     let startupState: StartupState = 'pending'
     let resolveStartup!: () => void
-    let rejectStartup!: (cause: unknown) => void
+    let rejectStartup!: (error: unknown) => void
     const startup = new Promise<void>((resolve, reject) => {
       resolveStartup = resolve
       rejectStartup = reject
@@ -69,11 +69,11 @@ async function startMessage(config: MessageConfig, release?: () => void): Promis
           bufferedFrames.length = 0
           resolveStartup()
         }
-        const fail = (cause: unknown) => {
+        const fail = (error: unknown) => {
           if (startupState !== 'pending') return
           startupState = 'failed'
           bufferedFrames.length = 0
-          rejectStartup(cause)
+          rejectStartup(error)
         }
         const abandon = () => {
           if (startupState !== 'pending') return
@@ -227,7 +227,7 @@ async function startMessage(config: MessageConfig, release?: () => void): Promis
   // Non-streaming: drive the adapter to accumulate state; respond with JSON at the end.
   // Terminal barrier: resolved on done/paused, rejected on error.
   let resolveDone!: () => void
-  let rejectDone!: (cause: unknown) => void
+  let rejectDone!: (error: unknown) => void
   const done = new Promise<void>((resolve, reject) => {
     resolveDone = resolve
     rejectDone = reject
