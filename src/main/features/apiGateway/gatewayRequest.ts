@@ -73,7 +73,7 @@ export interface MessageConfig {
   /** Raw request headers used only to validate Cherry-internal usage correlation. */
   requestHeaders?: Headers
   agentContext?: AgentGatewayContext
-  onError?: (error: unknown) => void
+  onError?: (cause: unknown) => void
   onComplete?: () => void
 }
 
@@ -88,8 +88,8 @@ export function readGatewayRequest(config: MessageConfig) {
   // model names that can never carry the gateway's providerId prefix — those requests
   // fail here by design (gemini-cli swallows them silently) and must not read as
   // gateway server errors in the logs.
-  const asClientError = (error: unknown): Error & { status: number } => {
-    const err = (error instanceof Error ? error : new Error(String(error))) as Error & { status: number }
+  const asClientError = (cause: unknown): Error & { status: number } => {
+    const err = (cause instanceof Error ? cause : new Error(String(cause))) as Error & { status: number }
     err.status = 400
     return err
   }
