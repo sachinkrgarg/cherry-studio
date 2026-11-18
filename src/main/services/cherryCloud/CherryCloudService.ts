@@ -40,6 +40,7 @@ import {
   type CherryCloudStatus
 } from '@shared/ipc/schemas/cherryCloud'
 import type { InputFor, WindowId } from '@shared/ipc/types'
+import type { Serializable } from '@shared/types/serializable'
 import { Sequencer } from '@shared/utils/async'
 
 import { cherryAccountCredentialStore } from './CherryAccountCredentialStore'
@@ -743,6 +744,7 @@ export class CherryCloudService extends BaseService {
     this.receiptReason = 'initial'
   }
 
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Endpoint fetch/schema failures and Promise.allSettled rejection reasons must become receipt errors while retaining the last successful value.
   private failedFact<T>(fact: CherryCloudEndpointFact<T>, error: unknown): CherryCloudEndpointFact<T> {
     const message = error instanceof Error ? error.message : String(error)
     return fact.freshness === 'unknown'
