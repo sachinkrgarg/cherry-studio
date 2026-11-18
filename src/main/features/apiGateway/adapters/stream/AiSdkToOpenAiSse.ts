@@ -408,12 +408,12 @@ export class AiSdkToOpenAiSse extends BaseStreamAdapter<OpenAiCompatibleChunk, O
     const message: OpenAiCompatibleMessage = {
       role: 'assistant',
       content,
-      refusal: null,
-      ...(reasoningContent ? { reasoning_content: reasoningContent } : {}),
-      ...(this.encryptedContent && { encrypted_content: this.encryptedContent }),
-      ...(this.reasoningDetails !== undefined ? { reasoning_details: this.reasoningDetails } : {}),
-      ...(toolCallsArray.length > 0 ? { tool_calls: toolCallsArray } : {})
+      refusal: null
     }
+    if (reasoningContent) message.reasoning_content = reasoningContent
+    if (this.encryptedContent) message.encrypted_content = this.encryptedContent
+    if (this.reasoningDetails !== undefined) message.reasoning_details = this.reasoningDetails
+    if (toolCallsArray.length > 0) message.tool_calls = toolCallsArray
 
     return {
       id: this.getMessageId(),
