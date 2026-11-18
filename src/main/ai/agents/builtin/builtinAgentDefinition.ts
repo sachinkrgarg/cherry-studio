@@ -115,4 +115,6 @@ export function loadBuiltinAgentDefaults(builtinRole: BuiltinAgentRole, language
   }
 
   return parseBuiltinAgentDefaults(builtinRole, definition)
+  if (definition.disabledTools) defaults.disabledTools = definition.disabledTools
+  return defaults
 }
