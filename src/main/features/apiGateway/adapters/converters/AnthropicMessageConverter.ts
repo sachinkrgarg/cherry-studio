@@ -1,13 +1,12 @@
+import { createHash } from 'node:crypto'
+
+import type { JSONSchema7 as JsonSchemaLike } from '@ai-sdk/provider'
 /**
  * Anthropic Message Converter
  *
  * Converts Anthropic Messages API format to AI SDK format.
  * Handles messages, tools, and special content types (images, thinking, tool results).
  */
-
-import { createHash } from 'node:crypto'
-
-import type { JSONSchema7 as JsonSchemaLike } from '@ai-sdk/provider'
 import type { ProviderOptions } from '@ai-sdk/provider-utils'
 import type {
   ImageBlockParam,
@@ -24,7 +23,11 @@ import { ENDPOINT_TYPE, type EndpointType, type Model } from '@shared/data/types
 import type { Provider } from '@shared/data/types/provider'
 import { isGemini3ModelId } from '@shared/utils/model'
 
-import type { ReasoningCacheReaders } from '../../reasoningCache'
+import type {
+  ReasoningCacheReaders,
+  ReasoningDetailUnion } from '../../openrouter'
+import type { IReasoningCache
+} from '../../reasoningCache'
 import type { IMessageConverter, StreamTextOptions } from '../interfaces'
 import { mapAnthropicThinkingToProviderOptions } from './providerOptionsMapper'
 
@@ -315,7 +318,7 @@ export class AnthropicMessageConverter implements IMessageConverter<MessageCreat
       // Gemini 3 rejects a replayed functionCall whose signature is missing; the
       // Anthropic wire format has nowhere to carry it, so restore it from the cache.
       const thoughtSignature = this.caches.googleReasoningCache?.get(`google-${toolCallId}`)
-      if (typeof thoughtSignature === 'string') {
+      if (thoughtSignature !== undefined) {
         options.google = { thoughtSignature }
       }
     }

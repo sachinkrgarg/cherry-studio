@@ -26,14 +26,55 @@ import type { createRetryableWrap } from '../runtime/aiSdk/retry/createRetryable
 import type { readRetryPolicy } from '../runtime/aiSdk/retry/retryPolicy'
 import type { AiStreamRequest } from '../types/requests'
 import type * as CustomFetchModule from '../utils/customFetch'
+import { makeAssistant } from './fixtures/assistant'
 import { makeModel } from './fixtures/model'
 import { makeProvider } from './fixtures/provider'
 
 type AiServicePrivate = {
-  generateTextWithMode: (...args: never[]) => Promise<unknown>
-  buildAgentParamsFor: (...args: never[]) => Promise<unknown>
-  resolveTransportFor: (...args: never[]) => Promise<unknown>
+  generateTextWithMode: InstanceType<typeof AiService>['generateTextWithMode']
+  buildAgentParamsFor: InstanceType<typeof AiService>['buildAgentParamsFor']
+  resolveTransportFor: InstanceType<typeof AiService>['resolveTransportFor']
   trackUsage: (...args: never[]) => void
+}
+
+type AgentParams = Awaited<ReturnType<AiServicePrivate['buildAgentParamsFor']>>
+
+function makeAgentParams(
+  overrides: Omit<Partial<AgentParams>, 'sdkConfig' | 'provider' | 'model' | 'assistant'> & {
+    sdkConfig?: Partial<AgentParams['sdkConfig']>
+    provider?: Parameters<typeof makeProvider>[0]
+    model?: Parameters<typeof makeModel>[0]
+    assistant?: Parameters<typeof makeAssistant>[0]
+  } = {}
+): AgentParams {
+  const { sdkConfig, provider, model, assistant, ...rest } = overrides
+  const apiModelId = sdkConfig?.modelId ?? 'test-model'
+  return {
+    tools: undefined,
+    plugins: [],
+    system: undefined,
+    options: {},
+    hookParts: [],
+    nativeFileSupport: { image: false, pdf: false, audio: false, video: false },
+    fileAttachments: [],
+    credentialReceipt: { attribution: 'unknown' },
+    ...rest,
+    sdkConfig: {
+      providerId: 'openai-compatible',
+      providerOptionsKey: 'openai',
+      providerSettings: {},
+      modelId: apiModelId,
+      ...sdkConfig
+    },
+    provider: makeProvider({ id: 'test-provider', name: 'Test Provider', ...provider }),
+    model: makeModel({
+      id: createUniqueModelId(provider?.id ?? 'test-provider', apiModelId),
+      providerId: provider?.id ?? 'test-provider',
+      apiModelId,
+      ...model
+    }),
+    assistant: assistant ? makeAssistant(assistant) : undefined
+  }
 }
 
 const mockGenerateImage = vi.fn()
@@ -347,16 +388,10 @@ describe('AiService', () => {
             : defaultServiceInstances[name as keyof typeof defaultServiceInstances]
         )
         const service = createService()
-        const transport = {
-          sdkConfig: { providerId: 'test-provider', providerSettings: {}, modelId: 'test-model' },
-          credentialReceipt: { attribution: 'unknown' },
+        const transport = makeAgentParams({
           provider: mockProviderGetByProviderId(),
-          model: mockModelGetByKey(),
-          plugins: [],
-          options: {},
-          hookParts: [],
-          nativeFileSupport: { image: false, pdf: false, audio: false, video: false }
-        }
+          model: mockModelGetByKey()
+        })
         vi.spyOn(service as unknown as AiServicePrivate, 'buildAgentParamsFor').mockResolvedValue(transport)
         vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(transport)
         mockResolveImageTransport.mockReturnValue(undefined)
@@ -758,19 +793,16 @@ describe('AiService', () => {
 
   it('normalizes base64 and url images from ai-core generateImage', async () => {
     const service = createService()
-    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-      sdkConfig: {
-        providerId: 'test-provider',
-        providerSettings: {},
-        modelId: 'test-model'
-      },
-      model: {
-        id: 'test-provider::test-model',
-        providerId: 'test-provider',
-        modelId: 'test-model',
-        pricing: { input: { perMillionTokens: null }, output: { perMillionTokens: null }, perImage: { price: 0.05 } }
-      }
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+      makeAgentParams({
+        model: {
+          id: 'test-provider::test-model',
+          providerId: 'test-provider',
+          apiModelId: 'test-model',
+          pricing: { input: { perMillionTokens: null }, output: { perMillionTokens: null }, perImage: { price: 0.05 } }
+        }
+      })
+    )
 
     mockGenerateImage.mockResolvedValue({
       images: [{ base64: 'abc123', mediaType: 'image/png' }, { nonsense: true }],
@@ -814,7 +846,7 @@ describe('AiService', () => {
     })
 
     expect(mockGenerateImage).toHaveBeenCalledWith(
-      'test-provider',
+      'openai-compatible',
       {},
       expect.objectContaining({
         model: 'test-model',
@@ -825,7 +857,7 @@ describe('AiService', () => {
         seed: 7,
         maxRetries: 0,
         providerOptions: {
-          'test-provider': {
+          'openai-compatible': {
             negative_prompt: 'blurry',
             seed: 7,
             quality: 'high',
@@ -874,9 +906,11 @@ describe('AiService', () => {
       mockApplicationGet.mockImplementation(
         (name: string) => defaultServiceInstances[name as keyof typeof defaultServiceInstances]
       )
-      vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-        sdkConfig: { providerId, providerSettings: {}, modelId: 'test-model' }
-      })
+      vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+        makeAgentParams({
+          sdkConfig: { providerId: providerId as AgentParams['sdkConfig']['providerId'] }
+        })
+      )
       mockDownloadPublicImageAsBase64.mockResolvedValue(null)
       mockDownloadImageAsBase64.mockResolvedValue(null)
       mockGenerateImage.mockImplementation(async (_provider, _settings, options) => {
@@ -974,13 +1008,14 @@ describe('AiService', () => {
     ) {
       const endpoint = options.baseURL ?? baseURL
       const service = createService()
-      vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-        sdkConfig: {
-          providerId: 'openai-compatible',
-          providerSettings: { name: 'test-provider', baseURL: endpoint, apiKey },
-          modelId: 'test-model'
-        }
-      })
+      vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+        makeAgentParams({
+          sdkConfig: {
+            providerId: 'openai-compatible',
+            providerSettings: { name: 'test-provider', baseURL: endpoint, apiKey }
+          }
+        })
+      )
       mockNetFetch.mockImplementationOnce(async (url, init) => {
         expect(url).toBe(`${endpoint}/images/generations`)
         expect(init?.method).toBe('POST')
@@ -1149,13 +1184,7 @@ describe('AiService', () => {
 
   it('honors an explicit retry override for direct image requests', async () => {
     const service = createService()
-    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-      sdkConfig: {
-        providerId: 'test-provider',
-        providerSettings: {},
-        modelId: 'test-model'
-      }
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(makeAgentParams())
     mockGenerateImage.mockResolvedValue({ images: [] })
     mockApplicationGet.mockImplementation((name: string) =>
       name === 'FileManager' ? { createInternalEntry: vi.fn() } : undefined
@@ -1174,13 +1203,7 @@ describe('AiService', () => {
 
   it("omits the SDK size for the 'auto' sentinel AND when no size is given (no 1024x1024 default)", async () => {
     const service = createService()
-    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-      sdkConfig: {
-        providerId: 'test-provider',
-        providerSettings: {},
-        modelId: 'test-model'
-      }
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(makeAgentParams())
 
     mockGenerateImage.mockResolvedValue({ images: [] })
     mockApplicationGet.mockImplementation((name: string) =>
@@ -1208,9 +1231,11 @@ describe('AiService', () => {
 
   it('delivers New API Google image parameters to the Google namespace', async () => {
     const service = createService()
-    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-      sdkConfig: { providerId: 'newapi', providerOptionsKey: 'google', providerSettings: {}, modelId: 'nano-banana-2' }
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+      makeAgentParams({
+        sdkConfig: { providerId: 'newapi', providerOptionsKey: 'google', modelId: 'nano-banana-2' }
+      })
+    )
     mockGenerateImage.mockResolvedValue({ images: [] })
     mockApplicationGet.mockImplementation((name: string) =>
       name === 'FileManager' ? { createInternalEntry: vi.fn() } : undefined
@@ -1228,9 +1253,11 @@ describe('AiService', () => {
 
   it('retains New API diffusion options for an OpenAI image route', async () => {
     const service = createService()
-    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-      sdkConfig: { providerId: 'newapi', providerOptionsKey: 'newapi', providerSettings: {}, modelId: 'qwen-image' }
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+      makeAgentParams({
+        sdkConfig: { providerId: 'newapi', providerOptionsKey: 'newapi', modelId: 'qwen-image' }
+      })
+    )
     mockGenerateImage.mockResolvedValue({ images: [] })
     mockApplicationGet.mockImplementation((name: string) =>
       name === 'FileManager' ? { createInternalEntry: vi.fn() } : undefined
@@ -1262,9 +1289,11 @@ describe('AiService', () => {
 
   it('routes silicon through the WireProfile engine, producing the same providerOptions.silicon', async () => {
     const service = createService()
-    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-      sdkConfig: { providerId: 'silicon', providerSettings: {}, modelId: 'Kwai-Kolors/Kolors' }
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+      makeAgentParams({
+        sdkConfig: { providerId: 'silicon', modelId: 'Kwai-Kolors/Kolors' }
+      })
+    )
 
     mockGenerateImage.mockResolvedValue({ images: [] })
     mockApplicationGet.mockImplementation((name: string) =>
@@ -1302,14 +1331,15 @@ describe('AiService', () => {
   it('delivers openai-compatible image vendor parameters under providerOptionsKey instead of the adapter id', async () => {
     const customProviderId = 'custom-aihubmix'
     const service = createService()
-    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-      sdkConfig: {
-        providerId: 'openai-compatible',
-        providerOptionsKey: customProviderId,
-        providerSettings: {},
-        modelId: 'gpt-image-2-6-sunburst'
-      }
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+      makeAgentParams({
+        sdkConfig: {
+          providerId: 'openai-compatible',
+          providerOptionsKey: customProviderId,
+          modelId: 'gpt-image-2-6-sunburst'
+        }
+      })
+    )
     mockGenerateImage.mockResolvedValue({ images: [] })
     mockApplicationGet.mockImplementation((name: string) =>
       name === 'FileManager' ? { createInternalEntry: vi.fn() } : undefined
@@ -1351,9 +1381,11 @@ describe('AiService', () => {
       const uniqueModelId: `${string}::${string}` = `${providerId}::${modelId}`
       mockProviderGetByProviderId.mockReturnValue(makeProvider({ id: providerId, presetProviderId }))
       mockModelGetByKey.mockReturnValue(makeModel({ id: uniqueModelId, providerId, apiModelId: modelId }))
-      const resolve = vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-        sdkConfig: { providerId, providerSettings: {}, modelId }
-      })
+      const resolve = vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+        makeAgentParams({
+          sdkConfig: { providerId: providerId as AgentParams['sdkConfig']['providerId'], modelId }
+        })
+      )
       const enqueueTx = vi.fn().mockReturnValue({
         id: 'seedream-job',
         finished: Promise.resolve({ status: 'completed', output: { files: [] } })
@@ -1637,10 +1669,11 @@ describe('AiService', () => {
   // local persistence happens after the provider output has been recorded.
   describe('generateImage — AI usage record (direct path)', () => {
     function stubDirectImage(service: InstanceType<typeof AiService>) {
-      vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-        sdkConfig: { providerId: 'test-provider', providerSettings: {}, modelId: 'test-model' },
-        model: { id: 'test-provider::test-model', providerId: 'test-provider' }
-      })
+      vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+        makeAgentParams({
+          model: { id: 'test-provider::test-model', providerId: 'test-provider' }
+        })
+      )
       mockGenerateImage.mockResolvedValue({ images: [{ base64: 'abc123', mediaType: 'image/png' }] })
       const fileEntry = { id: 'file-1', origin: 'internal', ext: 'png', name: 'img', size: 3, createdAt: 0 }
       mockApplicationGet.mockImplementation((name: string) =>
@@ -1676,11 +1709,12 @@ describe('AiService', () => {
         name: 'Image Assistant',
         emoji: '🎨'
       })
-      vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-        sdkConfig: { providerId: 'test-provider', providerSettings: {}, modelId: 'test-model' },
-        model: { id: 'test-provider::test-model', providerId: 'test-provider' },
-        assistant: { id: 'assistant-1', name: 'Image Assistant', emoji: '🎨' }
-      })
+      vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+        makeAgentParams({
+          model: { id: 'test-provider::test-model', providerId: 'test-provider' },
+          assistant: { id: 'assistant-1', name: 'Image Assistant', emoji: '🎨' }
+        })
+      )
       mockGenerateImage.mockResolvedValue({
         images: [
           { base64: 'first', mediaType: 'image/png' },
@@ -1760,27 +1794,29 @@ describe('AiService', () => {
   // contract was tested.
   describe('embedMany — AI usage record', () => {
     function stubEmbedding(service: InstanceType<typeof AiService>) {
-      vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-        sdkConfig: { providerId: 'test-provider', providerSettings: {}, modelId: 'test-embedding-model' },
-        credentialReceipt: {
-          attribution: 'explicit',
-          id: 'key-a',
-          label: 'Primary',
-          masked: 'sk-a****aaaa'
-        },
-        provider: {
-          id: 'test-provider',
-          name: 'Test Provider',
-          reportsActualCost: false
-        },
-        model: {
-          id: 'test-provider::test-embedding-model',
-          providerId: 'test-provider',
-          apiModelId: 'test-embedding-model',
-          name: 'Test Embedding Model'
-        },
-        assistant: { id: 'assistant-1', name: 'Embedding Assistant', emoji: '📚' }
-      })
+      vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+        makeAgentParams({
+          sdkConfig: { modelId: 'test-embedding-model' },
+          credentialReceipt: {
+            attribution: 'explicit',
+            id: 'key-a',
+            label: 'Primary',
+            masked: 'sk-a****aaaa'
+          },
+          provider: {
+            id: 'test-provider',
+            name: 'Test Provider',
+            reportsActualCost: false
+          },
+          model: {
+            id: 'test-provider::test-embedding-model',
+            providerId: 'test-provider',
+            apiModelId: 'test-embedding-model',
+            name: 'Test Embedding Model'
+          },
+          assistant: { id: 'assistant-1', name: 'Embedding Assistant', emoji: '📚' }
+        })
+      )
       mockEmbedMany.mockResolvedValue({ embeddings: [[0.1, 0.2]], usage: { tokens: 42 } })
     }
 
@@ -2236,28 +2272,28 @@ describe('AiService tool approval', () => {
   it('routes rerank requests through ai-core rerank', async () => {
     const service = createService()
     const abortController = new AbortController()
-    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-      sdkConfig: {
-        providerId: 'test-provider',
-        providerSettings: {},
-        modelId: 'test-reranker'
-      },
-      options: {
-        headers: { 'x-test': 'yes' },
-        maxRetries: 0
-      },
-      credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
-      provider: {
-        id: 'test-provider',
-        name: 'Test Provider',
-        reportsActualCost: false
-      },
-      model: {
-        id: 'test-provider::test-reranker',
-        providerId: 'test-provider',
-        name: 'Test Reranker'
-      }
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+      makeAgentParams({
+        sdkConfig: {
+          modelId: 'test-reranker'
+        },
+        options: {
+          headers: { 'x-test': 'yes' },
+          maxRetries: 0
+        },
+        credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
+        provider: {
+          id: 'test-provider',
+          name: 'Test Provider',
+          reportsActualCost: false
+        },
+        model: {
+          id: 'test-provider::test-reranker',
+          providerId: 'test-provider',
+          name: 'Test Reranker'
+        }
+      })
+    )
 
     mockRerank.mockResolvedValue({
       ranking: [
@@ -2286,7 +2322,7 @@ describe('AiService tool approval', () => {
     })
 
     expect(mockRerank).toHaveBeenCalledWith(
-      'test-provider',
+      'openai-compatible',
       {},
       expect.objectContaining({
         model: 'test-reranker',
@@ -2310,12 +2346,14 @@ describe('AiService tool approval', () => {
   it('caps embedMany parallelism and derives maxRetries from the retry preference', async () => {
     const service = createService()
     vi.spyOn(service as unknown as AiServicePrivate, 'trackUsage').mockReturnValue(undefined)
-    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-      sdkConfig: { providerId: 'test-provider', providerSettings: {}, modelId: 'test-embed' },
-      credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
-      provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
-      model: { id: 'test-provider::test-embed', name: 'Test Embed' }
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+      makeAgentParams({
+        sdkConfig: { modelId: 'test-embed' },
+        credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
+        provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
+        model: { id: 'test-provider::test-embed', name: 'Test Embed' }
+      })
+    )
     mockReadRetryPolicy.mockReturnValue({
       enabled: true,
       maxAttempts: 3,
@@ -2327,7 +2365,7 @@ describe('AiService tool approval', () => {
     await service.embedMany({ uniqueModelId: 'test-provider::test-embed', values: ['a', 'b'] })
 
     expect(mockEmbedMany).toHaveBeenCalledWith(
-      'test-provider',
+      'openai-compatible',
       {},
       expect.objectContaining({
         model: 'test-embed',
@@ -2339,13 +2377,14 @@ describe('AiService tool approval', () => {
 
   it('derives rerank maxRetries from the retry preference (0 when disabled)', async () => {
     const service = createService()
-    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-      sdkConfig: { providerId: 'test-provider', providerSettings: {}, modelId: 'test-reranker' },
-      credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
-      provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
-      model: { id: 'test-provider::test-reranker', name: 'Test Reranker' },
-      options: {}
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+      makeAgentParams({
+        sdkConfig: { modelId: 'test-reranker' },
+        credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
+        provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
+        model: { id: 'test-provider::test-reranker', name: 'Test Reranker' }
+      })
+    )
     // Retry enabled with 4 retries → rerank passes maxRetries: 4.
     mockReadRetryPolicy.mockReturnValue({
       enabled: true,
@@ -2362,13 +2401,14 @@ describe('AiService tool approval', () => {
 
   it('keeps rerank retries disabled when the retry feature is disabled', async () => {
     const service = createService()
-    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue({
-      sdkConfig: { providerId: 'test-provider', providerSettings: {}, modelId: 'test-reranker' },
-      credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
-      provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
-      model: { id: 'test-provider::test-reranker', name: 'Test Reranker' },
-      options: {}
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'resolveTransportFor').mockResolvedValue(
+      makeAgentParams({
+        sdkConfig: { modelId: 'test-reranker' },
+        credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
+        provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
+        model: { id: 'test-provider::test-reranker', name: 'Test Reranker' }
+      })
+    )
     mockReadRetryPolicy.mockReturnValue({
       enabled: false,
       maxAttempts: 3,
@@ -2392,20 +2432,13 @@ describe('AiService tool approval', () => {
       backoffEnabled: true,
       fallbackModelIds: []
     })
-    vi.spyOn(service as unknown as AiServicePrivate, 'buildAgentParamsFor').mockResolvedValue({
-      sdkConfig: { providerId: 'test-provider', providerSettings: {}, modelId: 'test-model' },
-      credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
-      provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
-      model: { id: 'test-provider::test-model', name: 'Test Model', capabilities: [] },
-      tools: undefined,
-      plugins: [],
-      system: undefined,
-      options: {},
-      hookParts: [],
-      assistant: undefined,
-      nativeFileSupport: { image: false, pdf: false, audio: false, video: false },
-      fileAttachments: []
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'buildAgentParamsFor').mockResolvedValue(
+      makeAgentParams({
+        credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
+        provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
+        model: { id: 'test-provider::test-model', name: 'Test Model', capabilities: [] }
+      })
+    )
 
     await service.streamText({
       conversation: { id: 'conversation-1', topicId: 'topic-1' },
@@ -2439,20 +2472,14 @@ describe('AiService tool approval', () => {
       backoffEnabled: true,
       fallbackModelIds: ['fallback::model']
     })
-    vi.spyOn(service as unknown as AiServicePrivate, 'buildAgentParamsFor').mockResolvedValue({
-      sdkConfig: { providerId: 'test-provider', providerSettings: {}, modelId: 'test-model' },
-      credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
-      provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
-      model: { id: 'test-provider::test-model', name: 'Test Model', capabilities: [] },
-      tools: undefined,
-      plugins: [],
-      system: undefined,
-      options: { maxRetries: 0.5 },
-      hookParts: [],
-      assistant: undefined,
-      nativeFileSupport: { image: false, pdf: false, audio: false, video: false },
-      fileAttachments: []
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'buildAgentParamsFor').mockResolvedValue(
+      makeAgentParams({
+        credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
+        provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
+        model: { id: 'test-provider::test-model', name: 'Test Model', capabilities: [] },
+        options: { maxRetries: 0.5 }
+      })
+    )
 
     await service.streamText({
       conversation: { id: 'conversation-1', topicId: 'topic-1' },
@@ -2495,19 +2522,14 @@ describe('AiService tool approval', () => {
     const primaryRepair = vi.fn().mockResolvedValue(null)
     const fallbackRepair = vi.fn().mockResolvedValue(null)
     mockCreateRetryableWrap.mockReturnValueOnce((model) => model)
-    vi.spyOn(service as unknown as AiServicePrivate, 'buildAgentParamsFor').mockResolvedValue({
-      sdkConfig: { providerId: 'test-provider', providerSettings: {}, modelId: 'test-model' },
-      credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
-      provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
-      model: { id: 'test-provider::test-model', name: 'Test Model', capabilities: [] },
-      tools: undefined,
-      plugins: [],
-      system: undefined,
-      options: { repairToolCall: primaryRepair },
-      hookParts: [],
-      assistant: undefined,
-      nativeFileSupport: { image: false, pdf: false, audio: false, video: false }
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'buildAgentParamsFor').mockResolvedValue(
+      makeAgentParams({
+        credentialReceipt: { attribution: 'explicit', id: 'key-a', masked: 'sk-a****aaaa' },
+        provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
+        model: { id: 'test-provider::test-model', name: 'Test Model', capabilities: [] },
+        options: { repairToolCall: primaryRepair }
+      })
+    )
 
     await service.generateText({ uniqueModelId: 'test-provider::test-model', prompt: 'hello' } as never)
 
@@ -2522,30 +2544,24 @@ describe('AiService tool approval', () => {
     const fallbackModel = createOpenAICompatible({ name: 'test-fallback', baseURL: 'https://fixture.invalid' })(
       'fallback'
     )
-    retryOptions.onFallbackActivated!({ model: fallbackModel, repairToolCall: fallbackRepair })
+    retryOptions.onFallbackActivated?.({ model: fallbackModel, repairToolCall: fallbackRepair })
     await repair({} as never)
     expect(fallbackRepair).toHaveBeenCalledOnce()
 
-    retryOptions.onPrimaryActivated!()
+    retryOptions.onPrimaryActivated?.()
     await repair({} as never)
     expect(primaryRepair).toHaveBeenCalledTimes(2)
   })
 
   it('passes an explicit API key override to key-pool resolution', async () => {
     const service = createService()
-    vi.spyOn(service as unknown as AiServicePrivate, 'buildAgentParamsFor').mockResolvedValue({
-      sdkConfig: { providerId: 'test-provider', providerSettings: {}, modelId: 'test-model' },
-      credentialReceipt: { attribution: 'matched', id: 'key-a', masked: 'sk-a****aaaa' },
-      provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
-      model: { id: 'test-provider::test-model', name: 'Test Model', capabilities: [] },
-      tools: undefined,
-      plugins: [],
-      system: undefined,
-      options: {},
-      hookParts: [],
-      assistant: undefined,
-      nativeFileSupport: { image: false, pdf: false, audio: false, video: false }
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'buildAgentParamsFor').mockResolvedValue(
+      makeAgentParams({
+        credentialReceipt: { attribution: 'matched', id: 'key-a', masked: 'sk-a****aaaa' },
+        provider: { id: 'test-provider', name: 'Test Provider', reportsActualCost: false },
+        model: { id: 'test-provider::test-model', name: 'Test Model', capabilities: [] }
+      })
+    )
 
     await service.generateText({
       uniqueModelId: 'test-provider::test-model',
@@ -2695,18 +2711,15 @@ describe('AiService tool approval', () => {
     const sdkModel = createOpenAICompatible({ name: 'probe', baseURL: 'https://probe.invalid/v1', fetch }).chatModel(
       'gpt-4'
     )
-    vi.spyOn(service as unknown as AiServicePrivate, 'buildAgentParamsFor').mockResolvedValue({
-      sdkConfig: { providerId: 'openai-compatible', providerSettings: {}, modelId: 'gpt-4' },
-      credentialReceipt: { attribution: 'unknown' },
-      provider: makeProvider(),
-      model,
-      tools: undefined,
-      plugins: [],
-      system: 'test',
-      options: { maxRetries: 0 },
-      hookParts: [],
-      nativeFileSupport: { image: false, pdf: false, audio: false, video: false }
-    })
+    vi.spyOn(service as unknown as AiServicePrivate, 'buildAgentParamsFor').mockResolvedValue(
+      makeAgentParams({
+        sdkConfig: { modelId: 'gpt-4' },
+        provider: makeProvider(),
+        model,
+        system: 'test',
+        options: { maxRetries: 0 }
+      })
+    )
     mockCreateAgent.mockResolvedValue({
       generate: (options: Parameters<typeof generateText>[0]) => generateText({ ...options, model: sdkModel }),
       stream: (options: Parameters<typeof streamText>[0]) =>

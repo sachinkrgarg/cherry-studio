@@ -1,14 +1,20 @@
+import type { MessageCreateParams } from '@anthropic-ai/sdk/resources/messages'
+
+import type { ReasoningDetailUnion } from '../../openrouter'
 /**
  * Message Converter Factory
  *
  * Factory for creating message converters based on input format.
  * Uses generics for type-safe converter creation.
  */
-
-import type { MessageCreateParams } from '@anthropic-ai/sdk/resources/messages'
+import type {
+  MessageCreateParams } from '@anthropic-ai/sdk/resources/messages'
 
 import type { ReasoningCacheReaders } from '../../reasoningCache'
-import { AnthropicMessageConverter } from '../converters/AnthropicMessageConverter'
+import { AnthropicMessageConverter,
+  IReasoningCache } from '../../reasoningCache'
+import { AnthropicMessageConverter
+} from '../converters/AnthropicMessageConverter'
 import { type GeminiGenerateContentRequest, GeminiMessageConverter } from '../converters/GeminiMessageConverter'
 import { type ExtendedChatCompletionCreateParams, OpenAiMessageConverter } from '../converters/OpenAiMessageConverter'
 import {
