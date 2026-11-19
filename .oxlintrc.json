@@ -483,6 +483,16 @@
       "globals": {
         "fetch": "readonly"
       }
+    },
+    {
+      "files": [
+        "**/__tests__/**",
+        "**/tests/**",
+        "**/*.{test,spec}.{ts,tsx}"
+      ],
+      "rules": {
+        "anti-slop/no-unknown-parameters": "off"
+      }
     }
   ],
   "plugins": ["unicorn", "typescript", "oxc", "import"],
