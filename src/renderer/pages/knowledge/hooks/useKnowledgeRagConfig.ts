@@ -7,6 +7,7 @@ import { loggerService } from '@logger'
 import { useAvailableFileProcessors } from '@renderer/hooks/useAvailableFileProcessors'
 import { getFileProcessorLabelKey } from '@renderer/i18n/label'
 import { normalizeKnowledgeError } from '@renderer/utils/knowledgeError'
+import { toError } from '@renderer/utils/errorDetails'
 import { PRESETS_FILE_PROCESSORS } from '@shared/data/presets/fileProcessing'
 import type { KnowledgeBase } from '@shared/data/types/knowledge'
 
@@ -87,7 +88,7 @@ export const useKnowledgeRagConfig = (base: KnowledgeBase) => {
         body: patch
       })
     } catch (saveError) {
-      const normalizedError = normalizeKnowledgeError(saveError)
+      const normalizedError = toError(saveError)
       logger.error('Failed to update knowledge RAG config', normalizedError, {
         baseId: base.id,
         updates: patch

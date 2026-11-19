@@ -8,6 +8,7 @@ import { FileIcon } from '@renderer/components/icons/FileIcon'
 import { useTemporaryValue } from '@renderer/hooks/useTemporaryValue'
 import { toast } from '@renderer/services/toast'
 import { normalizeKnowledgeError } from '@renderer/utils/knowledgeError'
+import { toError } from '@renderer/utils/errorDetails'
 
 import type { RecallResultItem } from './types'
 import { formatRecallPercent } from './utils'
@@ -33,7 +34,7 @@ const RecallResultCard = ({ item, index }: RecallResultCardProps) => {
       await navigator.clipboard.writeText(item.plainText)
       setCopiedTemporarily(true)
     } catch (error) {
-      const normalizedError = normalizeKnowledgeError(error)
+      const normalizedError = toError(error)
       logger.error('Failed to copy recall result content', normalizedError, {
         resultId: item.id,
         sourceName: item.sourceName,
