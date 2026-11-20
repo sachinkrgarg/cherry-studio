@@ -2,7 +2,6 @@ import { parse as parseJsonc, type ParseError } from 'jsonc-parser'
 import { parse as parseToml, type TomlTableWithoutBigInt } from 'smol-toml'
 import { type Document, isMap, isScalar, parse as parseYaml, parseDocument } from 'yaml'
 
-import type { Serializable } from '@shared/types/serializable'
 import { redactSecretText } from '@shared/utils/redaction'
 
 import type { CliConfigTarget } from './targets'
@@ -82,15 +81,24 @@ export function parseTomlOrThrow(content: string): TomlTableWithoutBigInt {
 }
 
 export function parseYamlOrThrow(content: string, root: 'sequence'): unknown[]
-export function parseYamlOrThrow(content: string): Record<string, any>
-export function parseYamlOrThrow(content: string, root?: 'sequence'): Record<string, any> | unknown[] {
+// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- YAML tags may produce native values; adapters validate each managed field while preserving foreign fields.
+export function parseYamlOrThrow(content: string): Record<string, unknown>
+// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- YAML tags may produce native values; adapters validate each managed field while preserving foreign fields.
+export function parseYamlOrThrow(content: string, root?: 'sequence'): Record<string, unknown> | unknown[] {
   try {
-    const parsed = parseYaml(content, { customTags: [{ tag: 'tag:yaml.org,2002:js', resolve: (value) => value }] })
+    const parsed: unknown = parseYaml(content, {
+      customTags: [{ tag: 'tag:yaml.org,2002:js', resolve: (value) => value }]
+    })
     if (parsed == null) return root === 'sequence' ? [] : {}
-    if (root === 'sequence' ? !Array.isArray(parsed) : typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error(`invalid YAML root: expected ${root === 'sequence' ? 'a sequence' : 'an object'}`)
+    if (root === 'sequence') {
+      if (!Array.isArray(parsed)) throw new Error('invalid YAML root: expected a sequence')
+      return parsed
     }
-    return parsed
+    if (typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('invalid YAML root: expected an object')
+    }
+    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: The non-array object root is checked above; tagged YAML values remain unknown.
+    return parsed as Record<string, unknown>
   } catch (err) {
     const rawMessage = err instanceof Error ? err.message : String(err)
     throw new Error(redactSecretText(rawMessage))
