@@ -2,6 +2,7 @@ import { parse as parseJsonc, type ParseError } from 'jsonc-parser'
 import { parse as parseToml, type TomlTableWithoutBigInt } from 'smol-toml'
 import { type Document, isMap, isScalar, parse as parseYaml, parseDocument } from 'yaml'
 
+import type { Serializable } from '@shared/types/serializable'
 import { redactSecretText } from '@shared/utils/redaction'
 
 import type { CliConfigTarget } from './targets'
@@ -53,7 +54,7 @@ export function readValidatedJsonOrNull(
   target: CliConfigTarget,
   files: CliConfigReadFiles,
   label: string
-): Record<string, any> | null {
+): Record<string, Serializable> | null {
   const { path, content } = requireReadFile(target, files)
   return content === null ? null : parseOrThrow(content, label, path, parseJsonOrThrow)
 }
@@ -118,7 +119,7 @@ export function parseYamlDocumentOrThrow(content: string): Document {
   }
 }
 
-export function parseJsonOrThrow(content: string): Record<string, any> {
+export function parseJsonOrThrow(content: string): Record<string, Serializable> {
   if (!content) return {}
   const errors: ParseError[] = []
   const parsed = parseJsonc(content, errors, { allowTrailingComma: true, disallowComments: false })
@@ -128,7 +129,8 @@ export function parseJsonOrThrow(content: string): Record<string, any> {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('invalid JSONC root: expected an object')
   }
-  return parsed as Record<string, any>
+  // SAFETY: JSONC parsing constructs JSON values; the checks above reject parse errors and non-object roots.
+  return parsed as Record<string, Serializable>
 }
 
 export function renderJsonFile(value: Record<string, any>): string {
