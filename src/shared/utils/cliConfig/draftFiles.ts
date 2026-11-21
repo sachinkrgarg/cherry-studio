@@ -97,21 +97,25 @@ export function parseDraftFileOrThrow<T>(
   }
 }
 
-function parseDraftFile(file: CliConfigFileDraft): unknown {
-  switch (file.language) {
-    case 'json':
-      return parseJsonOrThrow(file.content)
-    case 'toml':
-      return parseTomlOrThrow(file.content)
-    case 'dotenv':
-      return parseDotenv(file.content)
-    case 'yaml':
-      return CLI_CONFIG_FILE_SPECS[file.target].yamlRoot === 'sequence'
-        ? parseYamlOrThrow(file.content, 'sequence')
-        : parseYamlOrThrow(file.content)
-  }
-}
-
 export function validateCliConfigDraftForWrite(files: CliConfigFileDraft[]): void {
-  for (const file of files) parseDraftFile(file)
+  for (const file of files) {
+    switch (file.language) {
+      case 'json':
+        parseJsonOrThrow(file.content)
+        break
+      case 'toml':
+        parseTomlOrThrow(file.content)
+        break
+      case 'dotenv':
+        parseDotenv(file.content)
+        break
+      case 'yaml':
+        if (CLI_CONFIG_FILE_SPECS[file.target].yamlRoot === 'sequence') {
+          parseYamlOrThrow(file.content, 'sequence')
+        } else {
+          parseYamlOrThrow(file.content)
+        }
+        break
+    }
+  }
 }

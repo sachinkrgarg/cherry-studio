@@ -9,7 +9,7 @@ export type ClaudeModelMode = 'common' | 'detailed'
 
 export interface ConfigDraft {
   modelId: UniqueModelId | undefined
-  config: Record<string, unknown>
+  config: NonNullable<CliConfigWriteArgs['configBlob']>
   files: CliConfigFileDraft[]
   connection: CliConfigConnection | null
   mode: ConfigDraftMode
@@ -19,7 +19,7 @@ export interface ConfigDraft {
 export interface ConfigEditPanelSubmitValues {
   modelId?: UniqueModelId
   cliConfigModelId?: UniqueModelId
-  config?: Record<string, unknown>
+  config?: CliConfigWriteArgs['configBlob']
   cliConfigFiles?: CliConfigFileDraft[]
   cliConfigOnly?: boolean
   writePrimaryModel?: boolean
