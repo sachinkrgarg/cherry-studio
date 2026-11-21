@@ -9,7 +9,7 @@ import type { TimedEvent } from '@opentelemetry/sdk-trace-base'
 import { application } from '@application'
 import { loggerService } from '@logger'
 import { type Activatable, BaseService, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
-import type { Attributes, SpanEntity } from '@shared/data/types/trace'
+import type { SpanEntity } from '@shared/data/types/trace'
 import type { TraceDataCursor, TraceDataResult } from '@shared/data/types/trace'
 import { IpcChannel } from '@shared/IpcChannel'
 
