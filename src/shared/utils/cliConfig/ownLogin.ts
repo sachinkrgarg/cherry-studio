@@ -1,3 +1,6 @@
+import type { TomlTable } from 'smol-toml'
+
+import type { CodexConfigOptions } from './builders'
 import { CHERRY_PROVIDER_PREFIX } from './constants'
 import {
   applyManagedJsonSettings,
@@ -18,11 +21,8 @@ import { dropSecurityAuthSelectedTypeIfEmpty, isCherryManagedModel, omitKeysByPr
  * tool params and are scrubbed by `clearCliConfig` on select, not here.
  */
 
-export function buildCodexOwnLoginConfig(
-  existingToml: Record<string, any>,
-  blob: Record<string, any>
-): Record<string, any> {
-  const next: Record<string, any> = {}
+export function buildCodexOwnLoginConfig(existingToml: TomlTable, blob: CodexConfigOptions): TomlTable {
+  const next: TomlTable = {}
   for (const [key, value] of Object.entries(existingToml)) {
     if (key !== 'model' && key !== 'model_provider') {
       next[key] = value
@@ -30,7 +30,8 @@ export function buildCodexOwnLoginConfig(
   }
   for (const key of CODEX_CHERRY_MODEL_KEYS) delete next[key]
   if (next.model_providers && typeof next.model_providers === 'object') {
-    next.model_providers = omitKeysByPrefix(next.model_providers as Record<string, any>, CHERRY_PROVIDER_PREFIX)
+    // SAFETY: Only enumerable fields from the parsed TOML container are copied; no provider schema is assumed.
+    next.model_providers = omitKeysByPrefix(next.model_providers as TomlTable, CHERRY_PROVIDER_PREFIX)
   }
   applyCodexOptions(next, blob)
   return next
