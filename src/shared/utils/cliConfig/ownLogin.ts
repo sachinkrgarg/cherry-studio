@@ -1,5 +1,7 @@
 import type { TomlTable } from 'smol-toml'
 
+import type { Serializable } from '@shared/types/serializable'
+
 import type { CodexConfigOptions } from './builders'
 import { CHERRY_PROVIDER_PREFIX } from './constants'
 import {
@@ -9,7 +11,15 @@ import {
   CODEX_CHERRY_MODEL_KEYS,
   QWEN_MANAGED_SETTINGS_KEYS
 } from './managedKeys'
-import { dropSecurityAuthSelectedTypeIfEmpty, isCherryManagedModel, omitKeysByPrefix } from './values'
+import {
+  dropSecurityAuthSelectedTypeIfEmpty,
+  isCherryManagedModel,
+  omitKeysByPrefix,
+  isCodexReasoningEffort } from './permissionModes'
+import type { CliConfigWriteArgs } from './types'
+import {
+  asRecord
+} from './values'
 
 /**
  * "Own login" config builders for the tool-param file of each login-capable CLI.
@@ -37,14 +47,19 @@ export function buildCodexOwnLoginConfig(existingToml: TomlTable, blob: CodexCon
   return next
 }
 
-export function buildQwenOwnLoginConfig(existing: Record<string, any>, blob: Record<string, any>): Record<string, any> {
-  const next: Record<string, any> = { ...existing }
+export function buildQwenOwnLoginConfig(
+  existing: Record<string, Serializable>,
+  blob: NonNullable<CliConfigWriteArgs['configBlob']>
+) {
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Own-login settings preserve foreign JSON values and raw edited tool parameters until rendering.
+  const next: Record<string, unknown> = { ...existing }
   if (next.env && typeof next.env === 'object') {
-    next.env = omitKeysByPrefix(next.env as Record<string, any>, 'CHERRY_')
+    next.env = omitKeysByPrefix(asRecord(next.env), 'CHERRY_')
   }
-  if (Array.isArray(next.modelProviders?.openai)) {
-    const filtered = next.modelProviders.openai.filter((model: any) => !isCherryManagedModel(model))
-    next.modelProviders = { ...next.modelProviders, openai: filtered }
+  const modelProviders = asRecord(next.modelProviders)
+  if (Array.isArray(modelProviders.openai)) {
+    const filtered = modelProviders.openai.filter((model) => !isCherryManagedModel(model))
+    next.modelProviders = { ...modelProviders, openai: filtered }
   }
   applyManagedJsonSettings(next, blob, QWEN_MANAGED_SETTINGS_KEYS)
   dropSecurityAuthSelectedTypeIfEmpty(next)
@@ -52,11 +67,12 @@ export function buildQwenOwnLoginConfig(existing: Record<string, any>, blob: Rec
   return next
 }
 
-export function buildKimiOwnLoginConfig(existing: Record<string, any>, blob: Record<string, any>): Record<string, any> {
-  const next: Record<string, any> = { ...existing }
+export function buildKimiOwnLoginConfig(existing: TomlTable, blob: NonNullable<CliConfigWriteArgs['configBlob']>) {
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Native TOML fields and raw edited tool parameters remain unvalidated until TOML rendering.
+  const next: Record<string, unknown> = { ...existing }
   for (const table of ['providers', 'models'] as const) {
     if (next[table] && typeof next[table] === 'object') {
-      next[table] = omitKeysByPrefix(next[table] as Record<string, any>, CHERRY_PROVIDER_PREFIX)
+      next[table] = omitKeysByPrefix(asRecord(next[table]), CHERRY_PROVIDER_PREFIX)
     }
   }
   applyManagedTomlSettings(next, blob)
