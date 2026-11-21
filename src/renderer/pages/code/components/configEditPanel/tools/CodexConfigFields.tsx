@@ -9,8 +9,8 @@ import { ConfigSelectField } from './ConfigFieldPrimitives'
 import { makeUpdateField } from './configFieldUtils'
 
 export interface CodexConfigFieldsProps {
-  config: Record<string, unknown>
-  onChange: (next: Record<string, unknown>) => void
+  config: NonNullable<CliConfigWriteArgs['configBlob']>
+  onChange: (next: NonNullable<CliConfigWriteArgs['configBlob']>) => void
   section?: 'all' | 'basic' | 'advanced'
 }
 
