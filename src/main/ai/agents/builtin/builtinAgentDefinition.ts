@@ -31,7 +31,7 @@ export interface BuiltinAgentDefinition {
   name?: string
   type?: unknown
   instructions?: string
-  configuration?: Record<string, unknown>
+  configuration?: unknown
   skills?: string[]
   /** Core tools the bundle opts out of; narrowing only, so it may live in the data file. */
   disabledTools?: string[]
