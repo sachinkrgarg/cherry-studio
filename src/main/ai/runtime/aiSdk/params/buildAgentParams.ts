@@ -892,7 +892,10 @@ export function applyCallOverrides(
   if (callOverrides.presencePenalty !== undefined) sampling.presencePenalty = callOverrides.presencePenalty
   if (callOverrides.frequencyPenalty !== undefined) sampling.frequencyPenalty = callOverrides.frequencyPenalty
   if (callOverrides.seed !== undefined) sampling.seed = callOverrides.seed
-  const standardParams = { ...base.standardParams, ...filterStandardParams(sampling, model) }
+  const standardParams = {
+    ...base.standardParams,
+    ...filterStandardParams<(typeof sampling)[keyof typeof sampling]>(sampling, model)
+  }
 
   let providerOptions = base.providerOptions
   if (callOverrides.providerOptions) {
