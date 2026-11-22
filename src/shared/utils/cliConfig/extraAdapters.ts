@@ -1,5 +1,5 @@
 import { omit, pick } from 'es-toolkit'
-import { stringify as stringifyToml } from 'smol-toml'
+import { stringify as stringifyToml, type TomlValue } from 'smol-toml'
 import { type Document, stringify as stringifyYaml } from 'yaml'
 
 import {
@@ -11,8 +11,10 @@ import { gooseCli } from '@cherrystudio/agent-runtime-goose-acp/cli'
 import { setGrokAuxiliaryModels } from '@cherrystudio/agent-runtime-grok-acp/cli'
 import type { EndpointType } from '@shared/data/types/model'
 import type { Provider } from '@shared/data/types/provider'
+import type { Serializable } from '@shared/types/serializable'
 import { formatApiHost, withoutTrailingApiVersion, withoutTrailingSlash } from '@shared/utils/api'
 import { GROK_SESSION_SUMMARY_PATH } from '@shared/utils/apiGateway'
+import { isSerializable } from '@shared/utils/serializable'
 
 import type { CliConfigAdapter } from './adapters'
 import { CHERRY_PROVIDER_PREFIX, PI_ENDPOINTS } from './constants'
@@ -137,10 +139,12 @@ export const grokBuildAdapter: CliConfigAdapter = {
     const existing = readValidatedTomlOrNull('grok-config', read, 'Grok config')
     if (!existing) return []
     const next = { ...existing }
-    const modelTable = omitKeysByPrefix(asRecord(existing.model), CHERRY_PROVIDER_PREFIX)
+    // SAFETY: Existing model/models sections come from parsed TOML and preserve native TOML values.
+    const modelTable = omitKeysByPrefix(asRecord(existing.model) as Record<string, TomlValue>, CHERRY_PROVIDER_PREFIX)
     if (Object.keys(modelTable).length > 0) next.model = modelTable
     else delete next.model
-    const models = { ...asRecord(existing.models) }
+    // SAFETY: Existing models table entries come from parsed TOML and preserve native TOML values.
+    const models = { ...(asRecord(existing.models) as Record<string, TomlValue>) }
     setGrokAuxiliaryModels(models, undefined)
     if (typeof models.default === 'string' && models.default.startsWith(CHERRY_PROVIDER_PREFIX)) {
       delete models.default
@@ -154,7 +158,7 @@ export const grokBuildAdapter: CliConfigAdapter = {
     if (!content) return null
     const parsed = parseTomlOrThrow(content)
     const modelTable = asRecord(parsed.model)
-    const defaultKey = stringValue(parsed.models?.default)
+    const defaultKey = stringValue(asRecord(parsed.models).default)
     const cherryKey =
       defaultKey?.startsWith(CHERRY_PROVIDER_PREFIX) && modelTable[defaultKey]
         ? defaultKey
@@ -404,12 +408,21 @@ export const clineAdapter: CliConfigAdapter = {
     const files: CliConfigWriteFile[] = []
     const registry = readValidatedJsonOrNull('cline-providers', read, 'Cline providers')
     if (registry) {
-      const providers = omitKeysByPrefix(asRecord(registry.providers), CHERRY_PROVIDER_PREFIX)
+      let rawProviders: Record<string, Serializable> = {}
+
+      if (registry.providers && typeof registry.providers === 'object' && !Array.isArray(registry.providers)) {
+        rawProviders = registry.providers
+      }
+
+      const providers = omitKeysByPrefix(rawProviders, CHERRY_PROVIDER_PREFIX)
       const compat = asRecord(providers['openai-compatible'])
       const previous = asRecord(compat.cherryPrevious)
       if (compat.cherryManaged === true) {
-        if (Object.hasOwn(previous, 'provider')) providers['openai-compatible'] = previous.provider
-        else delete providers['openai-compatible']
+        if (Object.hasOwn(previous, 'provider') && isSerializable(previous.provider)) {
+          providers['openai-compatible'] = previous.provider
+        } else {
+          delete providers['openai-compatible']
+        }
       }
       const next = { ...registry }
       if (Object.keys(providers).length > 0) next.providers = providers
@@ -419,7 +432,7 @@ export const clineAdapter: CliConfigAdapter = {
         (typeof next.lastUsedProvider === 'string' && next.lastUsedProvider.startsWith(CHERRY_PROVIDER_PREFIX))
       ) {
         const fallback = compat.cherryPrevious ? previous.lastUsedProvider : Object.keys(providers)[0]
-        if (fallback) next.lastUsedProvider = fallback
+        if (fallback && isSerializable(fallback)) next.lastUsedProvider = fallback
         else delete next.lastUsedProvider
       }
       files.push({ target: 'cline-providers', content: renderJsonFile(next) })

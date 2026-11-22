@@ -96,7 +96,12 @@ import {
   sanitizeOpenCodeConfigBlob,
   sanitizeQwenConfigBlob
 } from './sanitize'
-import { type CliConfigWriteFile, type ModelConfiguredCli, getCliConfigTargets } from './targets'
+import {
+  type CliConfigWriteFile,
+  type ModelConfiguredCli,
+  MODEL_CONFIGURED_CLI_TOOL_IDS,
+  getCliConfigTargets
+} from './targets'
 import type {
   CliConfigConnection,
   CliConfigDraftBuildArgs,
@@ -146,7 +151,7 @@ export interface CliConfigAdapter {
    * Build the "own login" tool-param file draft (no credentials/model). Absent for
    * tools that expose no own-login config panel (OpenCode); the dispatcher throws.
    */
-  buildOwnLoginDraft?(configBlob: Record<string, any>, reader: CliConfigFileReader): Promise<CliConfigFileDraft[]>
+  buildOwnLoginDraft?(configBlob: NonNullable<CliConfigWriteArgs['configBlob']>, reader: CliConfigFileReader): Promise<CliConfigFileDraft[]>
   /** Re-render the draft files for an edited tool-param blob, keeping the existing connection. */
   updateDraftConfig(
     files: CliConfigFileDraft[],
@@ -1122,9 +1127,14 @@ export const CLI_CONFIG_ADAPTERS: Record<ModelConfiguredCli, CliConfigAdapter> =
   'glm-acp-agent': glmAcpAgentAdapter
 }
 
+const MODEL_CONFIGURED_CLI_TOOLS: ReadonlySet<string> = new Set(MODEL_CONFIGURED_CLI_TOOL_IDS)
+
+function isModelConfiguredCli(cliTool: string): cliTool is ModelConfiguredCli {
+  return MODEL_CONFIGURED_CLI_TOOLS.has(cliTool)
+}
+
 export function getAdapter(cliTool: string): CliConfigAdapter | undefined {
-  // Raw-file-only and provider-less tools have no model configuration adapter.
-  return (CLI_CONFIG_ADAPTERS as Record<string, CliConfigAdapter | undefined>)[cliTool]
+  return isModelConfiguredCli(cliTool) ? CLI_CONFIG_ADAPTERS[cliTool] : undefined
 }
 
 /** Strip a user-edited config blob to the tool params `cliTool` persists (no-op passthrough for unknown tools). */

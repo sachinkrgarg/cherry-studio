@@ -2586,11 +2586,7 @@ export class AgentSessionMessageService {
     return message
   }
 
-  deleteSessionMessageTx(
-    tx: DbOrTx,
-    sessionId: string,
-    messageId: string
-  ): { rowsAffected: number; hasLocalTurnUsage?: boolean; hasLocalSessionCost?: boolean } {
+  deleteSessionMessageTx(tx: DbOrTx, sessionId: string, messageId: string) {
     const existing = tx
       .select({
         role: sessionMessagesTable.role,
@@ -3485,7 +3481,7 @@ export class AgentSessionMessageService {
     sessionName: string
     workspace: AgentSessionWorkspaceSource
     content: string
-  }): { session: AgentSessionEntity; message: AgentSessionMessageEntity } {
+  }) {
     const content = input.content.trim()
     if (!content) throw DataApiErrorFactory.validation({ content: ['must not be empty'] })
 
