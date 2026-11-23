@@ -15,6 +15,7 @@ export function prepareClaudeBranch(
   opening = false
 ) {
   agentSessionService.assertIndependentSession(sessionId)
+
   return application.get('DbService').withWriteTx((tx) => {
     const root = ensureAgentSessionRootTx(tx, sessionId)
     const anchor = messageId ?? getAgentSessionHead(tx, sessionId) ?? root
@@ -50,6 +51,7 @@ export function reserveClaudeBranchTx(
   const backendId = contexts.branchTx(tx, sessionId, anchor)?.backendId ?? sourceBackendId
   if (!backendId || contexts.backendTx(tx, backendId).locator.kind !== 'claude-code')
     throw new Error('Claude edit requires an existing native backend')
+
   return contexts.reserveBranchTx(tx, {
     sessionId,
     backendId,

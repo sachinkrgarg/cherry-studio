@@ -1,16 +1,18 @@
 import {
-  getAdapter,
   type CliConfigConnection,
-  type CliConfigFileDraft
+  type CliConfigFileDraft,
+  type CliConfigWriteArgs,
+  getAdapter
 } from '@shared/utils/cliConfig'
-import type { CliConfigConnection, CliConfigFileDraft, CliConfigWriteArgs } from './types'
 
 export function extractConnectionFromCliConfigDraft(
   cliTool: string,
   files: CliConfigFileDraft[]
 ): CliConfigConnection | null {
   const connection = extractConnectionFromCliConfigDraftInternal(cliTool, files)
+
   if (!connection) return null
+
   // An existing-but-empty config file (e.g. `{}`) parses to an all-undefined connection object,
   // which is truthy — callers doing `if (!connection)` would otherwise misread it as a real,
   // non-matching foreign connection instead of "no connection info here".

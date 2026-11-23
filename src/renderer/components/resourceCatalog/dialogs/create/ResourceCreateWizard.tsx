@@ -89,6 +89,7 @@ function getDefaultValues(
   initialValues: ResourceCreateWizardProps['initialValues'] = {}
 ): ResourceCreateWizardFormValues {
   const agentType = kind === 'agent' ? 'pi-durable' : 'claude-code'
+
   return {
     avatar: getResourceCreateDefaultAvatar(kind),
     avatarImage: null,
@@ -298,6 +299,7 @@ export function ResourceCreateWizard({
   const form = useForm<ResourceCreateWizardFormValues>({
     defaultValues: getDefaultValues(kind, initialName, initialValues)
   })
+
   const agentType = form.watch('agentType')
   const agentModelFilter = useAgentModelFilter(kind === 'agent' ? agentType : undefined)
   const activeModelFilter = kind === 'agent' ? agentModelFilter : modelFilter
@@ -305,6 +307,7 @@ export function ResourceCreateWizard({
   const { models: availableModels } = useModels({ enabled: true }, { fetchEnabled: open })
   const { defaultModel, isDefaultModelLoading } = useDefaultModel({ enabled: open })
   const { provider: defaultModelProvider } = useProviderById(open ? defaultModel?.providerId : undefined)
+
   const selectableDefaultModelId =
     open &&
     defaultModel?.isEnabled &&
@@ -314,6 +317,7 @@ export function ResourceCreateWizard({
     isModelSelectable(defaultModel)
       ? defaultModel.id
       : null
+
   const autoSelectedDefaultModelIdRef = useRef<UniqueModelId | null>(null)
   const [stepIndex, setStepIndex] = useState(0)
   const [imagePending, setImagePending] = useState(false)
@@ -348,6 +352,7 @@ export function ResourceCreateWizard({
     const basic = { id: 'basic' as const, label: t('library.config.dialogs.create.step.basic') }
     const systemPrompt = { id: 'system-prompt' as const, label: t('library.config.prompt.label') }
     const knowledge = { id: 'knowledge' as const, label: t('library.config.dialogs.create.step.knowledge') }
+
     if (kind === 'assistant') return [basic, systemPrompt, knowledge]
 
     const tools = { id: 'tools' as const, label: t('library.config.dialogs.edit.tools_tab') }
@@ -393,6 +398,7 @@ export function ResourceCreateWizard({
 
   useEffect(() => {
     const previous = lastHandledResetKeyRef.current
+
     if (previous?.kind === kind && previous.open === open) return
 
     lastHandledResetKeyRef.current = { kind, open }
@@ -408,11 +414,13 @@ export function ResourceCreateWizard({
   useEffect(() => {
     if (!open) {
       autoSelectedDefaultModelIdRef.current = null
+
       return
     }
 
     const currentModelId = form.getValues('modelId')
     const autoSelectedModelId = autoSelectedDefaultModelIdRef.current
+
     if (
       autoSelectedModelId &&
       currentModelId === autoSelectedModelId &&
@@ -420,6 +428,7 @@ export function ResourceCreateWizard({
     ) {
       autoSelectedDefaultModelIdRef.current = null
       form.setValue('modelId', null, { shouldDirty: false, shouldTouch: false })
+
       return
     }
 
@@ -427,6 +436,7 @@ export function ResourceCreateWizard({
       if (autoSelectedModelId && currentModelId !== autoSelectedModelId) {
         autoSelectedDefaultModelIdRef.current = null
       }
+
       return
     }
 
@@ -456,25 +466,32 @@ export function ResourceCreateWizard({
     if (mcpInstallDraft.current.pending > 0) return
     if (stepIndex === 0) {
       const { name, modelId } = form.getValues()
+
       if (!(name.trim().length > 0 && modelId)) return
     }
+
     setStepIndex((index) => Math.min(index + 1, steps.length - 1))
   }
+
   const goBack = () => setStepIndex((index) => Math.max(index - 1, 0))
 
   const runPendingCloseAction = useCallback(() => {
     const action = pendingCloseActionRef.current
+
     if (!action) return
 
     pendingCloseActionRef.current = null
     action()
   }, [])
+
   const closeBeforeAction = useCallback(
     (action: () => void) => {
       pendingCloseActionRef.current = action
+
       if (!open) {
         setDialogKey((key) => key + 1)
         runPendingCloseAction()
+
         return
       }
 
@@ -490,6 +507,7 @@ export function ResourceCreateWizard({
     }
 
     const frameId = window.requestAnimationFrame(runPendingCloseAction)
+
     return () => window.cancelAnimationFrame(frameId)
   }, [open, runPendingCloseAction])
 
@@ -544,8 +562,6 @@ export function ResourceCreateWizard({
       }
     }
     try {
-      const avatar: Pick<ResourceCreateWizardValues, 'avatar' | 'avatarImage'> = { avatar: values.avatar }
-      if (kind === 'agent' && values.avatarImage) avatar.avatarImage = values.avatarImage
       const id = await onSubmit(payload)
       const image = values.avatarImage
       const saved = image && (kind === 'agent' || (await saveAssistantAvatar(id, image.data)))
@@ -556,6 +572,7 @@ export function ResourceCreateWizard({
     } catch (error) {
       const message =
         error instanceof Error && error.message ? error.message : t('library.config.dialogs.create.submit_failed')
+
       form.setError('root', { message })
       return false
     }
@@ -564,6 +581,7 @@ export function ResourceCreateWizard({
   const handleCreate = async () => {
     if (submitPendingRef.current || submitting || imagePending || mcpInstallDraft.current.pending > 0) return
     submitPendingRef.current = true
+
     try {
       await submitForm()
     } finally {
@@ -616,6 +634,7 @@ export function ResourceCreateWizard({
         }
         setView('entry')
       }
+
       return
     } finally {
       clearTimeout(timer)
@@ -635,6 +654,7 @@ export function ResourceCreateWizard({
     let createdResource = false
     setConfirmDiscard(false)
     submitPendingRef.current = true
+
     try {
       await form.handleSubmit(async (current) => {
         const merged = {
@@ -677,6 +697,7 @@ export function ResourceCreateWizard({
               ? 'library.config.dialogs.create.assistant_title'
               : 'library.config.dialogs.create.agent_title'
           )
+
   const currentStep = steps[Math.min(stepIndex, steps.length - 1)]
 
   return (
@@ -759,6 +780,7 @@ export function ResourceCreateWizard({
                       {steps.map((step, index) => {
                         const active = index === stepIndex
                         const done = index < stepIndex
+
                         return (
                           <li key={step.id}>
                             <MenuItem

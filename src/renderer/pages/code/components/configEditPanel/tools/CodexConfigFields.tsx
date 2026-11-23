@@ -2,7 +2,7 @@ import type { FC } from 'react'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CODEX_PERMISSION_MODES, CODEX_REASONING_EFFORTS } from '@shared/utils/cliConfig'
+import { type CliConfigWriteArgs, CODEX_PERMISSION_MODES, CODEX_REASONING_EFFORTS } from '@shared/utils/cliConfig'
 
 import { TogglePill } from '../TogglePill'
 import { ConfigSelectField } from './ConfigFieldPrimitives'
@@ -41,6 +41,7 @@ export const CodexConfigFields: FC<CodexConfigFieldsProps> = ({ config, onChange
   const toggle = useCallback(
     (key: CodexFlag, value: boolean) => {
       const next = { ...config }
+
       if (value) next[key] = true
       else delete next[key]
       onChange(next)

@@ -24,6 +24,7 @@ export function CherryCloudQuotaNotice({ exhaustion }: { exhaustion: CherryCloud
   const offerSubscription = quota
     ? exhaustion.isFreeModel && exhaustion.isSubscribed === false
     : reason === 'subscription_required'
+
   const modelType = exhaustion.isFreeModel ? 'free' : 'paid'
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export function CherryCloudQuotaNotice({ exhaustion }: { exhaustion: CherryCloud
         subscribed: exhaustion.isSubscribed
       })
     }
+
     if (offerSubscription) trackSubscriptionEntryView('quota_notice')
   }, [exhaustion.isSubscribed, modelType, offerSubscription, quota])
 
@@ -45,6 +47,7 @@ export function CherryCloudQuotaNotice({ exhaustion }: { exhaustion: CherryCloud
     amd_activation_required: t('models.amd_free.sign_in_hint'),
     unknown: t(exhaustion.reason === 'unknown' && exhaustion.state === 'error' ? 'error.unknown' : 'common.loading')
   }
+
   const Icon = quota || reason === 'unknown' ? Clock : Lock
 
   return (
@@ -91,6 +94,7 @@ export function CherryCloudQuotaNotice({ exhaustion }: { exhaustion: CherryCloud
                 modelType
               })
             }
+
             if (offerSubscription) void startCherryCloudSubscription('quota_notice')
             else openSettingsTab('/settings/profile')
           }}>

@@ -192,6 +192,7 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
         if (this.steers.has(inputId)) this.input.onSteerInjected?.([inputId])
       }
     }
+
     const opened = await this.runtime.open({
       backendId: runtimeId(this.context.backendId),
       id: runtimeId(this.context.nativeThreadId!)
@@ -225,6 +226,7 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
 
   async predictPrompt(signal: AbortSignal): Promise<string> {
     if (!this.handle || this.closing) return ''
+
     return this.handle.durable.predictPrompt(PROMPT_SUGGESTION_INSTRUCTION, signal)
   }
 
@@ -290,6 +292,7 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
       }
       if (manual || this.failure || this.closing) {
         this.finishTurn()
+
         return
       }
     }
@@ -299,6 +302,7 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
       this.finishTurn(undefined, true)
       return
     }
+
     try {
       await this.submit(input, input.systemReminder ? wrapSteerReminder(text) : text)
     } catch (error) {
@@ -562,8 +566,10 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
       } else {
         for (const event of events) {
           if (event.type === 'context.changed') this.events.push({ type: 'context-usage', result: event.result })
+
           if (event.type === 'snapshot' && event.contextUsage)
             this.events.push({ type: 'context-usage', result: event.contextUsage })
+
           if (event.type === 'snapshot') {
             const nowActive = event.activity.state === 'active'
             if (nowActive && !this.sending && !this.closing) {
@@ -583,6 +589,7 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
                 )
             }
             this.active = nowActive
+
             for (const relation of event.subagents ?? [])
               if (relation.child && !this.releasedChildren.has(this.childKey(relation.child.id)))
                 this.attachChild(relation.child.id)
@@ -717,6 +724,7 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
             })
           }
     )
+
     if (this.autonomous) {
       this.autonomous = false
       this.events.push({ type: 'autonomous-turn-state', state: 'finished' })
@@ -730,6 +738,7 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
       this.childTasks.showSubagents(event.views, !this.handle || event.thread === this.handle.thread.id)
     } else if (!this.handle || event.thread === this.handle.thread.id) {
       if (event.type === 'goal-round') this.nextOrigin = { kind: 'goal-round', round: event.round.round }
+
       if (event.type === 'goal-notice') {
         this.projection?.notice(event.notice.text)
       }
@@ -822,17 +831,21 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
 
   private async childResources(): Promise<DurableChildResource[]> {
     const resources: DurableChildResource[] = []
+
     for (const child of this.children.values()) {
       if (child.state === 'releasing') continue
       const resource = child.state === 'opening' ? await child.pending : child.resource
+
       if (resource) resources.push(resource)
     }
+
     return resources
   }
 
   private async observeChild(id: string, granted?: PiDurableThreadHandle): Promise<DurableChildResource | undefined> {
     const key = this.childKey(id)
     const existing = this.children.get(key)
+
     if (existing) {
       await granted?.release()
       if (existing.state === 'releasing') {
@@ -843,38 +856,51 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
         await existing.resource.projection.stop()
         await existing.resource.handle.release()
         this.children.delete(key)
+
         return this.observeChild(id)
       }
+
       return existing.state === 'opening' ? existing.pending : existing.resource
     }
+
     if (!this.runtime) {
       await granted?.release()
+
       return undefined
     }
+
     let handle: PiDurableThreadHandle | undefined
     let resource: DurableChildResource | undefined
+
     const pending = Promise.resolve()
       .then(async () => {
         if (granted) handle = granted
         else {
           const opened = await this.runtime!.open({ backendId: runtimeId(this.context!.backendId), id: runtimeId(id) })
+
           if (opened.status !== 'confirmed') throw new Error(opened.error.message)
           handle = opened.value
         }
         this.access!.owner.registerChild(handle.thread.id, this.context!.id)
         const relation = await handle.durable.relation()
+
         if (!relation?.origin) throw new Error('Native child creation origin is unavailable')
+
         const parent =
           relation.parent.id === this.handle?.thread.id ? undefined : await this.observeChild(relation.parent.id)
+
         const parentContext =
           parent?.projection.context ?? (relation.parent.id === this.handle?.thread.id ? this.context : undefined)
+
         if (!parentContext) throw new Error('Native child owner context is unavailable')
+
         const context = contexts.child(
           parentContext.id,
           id,
           relation.origin.toolCallId,
           relation.origin.description ?? id
         )
+
         const access = handle
         let modelRetry: Activity['modelRetry']
         const projection = new ChildThreadProjection(
@@ -892,6 +918,7 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
                   }
                   if (event.type === 'subagent.upsert' && event.subagent.child)
                     void this.observeChild(event.subagent.child.id)
+
                   if (event.type === 'snapshot') {
                     for (const child of event.subagents ?? [])
                       if (child.child && !this.releasedChildren.has(this.childKey(child.child.id)))
@@ -933,6 +960,7 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
           },
           async () => {
             const archive = await access.archive()
+
             if (archive.status !== 'confirmed') throw new Error(archive.error.message)
             if (resource) resource.through = archive.value.through
             return archive.value
@@ -948,24 +976,31 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
         // Callers pin in their continuation; check afterwards so a reopened finished child is not released under them.
         setImmediate(() => this.releaseFinishedChild(key))
         this.childTasks.publish(id, this.childTasks.status(id) ?? 'in_progress')
+
         return resource
       })
       .catch(async (error) => {
         logger.error('Failed to observe Durable child', { id, error })
+
         if (resource) {
           try {
             await resource.projection.stop()
           } catch (flushError) {
             this.children.set(key, { state: 'closing', resource })
             logger.error('Failed to flush Durable child attachment', { id, error: flushError })
+
             return undefined
           }
         }
+
         await handle?.release()
         this.children.delete(key)
+
         return undefined
       })
+
     this.children.set(key, { state: 'opening', pending })
+
     return pending
   }
 
@@ -1010,14 +1045,18 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
     const result = await handle.input.steer.submit(draft)
     applyNativeSubmissionResult(sessionId, contextId, result)
     await projection.refresh()
+
     if (result.status !== 'acknowledged') throw new Error(result.error.message)
   }
 
   async stopTask(taskId: string): Promise<boolean> {
     const child = (await this.childResource(taskId))?.handle
+
     if (!child?.interrupt) return false
     const result = await child.interrupt()
+
     if (result.status !== 'confirmed') throw new Error(result.error.message)
+
     return true
   }
 
@@ -1036,6 +1075,7 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
 
   private async requestStop(): Promise<void> {
     const result = await this.handle?.interrupt?.()
+
     if (result && result.status !== 'confirmed') throw new Error(result.error.message)
     // Native user stop leaves background children running; product Stop ends them too.
     for (const id of this.childTasks.running()) await this.stopTask(id)
@@ -1051,6 +1091,7 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
         const nextInput = { ...this.input, ...input, permissionModeOverride: input.permissionModeOverride }
         const next = await this.desktop!.reconcile(nextInput, this.active)
         if (next.permissionChanged) await this.handle!.durable.permissionModeChanged()
+
         if (
           this.failure ||
           next.signature !== this.desktop!.snapshot.signature ||
@@ -1073,7 +1114,9 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
         throw error
       }
     })
+
     this.reconcileChain = work.catch(() => undefined)
+
     return work
   }
 
@@ -1091,10 +1134,13 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
   async drainChildWrites(): Promise<void> {
     await this.runtime?.settled()
     await this.observation?.drain()
+
     if (this.closing) {
       await this.closePromise
+
       return
     }
+
     for (const child of await this.childResources()) await child.projection.drain()
   }
 
@@ -1109,8 +1155,10 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
   private async finishClose() {
     if (!this.access) {
       this.events.close()
+
       return
     }
+
     await this.access.release(async () => {
       toolApprovalRegistry.abort(this.input.sessionId, 'durable-access-closed', this.access!.root.context.id)
       await this.observation?.drain()
@@ -1120,11 +1168,13 @@ export class PiDurableRuntimeConnection implements AgentRuntimeConnection {
         const child = this.children.get(key)
         if (!child || child.state === 'releasing') continue
         const resource = child.state === 'opening' ? await child.pending : child.resource
+
         if (!resource) continue
         this.children.set(key, { state: 'closing', resource })
         await this.persistChild(resource)
         this.children.delete(key)
       }
+
       await this.observation?.stop()
       this.observation = undefined
       this.projection = undefined

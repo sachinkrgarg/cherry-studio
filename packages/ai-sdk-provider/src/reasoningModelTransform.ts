@@ -19,6 +19,7 @@ type RequestBodyTransform = NonNullable<
  */
 export function isOpenAIReasoningModelId(modelId: string): boolean {
   const id = modelId.toLowerCase()
+
   return (
     id.startsWith('o1') ||
     id.startsWith('o3') ||

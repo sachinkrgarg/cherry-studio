@@ -7,7 +7,6 @@ import { loggerService } from '@logger'
 import { FileIcon } from '@renderer/components/icons/FileIcon'
 import { useTemporaryValue } from '@renderer/hooks/useTemporaryValue'
 import { toast } from '@renderer/services/toast'
-import { normalizeKnowledgeError } from '@renderer/utils/knowledgeError'
 import { toError } from '@renderer/utils/errorDetails'
 
 import type { RecallResultItem } from './types'
@@ -24,6 +23,7 @@ const RecallResultCard = ({ item, index }: RecallResultCardProps) => {
   const { t } = useTranslation()
   const [isExpanded, setIsExpanded] = useState(false)
   const [copied, setCopiedTemporarily] = useTemporaryValue(false, 2000)
+
   const scoreLabel =
     item.scoreKind === 'relevance'
       ? t('knowledge.recall.result_relevance', { score: formatRecallPercent(item.score) })

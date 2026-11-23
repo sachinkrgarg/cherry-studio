@@ -35,6 +35,7 @@ function useOpenFilePreviewTabFromContext(tabsContext: FilePreviewTabsContext | 
             [FILE_PREVIEW_SOURCE_LOCATION]: sourceLocation
           }
         })
+
         return tabId
       }
 
@@ -57,5 +58,6 @@ export function useOpenFilePreviewTab(): OpenFilePreviewTab {
 export function useOptionalOpenFilePreviewTab(): OpenFilePreviewTab | undefined {
   const tabsContext = useOptionalTabsContext()
   const openFilePreviewTab = useOpenFilePreviewTabFromContext(tabsContext)
+
   return tabsContext ? openFilePreviewTab : undefined
 }

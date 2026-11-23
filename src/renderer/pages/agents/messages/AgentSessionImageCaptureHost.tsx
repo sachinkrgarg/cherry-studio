@@ -9,8 +9,8 @@ import type { GetAgentResponse } from '@renderer/types/agent'
 import type { Topic } from '@renderer/types/topic'
 import { TopicType } from '@renderer/types/topic'
 import { getAgentAvatarFromConfiguration } from '@renderer/utils/agent'
-import { buildAgentSessionTopicId } from '@shared/ai/agentSessionTopic'
 import { exportViewToUIMessage } from '@renderer/utils/message/exportView'
+import { buildAgentSessionTopicId } from '@shared/ai/agentSessionTopic'
 import type { AgentSessionEntity } from '@shared/data/api/schemas/agentSessions'
 import type { ModelSnapshot } from '@shared/data/types/message'
 
@@ -28,10 +28,12 @@ interface AgentSessionImageCaptureHostProps {
 const AgentSessionImageCaptureHost = ({ activeAgent, modelFallback, session }: AgentSessionImageCaptureHostProps) => {
   const captureTarget = useRef({ activeAgent, modelFallback, session }).current
   const topicId = useMemo(() => buildAgentSessionTopicId(captureTarget.session.id), [captureTarget.session.id])
+
   const loadMessages = useCallback(
     () => getAgentSessionMessagesForExport(captureTarget.session, { modelFallback: captureTarget.modelFallback }),
     [captureTarget]
   )
+
   const handleLoadError = useCallback(
     // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Agent export loading can reject any value; preserve the original failure when settling pending capture actions.
     (error: unknown) => {
@@ -46,11 +48,13 @@ const AgentSessionImageCaptureHost = ({ activeAgent, modelFallback, session }: A
     },
     [captureTarget.session.id]
   )
+
   const { messages, partsByMessageId } = useMessageImageCaptureMessages({
     loadMessages,
     mapMessage: exportViewToUIMessage,
     onError: handleLoadError
   })
+
   const sessionExportTitle = useMemo(() => getAgentSessionExportTitle(captureTarget.session), [captureTarget.session])
 
   const topic = useMemo<Topic>(

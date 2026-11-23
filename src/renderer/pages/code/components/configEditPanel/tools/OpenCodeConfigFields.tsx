@@ -2,8 +2,7 @@ import type { FC } from 'react'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { OPEN_CODE_PERMISSION_MODES } from '@shared/utils/cliConfig'
-import { type CliConfigWriteArgs, OPEN_CODE_PERMISSION_MODES } from '@renderer/pages/code/cliConfig'
+import { type CliConfigWriteArgs, OPEN_CODE_PERMISSION_MODES } from '@shared/utils/cliConfig'
 
 import { TogglePill } from '../TogglePill'
 import { ConfigSelectField } from './ConfigFieldPrimitives'
@@ -35,6 +34,7 @@ export const OpenCodeConfigFields: FC<OpenCodeConfigFieldsProps> = ({ config, on
   const updateEnvField = useCallback(
     (key: string, value: string) => {
       const nextEnv = { ...env }
+
       if (value) nextEnv[key] = value
       else delete nextEnv[key]
       onChange({ ...config, env: nextEnv })

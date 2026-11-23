@@ -120,6 +120,7 @@ type AssistantEditFormValues = {
 }
 
 type CustomParameter = AssistantFormState['customParameters'][number]
+
 type CustomParameterType = CustomParameter['type']
 
 const logger = loggerService.withContext('AssistantEditDialog')
@@ -131,6 +132,7 @@ const MCP_MODE_ORDER: AssistantFormState['mcpMode'][] = ['auto', 'manual', 'disa
 
 function defaultValuesForAssistant(resource: AssistantEditDialogResource): AssistantEditFormValues {
   const form = initialAssistantFormState(resource)
+
   return {
     name: form.name,
     description: form.description,
@@ -250,6 +252,7 @@ function AssistantEditDialogContent({
   const { groups, isLoading: isGroupsLoading, error: groupsError } = useGroups('assistant')
   const { createGroup } = useGroupMutations('assistant')
   const { updateAssistant } = useAssistantMutationsById(resource.id)
+
   const saveIntent = useMemo(() => {
     return diffAssistantSaveIntent(buildAssistantFormState(formBaseline, values), formBaseline, resource)
   }, [formBaseline, resource, values])
@@ -262,10 +265,13 @@ function AssistantEditDialogContent({
   useEffect(() => {
     const justOpened = open && !wasOpenRef.current
     wasOpenRef.current = open
+
     if (!open) {
       setCreateGroupDialogOpen(false)
+
       return
     }
+
     if (!justOpened) return
 
     form.reset(defaultValues)
@@ -299,9 +305,11 @@ function AssistantEditDialogContent({
   const persist = async () => {
     // oxlint-disable-next-line no-restricted-globals -- Capture one submitted form across async save while the user continues editing.
     const submittedValues = structuredClone(form.getValues())
+
     if (!submittedValues.name.trim()) return
     const submittedFormState = buildAssistantFormState(formBaselineRef.current, submittedValues)
     const pending = diffAssistantSaveIntent(submittedFormState, formBaselineRef.current, resource)
+
     if (!pending) return
     const attemptedKey = JSON.stringify(submittedValues)
 
@@ -319,6 +327,7 @@ function AssistantEditDialogContent({
       failedSaveKeyRef.current = attemptedKey
       form.setError('root', { message: saveFailedMessage })
       toast.error(saveFailedMessage)
+
       return
     }
 
@@ -336,17 +345,22 @@ function AssistantEditDialogContent({
   const handleOpenChange = async (next: boolean, allowDiscard = true): Promise<boolean> => {
     if (next) {
       onOpenChange(next)
+
       return true
     }
+
     const valuesBeforeSave = JSON.stringify(form.getValues())
     const pendingSave = getPendingSave()
+
     if (pendingSave) await pendingSave
+
     if (JSON.stringify(form.getValues()) !== valuesBeforeSave) return false
 
     const currentValues = form.getValues()
     const pending = getCurrentSaveIntent()
     if (!pending) {
       onOpenChange(false)
+
       return true
     }
     if (!currentValues.name.trim()) {
@@ -355,11 +369,14 @@ function AssistantEditDialogContent({
     }
     if (failedSaveKeyRef.current === JSON.stringify(currentValues)) {
       toast.error(saveFailedMessage)
+
       if (!allowDiscard || pendingSave) return false
       setConfirmDiscard(true)
       return false
     }
+
     await flush()
+
     if (
       failedSaveKeyRef.current !== null ||
       JSON.stringify(form.getValues()) !== valuesBeforeSave ||
@@ -367,8 +384,10 @@ function AssistantEditDialogContent({
     )
       return false
     onOpenChange(false)
+
     return true
   }
+
   const closeBeforeAction = useCloseBeforeAction((next) => handleOpenChange(next, false))
 
   const handleCreateGroup = async (name: string) => {
@@ -391,11 +410,13 @@ function AssistantEditDialogContent({
   const handleAssistantModelChange = (modelId: UniqueModelId | null, model?: Model) => {
     const patch: Partial<AssistantEditFormValues> = { modelId }
     const nameLower = model?.name.toLowerCase() ?? ''
+
     if (nameLower.includes('kimi-k2')) {
       patch.temperature = 0.6
     } else if (nameLower.includes('moonshot')) {
       patch.temperature = 0.3
     }
+
     setFormValues(form, patch)
   }
   const pageTitles: Record<EditPage, string> = {
@@ -548,6 +569,7 @@ function AssistantPromptField({
   const [resetPreviewKey, setResetPreviewKey] = useState(0)
   const prompt = form.watch('prompt')
   const name = form.watch('name')
+
   const processedPrompt = usePromptProcessor({
     prompt,
     modelName: modelName ?? resource.modelName ?? undefined
@@ -941,6 +963,7 @@ function ContextManagementFields({
       form.setValue('contextCompressModelId', globalDefaults.compressModelId, { shouldDirty: true })
       contextInitializedRef.current = true
     }
+
     form.setValue('contextOverrideEnabled', checked, { shouldDirty: true })
   }
 
@@ -1137,8 +1160,10 @@ function CustomParametersField({
   const { t } = useTranslation()
   const add = () => onChange([...value, { name: '', type: 'string', value: '' }])
   const remove = (index: number) => onChange(value.filter((_, i) => i !== index))
+
   const updateField = (index: number, patch: Partial<CustomParameter>) => {
     const next = [...value] as CustomParameter[]
+
     if (patch.type && patch.type !== next[index].type) {
       next[index] = {
         name: next[index].name,
@@ -1148,6 +1173,7 @@ function CustomParametersField({
     } else {
       next[index] = { ...next[index], ...patch } as CustomParameter
     }
+
     onChange(next)
   }
 
@@ -1215,20 +1241,26 @@ function CustomParameterRow({
   onDelete: () => void
 }) {
   const { t } = useTranslation()
+
   const parameterValueLabel = param.name.trim()
     ? `${t('library.config.basic.custom_params_value')}: ${param.name.trim()}`
     : t('library.config.basic.custom_params_value')
+
   const jsonString =
     param.type === 'json'
       ? typeof param.value === 'string'
         ? param.value
         : JSON.stringify(param.value ?? '', null, 2)
       : ''
+
   const jsonInvalid = (() => {
     if (param.type !== 'json') return false
+
     if (!jsonString.trim()) return false
+
     try {
       JSON.parse(jsonString)
+
       return false
     } catch {
       return true

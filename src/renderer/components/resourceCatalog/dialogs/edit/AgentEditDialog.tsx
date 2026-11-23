@@ -118,6 +118,7 @@ function agentSubPages(resource: AgentDetail): Set<EditSubPage> {
 
 function defaultValuesForAgent(resource: AgentDetail): AgentEditFormValues {
   const form = buildInitialAgentFormState(resource)
+
   return {
     avatar: form.avatar || '🤖',
     name: form.name,
@@ -189,25 +190,41 @@ function advanceAgentFormBaseline(
   const next = { ...latest }
 
   if (Object.hasOwn(payload, 'name')) next.name = submitted.name
+
   if (Object.hasOwn(payload, 'description')) next.description = submitted.description
+
   if (Object.hasOwn(payload, 'model')) next.model = submitted.model
+
   if (Object.hasOwn(payload, 'planModel')) next.planModel = submitted.planModel
+
   if (Object.hasOwn(payload, 'smallModel')) next.smallModel = submitted.smallModel
+
   if (Object.hasOwn(payload, 'instructions')) next.instructions = submitted.instructions
+
   if (Object.hasOwn(payload, 'mcps')) next.mcps = [...submitted.mcps]
+
   if (Object.hasOwn(payload, 'knowledgeBaseIds')) next.knowledgeBaseIds = [...submitted.knowledgeBaseIds]
+
   if (Object.hasOwn(payload, 'skillUpdates')) next.skillIds = [...submitted.skillIds]
+
   if (Object.hasOwn(payload, 'disabledTools')) next.disabledTools = [...submitted.disabledTools]
 
   const configuration = payload.configuration
+
   if (configuration) {
     if (Object.hasOwn(configuration, 'avatar')) next.avatar = submitted.avatar
+
     if (Object.hasOwn(configuration, 'permission_mode')) next.permissionMode = submitted.permissionMode
+
     if (Object.hasOwn(configuration, 'env_vars')) next.envVarsText = submitted.envVarsText
+
     if (Object.hasOwn(configuration, 'heartbeat_enabled')) next.heartbeatEnabled = submitted.heartbeatEnabled
+
     if (Object.hasOwn(configuration, 'heartbeat_interval')) next.heartbeatInterval = submitted.heartbeatInterval
+
     if (Object.hasOwn(configuration, 'heartbeat_timeout_minutes'))
       next.heartbeatTimeoutMinutes = submitted.heartbeatTimeoutMinutes
+
     if (Object.hasOwn(configuration, 'language')) {
       next.languageMode = submitted.languageMode
       next.languageCustom = submitted.languageCustom
@@ -293,6 +310,7 @@ function AgentEditDialogContent({
     formBaselineRef.current = next
     setFormBaseline(next)
   }, [])
+
   const patchAgentForm = useCallback(
     (patch: Partial<AgentFormState>) => {
       const baseline = formBaselineRef.current
@@ -306,9 +324,11 @@ function AgentEditDialogContent({
     },
     [form]
   )
+
   const { updateAgent } = useAgentMutationsById(resource.id)
   const { bases: knowledgeBases, isLoading: knowledgeBasesLoading } = useKnowledgeBases()
   const availableKnowledgeBaseIds = useMemo(() => new Set(knowledgeBases.map((base) => base.id)), [knowledgeBases])
+
   const {
     skills,
     loading: skillsLoading,
@@ -325,11 +345,14 @@ function AgentEditDialogContent({
         .join('\0'),
     [skills]
   )
+
   const skillIdsFromQuery = useMemo(
     () => (skillIdsFromQueryKey ? skillIdsFromQueryKey.split('\0') : []),
     [skillIdsFromQueryKey]
   )
+
   const currentFormState = useMemo(() => buildAgentFormState(formBaseline, values), [formBaseline, values])
+
   const saveIntent = useMemo(() => {
     return diffAgentSaveIntent(currentFormState, formBaseline)
   }, [currentFormState, formBaseline])
@@ -337,6 +360,7 @@ function AgentEditDialogContent({
   useEffect(() => {
     const justOpened = open && !wasOpenRef.current
     wasOpenRef.current = open
+
     if (!justOpened) return
 
     form.reset(defaultValues)
@@ -380,6 +404,7 @@ function AgentEditDialogContent({
     const baselineSkillIds = formBaselineRef.current.skillIds
     const baselineSkillIdSet = new Set(baselineSkillIds)
     const newlyVisibleEnabledIds = skillIdsFromQuery.filter((id) => !baselineSkillIdSet.has(id))
+
     if (newlyVisibleEnabledIds.length === 0) return
 
     replaceFormBaseline({
@@ -412,6 +437,7 @@ function AgentEditDialogContent({
     // caused by this dialog's own saves must not overwrite newer form edits.
     const currentIds = form.getValues('knowledgeBaseIds')
     const convergedIds = currentIds.filter((id) => availableKnowledgeBaseIds.has(id))
+
     if (convergedIds.length !== currentIds.length) {
       replaceFormBaseline({
         ...formBaselineRef.current,
@@ -422,8 +448,10 @@ function AgentEditDialogContent({
   }, [availableKnowledgeBaseIds, form, knowledgeBasesLoading, open, replaceFormBaseline])
 
   const rootError = form.formState.errors.root?.message
+
   const autoSaveChangeKey =
     saveIntent && values.name.trim().length > 0 ? serializeAgentSaveAttempt(values, saveIntent.payload) : null
+
   const saveFailedMessage = t('library.config.dialogs.edit.save_failed')
 
   const getCurrentSaveIntent = () =>
@@ -434,9 +462,11 @@ function AgentEditDialogContent({
     // start its follow-up pass before React has rendered the baseline state
     // advanced by the previous pass.
     const submittedValues = form.getValues()
+
     if (!submittedValues.name.trim()) return
     const submittedFormState = buildAgentFormState(formBaselineRef.current, submittedValues)
     const pending = diffAgentSaveIntent(submittedFormState, formBaselineRef.current)
+
     if (!pending) return
     const attemptedKey = serializeAgentSaveAttempt(submittedValues, pending.payload)
 
@@ -454,6 +484,7 @@ function AgentEditDialogContent({
       failedSaveKeyRef.current = attemptedKey
       form.setError('root', { message: saveFailedMessage })
       toast.error(saveFailedMessage)
+
       return
     }
 
@@ -477,19 +508,24 @@ function AgentEditDialogContent({
   const handleOpenChange = async (next: boolean, allowDiscard = true): Promise<boolean> => {
     if (next) {
       onOpenChange(next)
+
       return true
     }
+
     if (memoryPanelRef.current && !(await memoryPanelRef.current.confirmLeave())) return false
     if (heartbeatPageRef.current && !(await heartbeatPageRef.current.confirmLeave())) return false
     const valuesBeforeSave = JSON.stringify(form.getValues())
     const pendingSave = getPendingSave()
+
     if (pendingSave) await pendingSave
+
     if (JSON.stringify(form.getValues()) !== valuesBeforeSave) return false
 
     const currentValues = form.getValues()
     const pending = getCurrentSaveIntent()
     if (!pending) {
       onOpenChange(false)
+
       return true
     }
     if (!currentValues.name.trim()) {
@@ -498,11 +534,14 @@ function AgentEditDialogContent({
     }
     if (failedSaveKeyRef.current === serializeAgentSaveAttempt(currentValues, pending.payload)) {
       toast.error(saveFailedMessage)
+
       if (!allowDiscard || pendingSave) return false
       setConfirmDiscard(true)
       return false
     }
+
     await flush()
+
     if (
       failedSaveKeyRef.current !== null ||
       JSON.stringify(form.getValues()) !== valuesBeforeSave ||
@@ -510,8 +549,10 @@ function AgentEditDialogContent({
     )
       return false
     onOpenChange(false)
+
     return true
   }
+
   const closeBeforeAction = useCloseBeforeAction((next) => handleOpenChange(next, false))
   const closeConversationTabs = useCloseConversationTabs()
   const invalidateCache = useInvalidateCache()
@@ -641,6 +682,7 @@ function AgentEditDialogContent({
             onOpen={setPage}
             beforeHeartbeatOpen={async () => {
               await flush()
+
               return failedSaveKeyRef.current === null
             }}
           />

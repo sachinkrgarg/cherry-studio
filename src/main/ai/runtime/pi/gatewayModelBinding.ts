@@ -50,11 +50,13 @@ export async function createPiGatewayModelBinding(
   if (!isPiCompatibleModel(provider, model)) {
     throw new Error(`Provider "${provider.id}" cannot be routed through the internal gateway for pi agents`)
   }
+
   const preferredEndpoint =
     model.endpointTypes?.includes(ENDPOINT_TYPE.OPENAI_CHAT_COMPLETIONS) &&
     model.endpointTypes.includes(ENDPOINT_TYPE.ANTHROPIC_MESSAGES)
       ? ENDPOINT_TYPE.ANTHROPIC_MESSAGES
       : undefined
+
   const { endpointType } = resolveEffectiveEndpoint(provider, model, preferredEndpoint)
   const adapterFamily = endpointType ? provider.endpointConfigs?.[endpointType]?.adapterFamily : undefined
   const api = mapEndpointToPiApi(endpointType, adapterFamily) ?? 'openai-completions'
@@ -62,6 +64,7 @@ export async function createPiGatewayModelBinding(
   const { nativeProviders, transportFailures } = bindingOptions ?? {}
   const modelId = formatGatewayModelId(provider.id, getRawModelId(model))
   const modalities: ('text' | 'image')[] = ['text']
+
   if (
     model.capabilities.includes(MODEL_CAPABILITY.IMAGE_RECOGNITION) ||
     model.inputModalities?.includes(MODALITY.IMAGE)
@@ -77,6 +80,7 @@ export async function createPiGatewayModelBinding(
       modelsPath: null,
       refreshOnCreate: false
     }))
+
   // Native provider re-registration replaces its models and stream handler.
   const providerName =
     nativeProviders?.[0] ?? (sharedModels ? `cherry-gateway/${input.sessionId}/${randomUUID()}` : provider.id)
@@ -89,6 +93,7 @@ export async function createPiGatewayModelBinding(
     contextWindow: resolveAgentContextWindow(model),
     maxTokens: model.maxOutputTokens ?? 8_192
   }
+
   // CherryIN can omit the signature delta on thinking blocks that must be replayed.
   if (provider.id === 'cherryin' && api === 'anthropic-messages') definition.compat = { allowEmptySignature: true }
   const registration: Parameters<ModelRuntime['registerProvider']>[1] = {
@@ -207,6 +212,7 @@ export async function createPiGatewayModelBinding(
     await modelRuntime.setRuntimeApiKey(name, OBJECT_TRANSPORT_API_KEY)
   }
   const registered = modelRuntime.getModel(providerName, modelId)
+
   if (!registered) throw new Error(`Pi gateway model ${modelId} was not registered`)
   return { modelRuntime, model: registered, ...(onRetry && { onRetry }) }
 }

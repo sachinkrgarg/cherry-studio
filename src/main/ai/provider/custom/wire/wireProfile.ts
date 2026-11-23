@@ -1,4 +1,3 @@
-import type { JSONObject, JSONValue } from '@ai-sdk/provider'
 /**
  * Per-provider declaration of the NON-native vendor body params (the
  * `negative_prompt` / `quality` / … fields that ride in the request body).
@@ -13,7 +12,7 @@ import type { JSONObject, JSONValue } from '@ai-sdk/provider'
  * {@link WireRegistration} (`dualOpenAI` / `passthrough`) + the adapter
  * (`buildVendorProviderOptions`).
  */
-import type { JSONValue } from 'ai'
+import type { JSONObject, JSONValue } from '@ai-sdk/provider'
 
 import type { ParamValues } from '@cherrystudio/provider-registry'
 import type { CanonicalParamKey } from '@shared/data/types/model'
@@ -99,6 +98,7 @@ export const OPENROUTER_WIRE_PROFILE: WireProfile = {
         if (all.outputFormat === 'jpeg' || all.outputFormat === 'webp') {
           return { output_compression: value }
         }
+
         return {}
       }
     }
@@ -140,6 +140,7 @@ export const DOUBAO_WIRE_PROFILE: WireProfile = {
 const aspectRatioImageConfigRule: WireRule = {
   contribute: (v) => {
     const normalized = normalizeAspectRatio(String(v))
+
     return normalized ? { imageConfig: { aspectRatio: normalized } } : {}
   }
 }

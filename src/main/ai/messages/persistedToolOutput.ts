@@ -6,12 +6,7 @@ import { fileEntryService } from '@data/services/FileEntryService'
 import { messageService } from '@data/services/MessageService'
 import { loggerService } from '@logger'
 import { childTimelines } from '@main/ai/agentSession/childTimelines'
-import {
-  inflateEntities,
-  isToolOutputBlobEntry,
-  reconstructOutput,
-  type ReconstructedToolOutput
-} from '@main/ai/contextBuild/toolOutputStore'
+import { inflateEntities, isToolOutputBlobEntry, reconstructOutput } from '@main/ai/contextBuild/toolOutputStore'
 import { extractAgentSessionId, isAgentSessionTopic } from '@shared/ai/agentSessionTopic'
 import type { DeferredToolResultRef, PersistedToolOutput, PersistedToolOutputBlobRef } from '@shared/ai/transport'
 import { blobRefsOf, isDeferredToolOutput, isPersistedToolOutput } from '@shared/ai/transport'
@@ -53,7 +48,9 @@ export async function findPersistedToolOutput(
     const parts = message.data.parts
     for (const part of parts ?? []) {
       if (!isToolUIPart(part) || part.state !== 'output-available') continue
+
       if (part.toolCallId !== toolCallId) continue
+
       if (isPersistedToolOutput(part.output)) {
         return { found: true, output: hydrate ? await resolvePersistedToolOutput(part.output) : part.output }
       }
@@ -65,6 +62,7 @@ export async function findPersistedToolOutput(
     // degrade to an excerpt when their blob is unavailable.
     logger.warn('persisted tool result lookup failed', { topicId, messageId, toolCallId, error })
   }
+
   return { found: false }
 }
 
@@ -73,23 +71,30 @@ export async function resolvePersistedToolOutput(
   { allowExcerpt = true }: { allowExcerpt?: boolean } = {}
 ): Promise<unknown> {
   const ref = output.$persistedToolOutput
+
   const readBlob = async (blob: PersistedToolOutputBlobRef): Promise<string> => {
     try {
       const entry = fileEntryService.findById(blob.fileEntryId)
+
       if (!entry || !isToolOutputBlobEntry(entry)) throw new Error('entry is not a persisted tool-output blob')
       const { content } = await application.get('FileManager').read(blob.fileEntryId, { encoding: 'text' })
+
       return content
     } catch (error) {
       if (!allowExcerpt) throw error
       logger.warn('persisted tool output unavailable, serving excerpt', { fileEntryId: blob.fileEntryId, error })
+
       return `${blob.head}\n\n[persisted output no longer available — showing excerpt of ${blob.totalChars} chars]\n\n${blob.tail}`
     }
   }
+
   if (ref.shape === 'entities') {
     const texts = Object.fromEntries(
       await Promise.all(ref.blobRefs.map(async (blob) => [blob.key, await readBlob(blob)] as const))
     )
+
     return inflateEntities(ref, texts)
   }
+
   return reconstructOutput(ref, await readBlob(blobRefsOf(ref)[0]))
 }

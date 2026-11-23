@@ -25,7 +25,7 @@ export type IconComponent = React.FC<{ size?: number; strokeWidth?: number; clas
 
 // ─── Route → Icon mapping ─────────────────────────────────────────────────────
 
-export const ROUTE_ICONS: ReadonlyMap<string, IconComponent> = new Map([
+export const ROUTE_ICONS: ReadonlyMap<string, IconComponent> = new Map<string, IconComponent>([
   ['/app/chat', MessageCircle],
   ['/app/browser', Globe],
   ['/app/agents', MousePointerClick],
@@ -50,5 +50,6 @@ export function getTabIcon(tab: Tab): IconComponent {
   const pathname = parseAppRouteUrl(tab.url)?.pathname ?? '/'
   const segments = pathname.split('/').filter(Boolean)
   const key = segments[0] === 'app' && segments.length >= 2 ? '/app/' + segments[1] : '/' + (segments[0] || '')
+
   return ROUTE_ICONS.get(key) || MessageCircle
 }

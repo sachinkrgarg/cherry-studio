@@ -6,7 +6,6 @@ import { usePreference } from '@data/hooks/usePreference'
 import { loggerService } from '@logger'
 import { useAvailableFileProcessors } from '@renderer/hooks/useAvailableFileProcessors'
 import { getFileProcessorLabelKey } from '@renderer/i18n/label'
-import { normalizeKnowledgeError } from '@renderer/utils/knowledgeError'
 import { toError } from '@renderer/utils/errorDetails'
 import { PRESETS_FILE_PROCESSORS } from '@shared/data/presets/fileProcessing'
 import type { KnowledgeBase } from '@shared/data/types/knowledge'
@@ -34,6 +33,7 @@ export const useKnowledgeRagConfig = (base: KnowledgeBase) => {
   const { t } = useTranslation()
   const [fileProcessorOverrides] = usePreference('feature.file_processing.overrides')
   const availableProcessors = useAvailableFileProcessors()
+
   const { trigger, isLoading, error } = useMutation('PATCH', '/knowledge-bases/:id', {
     refresh: ['/knowledge-bases']
   })
@@ -46,6 +46,7 @@ export const useKnowledgeRagConfig = (base: KnowledgeBase) => {
         const isInitialProcessor = processor.id === initialValues.fileProcessorId
         const isSupported = availableProcessors.status === 'ready' && availableProcessors.processorIds.has(processor.id)
         const shouldKeepInitialWhileUnavailable = availableProcessors.status !== 'ready' && isInitialProcessor
+
         if (!isSupported && !shouldKeepInitialWhileUnavailable) {
           return []
         }

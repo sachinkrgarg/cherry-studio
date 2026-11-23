@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react'
 
-import type { CliConfigWriteArgs } from '@renderer/pages/code/cliConfig'
 import type { Model, UniqueModelId } from '@shared/data/types/model'
 import { CodeCli } from '@shared/types/codeCli'
-import type { ModelConfiguredCli } from '@shared/utils/cliConfig'
+import type { CliConfigWriteArgs, ModelConfiguredCli } from '@shared/utils/cliConfig'
 
 import { ClaudeConfigFields } from './tools/ClaudeConfigFields'
 import { CodexConfigFields } from './tools/CodexConfigFields'
@@ -32,6 +31,7 @@ export function renderToolFields({
   switch (cliTool) {
     case CodeCli.CLAUDE_CODE:
       if (section === 'advanced') return null
+
       return (
         <ClaudeConfigFields
           config={config}
@@ -52,6 +52,7 @@ export function renderToolFields({
       return <KimiConfigFields config={config} onChange={onChange} section={section} />
     case CodeCli.DEEPSEEK_HARNESS:
       if (section === 'advanced') return null
+
       return <DeepSeekHarnessConfigFields config={config} onChange={onChange} section={section} />
     default:
       return null
