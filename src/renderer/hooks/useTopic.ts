@@ -372,7 +372,7 @@ export function useTopicMutations() {
             phase === 'failed'
               ? 'Failed to refresh topics after delete failed'
               : 'Failed to refresh topics after delete succeeded',
-            refreshError as Error,
+            refreshError,
             { topicId }
           )
         })

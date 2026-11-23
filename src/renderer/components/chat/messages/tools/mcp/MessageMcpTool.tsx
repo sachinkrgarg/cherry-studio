@@ -12,8 +12,8 @@ import { useTimer } from '@renderer/hooks/useTimer'
 import { useToolResult } from '@renderer/hooks/useToolResult'
 import { ipcApi } from '@renderer/ipc'
 import type { McpToolResponse } from '@renderer/types/mcpTool'
-import type { DeferredToolOutput, DeferredToolResultRef } from '@shared/ai/transport'
 import { safeToString } from '@renderer/utils/error'
+import type { DeferredToolOutput, DeferredToolResultRef } from '@shared/ai/transport'
 
 import {
   useMessageRenderConfig,
@@ -113,7 +113,7 @@ const MessageMcpTool: FC<Props> = ({ toolResponse }) => {
       setCopiedMap((prev) => ({ ...prev, [toolId]: true }))
       setTimeoutTimer('copyContent', () => setCopiedMap((prev) => ({ ...prev, [toolId]: false })), 2000)
     } catch (error) {
-      logger.error('Failed to copy tool response:', error as Error)
+      logger.error('Failed to copy tool response:', error)
       notifyError?.(t('message.copy.failed'))
     }
   }
