@@ -722,7 +722,6 @@ export class SessionJournal {
       result.isTopicDone === false ||
       (this.execution && this.execution.executionId !== listener.executionId)
     )
-
       return
     const execution = this.ensureExecution(listener.executionId)
     listener.current = false
@@ -1201,7 +1200,7 @@ class RemoteAgentListener implements StreamListener {
       fn()
     } catch (error) {
       this.dispose()
-      logger.error('Remote journal projection failed', error as Error)
+      logger.error('Remote journal projection failed', error)
     }
   }
   isAlive(): boolean {
