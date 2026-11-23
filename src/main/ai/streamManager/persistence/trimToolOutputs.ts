@@ -64,6 +64,7 @@ async function trimViaCodec(
   if (oversized.length === 0) return null
 
   const blobRefs: PersistedToolOutputBlobRef[] = []
+  // oxlint-disable-next-line copy/no-json-roundtrip -- Normalize JSON omission of undefined optional entity fields before SerializableSchema validation.
   let skeleton = SerializableSchema.parse(JSON.parse(JSON.stringify(deflated.skeleton)))
 
   for (const blob of oversized) {
@@ -160,7 +161,7 @@ export async function trimOversizedToolOutputs(
       trimmed ??= [...parts]
       trimmed[index] = { ...part, output }
     } catch (error) {
-      logger.error('tool-output trim failed; keeping the full output in message data', error as Error, {
+      logger.error('tool-output trim failed; keeping the full output in message data', error, {
         toolCallId: part.toolCallId
       })
     }

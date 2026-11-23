@@ -66,6 +66,7 @@ class KnowledgeGraphManager {
   public static async create(memoryPath: string): Promise<KnowledgeGraphManager> {
     const manager = new KnowledgeGraphManager(memoryPath)
     await fs.mkdir(path.dirname(manager.memoryPath), { recursive: true })
+
     return manager
   }
 
@@ -94,7 +95,7 @@ class KnowledgeGraphManager {
       await fs.rename(target, backupPath)
       logger.error(
         `Failed to parse memory file, moved it to ${backupPath} and started with an empty graph:`,
-        error as Error
+        error
       )
       return { entities: [], relations: [] }
     }
@@ -117,7 +118,7 @@ class KnowledgeGraphManager {
           )
           await atomicWriteFile(target, JSON.stringify(graph, null, 2), { mode })
         } catch (error) {
-          logger.error('Failed to save knowledge graph:', error as Error)
+          logger.error('Failed to save knowledge graph:', error)
           throw error
         }
       }

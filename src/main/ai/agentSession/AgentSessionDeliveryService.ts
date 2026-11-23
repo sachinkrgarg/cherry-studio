@@ -3,8 +3,8 @@ import { AgentSessionDeliveryRoutingError, agentSessionMessageService } from '@d
 import { loggerService } from '@logger'
 import { isAgentSessionWorkspaceError } from '@main/ai/runtime/agentSessionWorkspace'
 import { BaseService, DependsOn, type Disposable, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
-import { buildAgentSessionTopicId } from '@shared/ai/agentSessionTopic'
 import { getErrorMessage } from '@main/utils/error'
+import { buildAgentSessionTopicId } from '@shared/ai/agentSessionTopic'
 import { ErrorCode, isDataApiError } from '@shared/data/api/errors'
 import type { AgentSessionMessageEntity } from '@shared/data/api/schemas/agentSessionMessages'
 import type { AgentSessionEntity } from '@shared/data/api/schemas/agentSessions'
@@ -434,7 +434,7 @@ export class AgentSessionDeliveryService extends BaseService {
           // throw after ownership has crossed into a live stream; do not label that turn pre-start
           // failure or make it eligible for replay.
           if (!manager.hasLiveStream(prepared.topicId)) throw error
-          logger.warn('Delivery send threw after runtime ownership handoff; keeping it delivering', error as Error, {
+          logger.warn('Delivery send threw after runtime ownership handoff; keeping it delivering', error, {
             requestId: current.id,
             sessionId: current.sessionId,
             assistantMessageId: persisted.assistantMessageId
