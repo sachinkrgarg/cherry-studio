@@ -894,7 +894,7 @@ describe('desktop Pi root connection', () => {
     const { connection, events } = await connect()
     try {
       await connection.send({ message: message('delegate now') })
-      await done(events, 10_000)
+      await done(events, CHILD_WAIT.timeout)
       const access = childTimeline(input.sessionId, 'spawn')!
       await connection.messageChild(access.snapshot().contextId, 'continue')
       await answering.reached
@@ -962,7 +962,8 @@ describe('desktop Pi root connection', () => {
             access!.snapshot().active &&
             updates.some(
               (update) => update.type === 'parts' && update.patches.some((patch) => patch.type === 'part-append')
-            )
+            ),
+          CHILD_WAIT
         )
         .toBe(true)
       const partial = access!.snapshot()
