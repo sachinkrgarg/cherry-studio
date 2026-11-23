@@ -190,6 +190,7 @@ function buildOpenCodeModelOptions(
   if (options.reasoning === true && options.supportsReasoningEffort === true) {
     return { reasoning: true, options: { reasoningEffort: 'medium' } }
   }
+  return undefined
 }
 
 function openCodeModelLimit(options: OpenCodeConfigOptions): { context: number; output: number } | undefined {

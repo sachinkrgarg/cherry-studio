@@ -671,6 +671,7 @@ export class AiService extends BaseService {
     extraFeatures: readonly RequestFeature[],
     reportTransportFailure?: (error: unknown) => void
   ): Promise<AiStreamSource> {
+    // eslint-disable-next-line prefer-const -- The callback registered during parameter construction must see undefined until the usage plugin exists.
     let repairUsagePlugins: AiPlugin[] | undefined
     const {
       sdkConfig,
@@ -741,6 +742,7 @@ export class AiService extends BaseService {
     if (request.resolvedModel?.replayRouteId && request.resolvedModel.replayRouteId !== primaryReplayRouteId) {
       throw new ToolContinuationRouteError()
     }
+    // eslint-disable-next-line prefer-const -- The retry callback is registered before Agent construction and must tolerate events before assignment.
     let agent: Agent | undefined
     let activeRepairToolCall = options.repairToolCall
     const repairToolCall = options.repairToolCall
@@ -950,6 +952,7 @@ export class AiService extends BaseService {
     // Model messages go directly to generation, not the UI-message context scanner.
     const { messages, ...parameterRequest } = request
 
+    // eslint-disable-next-line prefer-const -- The callback registered during parameter construction must see undefined until the usage plugin exists.
     let repairUsagePlugins: AiPlugin[] | undefined
     const {
       sdkConfig,
