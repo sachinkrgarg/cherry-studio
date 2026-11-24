@@ -101,7 +101,8 @@ import {
   type MessageStatus,
   type CherryMessagePart,
   coerceSearchRole,
-  type MessageRuntimeStatsInput
+  type MessageRuntimeStatsInput,
+  toContentRole
 } from '@shared/data/types/message'
 import { readCherryMeta } from '@shared/data/types/uiParts'
 
@@ -2978,7 +2979,7 @@ export class AgentSessionMessageService {
       data: publicMessageData(presented.data),
       ...(row.provenance ? { provenance: row.provenance } : {}),
       searchableText: row.searchableText,
-      status: row.status as AgentSessionMessageEntity['status'],
+      status: row.status,
       modelId: row.modelId,
       messageSnapshot: row.messageSnapshot,
       stats: row.stats,
