@@ -5,10 +5,12 @@ import { pathToFileURL } from 'node:url'
 
 import type { Context } from '@earendil-works/chord/context'
 import type { Storage, Tx, ConversationId } from '@earendil-works/pi-durable'
+import * as z from 'zod'
 
 import { application } from '@application'
 import type { LookupInput } from '@cherrystudio/agent-runtime'
 import type { AgentRuntimeBackendRow } from '@data/db/schemas/agentRuntimeBackend'
+import type { AgentSessionContextRow } from '@data/db/schemas/agentSessionContext'
 import { agentSessionContextService as contexts } from '@data/services/AgentSessionContextService'
 import { loggerService } from '@logger'
 import { unavailableNativeContext } from '@main/ai/runtime/types'
@@ -17,6 +19,9 @@ import { getErrorCode, toError } from '@main/utils/error'
 const PRODUCT_CONTEXT_KIND = 'cherry.product-context'
 const DURABLE_STORAGE_ERROR_I18N_KEY = 'durable_storage_failed'
 const logger = loggerService.withContext('durableNativeContext')
+
+const contextIdentitySchema = z.object({ contextId: z.string() })
+type NativeConversation = Awaited<ReturnType<Storage['scanConversations']>>['items'][number]
 
 interface DurableErrorDetails {
   code?: string
@@ -301,6 +306,7 @@ export async function matchesDurableContext(
 /** Recover the native identity from the same commit that created the root conversation. */
 export async function prepareDurableRoot(contextId: string) {
   const context = contexts.context(contextId)
+  if (context.parentContextId !== null) throw new Error('Durable context is not a product root')
   const backend = contexts.backend(context.backendId)
   try {
     if (backend.state === 'bound' && !lstatSync(durablePath(backend), { throwIfNoEntry: false }))
@@ -323,41 +329,66 @@ export async function prepareDurableRoot(contextId: string) {
   const identity = await durableContextIdentity()
 
   try {
-    const expected = context.nativeThreadId ?? undefined
-    let nativeId = expected
-    if (nativeId) {
-      const id = Number(nativeId) as ConversationId
-      if (!(await matchesDurableContext(storage, id, contextId, nativeContext))) {
-        if (await storage.conversation(id, nativeContext)) throw new Error('Durable context identity does not match')
-        nativeId = undefined
+    const conversations = new Map<number, NativeConversation>()
+    const identities = new Map<string, { conversation: NativeConversation; version: number }[]>()
+    let cursor: Parameters<Storage['scanConversations']>[2]
+
+    do {
+      const page = await storage.scanConversations({}, 256, cursor, nativeContext)
+
+      for (const conversation of page.items) {
+        conversations.set(conversation.id, conversation)
+        const address = await storage.findDocument(
+          { kind: identity.definition.kind, scope: { kind: 'conversation', conversationId: conversation.id } },
+          'current',
+          nativeContext
+        )
+
+        const doc = address && (await storage.document(address.id, 'current', nativeContext))
+
+        if (!doc) continue
+        const marker = contextIdentitySchema.parse(doc.value)
+        const matches = identities.get(marker.contextId) ?? []
+        matches.push({ conversation, version: doc.version })
+        identities.set(marker.contextId, matches)
       }
+
+      cursor = page.next
+    } while (cursor)
+
+    const resolveNativeId = (binding: AgentSessionContextRow): ConversationId | undefined => {
+      if (binding.backendId !== context.backendId || binding.parentContextId !== null)
+        throw new Error('Durable context is not a root of this backend')
+      const matches = identities.get(binding.id) ?? []
+      if (matches.length > 1) throw new Error('Durable context identity does not match')
+      const match = matches[0]
+      if (match && (match.version !== 1 || match.conversation.owner !== undefined))
+        throw new Error('Durable context identity does not match')
+      const nativeId = match?.conversation.id
+      if (binding.nativeThreadId !== null && (nativeId === undefined || String(nativeId) !== binding.nativeThreadId))
+        throw new Error('Durable context identity does not match')
+      return nativeId
     }
-    if (!nativeId) {
-      let cursor: Parameters<Storage['scanConversations']>[2]
 
-      do {
-        const page = await storage.scanConversations({}, 256, cursor, nativeContext)
-
-        for (const conversation of page.items) {
-          if (!(await matchesDurableContext(storage, conversation.id, contextId, nativeContext))) continue
-          if (nativeId) throw new Error('Durable context identity does not match')
-          nativeId = String(conversation.id)
-        }
-
-        cursor = page.next
-      } while (cursor)
-      if (expected) {
-        if (nativeId) throw new Error('Durable context identity does not match')
-        return storage
-          .close(nativeContext)
-          .then(() => unavailableNativeContext(context, 'Durable conversation is missing'))
-      }
+    if (
+      context.nativeThreadId &&
+      !(identities.get(context.id)?.length) &&
+      !conversations.has(Number(context.nativeThreadId))
+    ) {
+      return storage
+        .close(nativeContext)
+        .then(() => unavailableNativeContext(context, 'Durable conversation is missing'))
     }
-    if (nativeId && context.bindingState === 'pending') contexts.bindContext(contextId, nativeId)
+
+    const recoveredId = resolveNativeId(context)
+    const nativeId = recoveredId === undefined ? undefined : String(recoveredId)
+    if (nativeId !== undefined && context.bindingState === 'pending') contexts.bindContext(contextId, nativeId)
 
     return {
       storage,
       nativeId,
+      conversations,
+      resolveNativeId,
       init: async (tx: Tx, id: ConversationId) => {
         const doc = await tx.doc(identity, id)
         doc.contextId = contextId
