@@ -1,8 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 
-import type { JSONObject, JSONValue } from '@ai-sdk/provider'
+import { isJSONObject, type JSONObject, type JSONValue } from '@ai-sdk/provider'
 import type {
-  BetaContentBlockParam,
   BetaToolUseBlock,
   BetaServerToolUseBlock,
   BetaMCPToolUseBlock
@@ -35,9 +34,17 @@ type ToolMetadata = {
 
 function* reminderBodies(message: ClaudeObservation['native'][number]['message']): Generator<string> {
   if (message.type !== 'user' || !('isSynthetic' in message) || !message.isSynthetic) return
-  const { content } = message.message as { content?: string | BetaContentBlockParam[] }
-  if (typeof content === 'string') yield* extractSystemReminderBodies(content)
-  else for (const block of content ?? []) if (block.type === 'text') yield* extractSystemReminderBodies(block.text)
+  const body = message.message
+  if (!isRecord(body)) return
+  const content =
+    typeof body.content === 'string'
+      ? [{ type: 'text', text: body.content }]
+      : Array.isArray(body.content)
+        ? body.content
+        : []
+  for (const block of content)
+    if (isRecord(block) && block.type === 'text' && typeof block.text === 'string')
+      yield* extractSystemReminderBodies(block.text)
 }
 
 /** Cherry display policy applied after the adapter has materialized native content. */
@@ -81,6 +88,7 @@ export class ClaudeMessageMetadata {
 
   accept(batch: ClaudeObservation): boolean {
     let refreshAll = this.catalogChanged(batch)
+
     // oxlint-disable-next-line no-restricted-globals -- Refresh the MCP catalog on loadout changes before applying mutable display metadata.
     if (refreshAll) this.catalog = structuredClone(this.mcpToolMetadata)
 
@@ -111,13 +119,11 @@ export class ClaudeMessageMetadata {
         for (const ref of event.replaces ?? []) {
           this.filters.delete(ref.id)
           const timing = this.thinking.get(ref.id)
-
           if (timing) {
             this.thinking.set(id, timing)
             this.thinking.delete(ref.id)
           }
         }
-
         for (const [index, part] of event.message.parts.entries()) {
           if (part.type !== 'reasoning') continue
           if (part.state === 'streaming' && live) this.startThinking(id, index)
@@ -126,7 +132,6 @@ export class ClaudeMessageMetadata {
         }
       }
     }
-
     return refreshAll
   }
 
@@ -149,19 +154,14 @@ export class ClaudeMessageMetadata {
       if (part.type === 'dynamic-tool') return this.decorateTool(part)
       if (part.type === 'reasoning') {
         const timing = this.thinking.get(message.id)?.get(index)
-
         if (!timing) return part
         const cherry = { startedAt: timing.startedAt }
-
         if (timing.thinkingMs !== undefined) Object.assign(cherry, { thinkingMs: timing.thinkingMs })
-
         return { ...part, providerMetadata: { ...part.providerMetadata, cherry } }
       }
-
       if (part.type !== 'text') return part
       const filter = this.textFilter(message.id, index, part.state === 'streaming')
       const text = this.rejectedMessages.has(message.id) ? stripClaudeCodeRejectionPrefix(part.text) : part.text
-
       return { ...part, text: filter.write(text) + (part.state === 'streaming' ? '' : filter.flush()) }
     })
   })
@@ -169,7 +169,6 @@ export class ClaudeMessageMetadata {
   decorateTool<T extends Extract<CherryMessagePart, { type: 'dynamic-tool' }>>(part: T): T {
     const native = part.callProviderMetadata?.anthropic
     const type = native?.type === 'mcp_tool_use' || native?.type === 'server_tool_use' ? native.type : 'tool_use'
-
     const state: ToolMetadata = {
       name: part.toolName,
       ...this.getToolUseMetadata({
@@ -178,16 +177,13 @@ export class ClaudeMessageMetadata {
         server_name: typeof native?.serverName === 'string' ? native.serverName : undefined
       })
     }
-
     this.mergeToolDisplayMetadata(state)
     const metadata = this.buildToolProviderMetadata(state)
-
     const decoration = {
       providerExecuted: true,
       title: this.getToolTitle(state),
       callProviderMetadata: { ...part.callProviderMetadata, ...metadata }
     }
-
     if (part.state === 'output-available')
       return {
         ...part,
@@ -195,7 +191,6 @@ export class ClaudeMessageMetadata {
         output: this.buildToolOutput(part.output, state),
         resultProviderMetadata: { ...part.resultProviderMetadata, ...metadata }
       }
-
     return { ...part, ...decoration }
   }
 
@@ -345,7 +340,7 @@ export class ClaudeMessageMetadata {
     return {
       'claude-code': claudeCode,
       cherry: {
-transport,
+        transport,
         ...(this.localAgentProtocol && { localAgentProtocol: this.localAgentProtocol }),
         tool
       }
@@ -358,12 +353,10 @@ transport,
     state: ToolMetadata
   ): unknown {
     if (state.toolType !== 'mcp') return normalizeClaudeToolResult(output)
-    const
-      content = hasMcpNonTextContent(output) ? normalizeMcpToolContent(output) : normalizeClaudeToolResult(output)
-    const
-      metadata: JSONObject = {
-        type: 'mcp',
-        name: state.displayName ?? state.name
+    const content = hasMcpNonTextContent(output) ? normalizeMcpToolContent(output) : normalizeClaudeToolResult(output)
+    const metadata: JSONObject = {
+      type: 'mcp',
+      name: state.displayName ?? state.name
     }
 
     if (state.description) metadata.description = state.description
@@ -384,7 +377,7 @@ function stringifyJsonValue(value: unknown): string {
   if (typeof value === 'string') return value
 
   try {
-    return JSON.stringify(value)
+    return JSON.stringify(value) ?? String(value)
   } catch {
     return String(value)
   }
@@ -401,7 +394,13 @@ function getContentArray(value: unknown): unknown[] | undefined {
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Mixed native/archive blocks must pass MCP recognition or checked legacy base64-image fields; unrecognized blocks become text.
 function normalizeMcpContentBlock(block: unknown): JSONObject {
-  if (isMcpContentBlock(block)) return block as JSONObject
+  if (isMcpContentBlock(block)) {
+    try {
+      if (isJSONObject(block)) return block
+    } catch {
+      // Recursive SDK validation can exceed the stack on deeply nested metadata.
+    }
+  }
 
   if (!isRecord(block)) {
     return { type: 'text', text: stringifyJsonValue(block) }
