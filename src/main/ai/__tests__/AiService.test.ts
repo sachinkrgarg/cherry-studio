@@ -53,6 +53,8 @@ function makeAgentParams(
   const { sdkConfig, provider, model, assistant, ...rest } = overrides
   const apiModelId = sdkConfig?.modelId ?? 'test-model'
   return {
+    replayRouteId: 'test-route',
+    endpointType: undefined,
     tools: undefined,
     plugins: [],
     system: undefined,
@@ -830,6 +832,7 @@ describe('AiService', () => {
     const service = createService()
     vi.spyOn(service, 'resolveTransportFor').mockResolvedValue(
       makeAgentParams({
+        sdkConfig: { providerId: 'test-provider' as AgentParams['sdkConfig']['providerId'] },
         model: {
           id: 'test-provider::test-model',
           providerId: 'test-provider',
@@ -881,7 +884,7 @@ describe('AiService', () => {
     })
 
     expect(mockGenerateImage).toHaveBeenCalledWith(
-      'openai-compatible',
+      'test-provider',
       {},
       expect.objectContaining({
         model: 'test-model',
@@ -892,7 +895,7 @@ describe('AiService', () => {
         seed: 7,
         maxRetries: 0,
         providerOptions: {
-          'openai-compatible': {
+          'test-provider': {
             negative_prompt: 'blurry',
             seed: 7,
             quality: 'high',
@@ -2940,7 +2943,10 @@ describe('AiService tool approval', () => {
     })
 
     expect(mockProviderResolveApiKey).toHaveBeenCalledWith('ppio', 'sk-selected')
-    expect(mockResolveImageTransport).toHaveBeenCalledWith('ppio', 'qwen-image-edit', expect.anything())
+    expect(mockResolveImageTransport).toHaveBeenCalledWith(
+      { providerId: 'ppio', providerSettings: expect.objectContaining({ apiKey: 'sk-selected' }) },
+      'qwen-image-edit'
+    )
     expect(submit).toHaveBeenCalledTimes(1)
     expect(submit).toHaveBeenCalledWith(
       expect.objectContaining({
