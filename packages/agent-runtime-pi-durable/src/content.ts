@@ -15,6 +15,11 @@ type ToolLocation = { message: number; index: number }
 /** Stable committed identities; consumers never decode native entry IDs from these keys. */
 export const entryMessageId = (entry: EntryRecord, index: number): string => `entry:${entry.id}:${index}`
 
+export function logicalInputId(data: EntryRecord['data']): InputId | undefined {
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) return undefined
+  return typeof data.cherryInputId === 'string' && data.cherryInputId ? runtimeId(data.cherryInputId) : undefined
+}
+
 export function messagePart(part: NativePart, state: 'streaming' | 'done'): RuntimeMessage['parts'][number] {
   switch (part.type) {
     case 'text':
