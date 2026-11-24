@@ -10,7 +10,7 @@ import { extractOutputMetadata, isToolType, type ToolMetadata, type ToolType } f
 import { AGENT_RUNTIME_CAPABILITIES } from '@shared/ai/agentRuntimeCapabilities'
 import { GENERATE_IMAGE_TOOL_NAME } from '@shared/ai/builtinTools'
 import { parseFunctionCallToolName } from '@shared/ai/tools/mcpToolName'
-import { isDeferredToolOutput } from '@shared/ai/transport'
+import { type DeferredToolOutput, isDeferredToolOutput } from '@shared/ai/transport'
 import type { CherryMessagePart } from '@shared/data/types/message'
 
 import { isMetaToolName } from './meta/metaToolNames'
@@ -244,7 +244,9 @@ export function normalizeToolErrorResponse(errorText: string): z.infer<typeof Ca
   }
 }
 
-function normalizeErrorOutput(part: ToolResponsePart): z.infer<typeof CallToolResultSchema> | undefined {
+function normalizeErrorOutput(
+  part: ToolResponsePart
+): z.infer<typeof CallToolResultSchema> | DeferredToolOutput | undefined {
   if (part.state !== 'output-error') return undefined
   const deferred = part.resultProviderMetadata?.cherry?.deferredToolOutput
   return isDeferredToolOutput(deferred) ? deferred : normalizeToolErrorResponse(part.errorText)
@@ -252,7 +254,8 @@ function normalizeErrorOutput(part: ToolResponsePart): z.infer<typeof CallToolRe
 
 function normalizePiFileInput(
   name: string,
-  input: Exclude<NormalToolResponse['arguments'], string | unknown[] | undefined>
+  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- The caller proves the object container; PI aliases preserve other unparsed tool-owned fields.
+  input: Record<string, unknown>
 ) {
   if (name !== 'read' && name !== 'write' && name !== 'edit') return input
 
@@ -333,7 +336,7 @@ export function buildToolResponseFromPart(part: CherryMessagePart, fallbackId?: 
     const mcpResponse: McpToolResponse = {
       id: toolCallId,
       tool,
-      arguments: toolPart.input as McpToolResponse['arguments'],
+      arguments: toolPart.input,
       status,
       response: mcpResult.success ? mcpResult.data : response,
       ...approvalFields,
@@ -354,7 +357,7 @@ export function buildToolResponseFromPart(part: CherryMessagePart, fallbackId?: 
   const normalResponse: NormalToolResponse = {
     id: toolCallId,
     tool,
-    arguments: normalizedInput as NormalToolResponse['arguments'],
+    arguments: normalizedInput,
     status,
     response,
     ...approvalFields,
