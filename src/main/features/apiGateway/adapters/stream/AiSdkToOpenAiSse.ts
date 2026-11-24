@@ -198,6 +198,7 @@ export class AiSdkToOpenAiSse extends BaseStreamAdapter<OpenAiCompatibleChunk, O
         break
 
       case 'message-metadata':
+        // SAFETY: Gateway usage comes from the AI SDK observer's MessageStats projection; stream listeners erase its metadata type without changing the payload.
         this.applyUsageMetadata(chunk.messageMetadata as GatewayUsageMetadata | undefined)
         break
 
@@ -242,7 +243,8 @@ export class AiSdkToOpenAiSse extends BaseStreamAdapter<OpenAiCompatibleChunk, O
         cache_write_tokens?: number
       } = {}
       if (this.state.cacheReadTokens !== undefined) promptTokensDetails.cached_tokens = this.state.cacheReadTokens
-      if (this.state.cacheWriteTokens !== undefined) promptTokensDetails.cache_write_tokens = this.state.cacheWriteTokens
+      if (this.state.cacheWriteTokens !== undefined)
+        promptTokensDetails.cache_write_tokens = this.state.cacheWriteTokens
       usage.prompt_tokens_details = promptTokensDetails
     }
 
@@ -342,6 +344,7 @@ export class AiSdkToOpenAiSse extends BaseStreamAdapter<OpenAiCompatibleChunk, O
   }
 
   private handleFinish(chunk: { finishReason?: FinishReason; messageMetadata?: unknown }): void {
+    // SAFETY: Gateway metadata is the observer-owned MessageStats projection or absent; the listener interface erases that type.
     this.applyUsageMetadata(chunk.messageMetadata as GatewayUsageMetadata | undefined)
 
     switch (chunk.finishReason) {
