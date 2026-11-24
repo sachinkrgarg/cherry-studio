@@ -223,7 +223,7 @@ function createFlowTextMessage(
   return {
     id,
     role,
-    parts: [{ type: 'text', text }] as CherryMessagePart[],
+    parts: [{ type: 'text', text }],
     metadata: {
       createdAt,
       status: role === 'assistant' ? 'success' : undefined
@@ -635,7 +635,7 @@ export function buildAgentToolFlowProjection(
     )
 
     if (assistantParts.length || isFlowActive) {
-      const assistantMessage = {
+      const assistantMessage: CherryUIMessage = {
         id: `${selectedToolCallId}:agent-flow-assistant`,
         role: 'assistant',
         parts: assistantParts,
@@ -643,7 +643,7 @@ export function buildAgentToolFlowProjection(
           createdAt: selectedCreatedAt,
           status: isFlowActive ? 'pending' : 'success'
         }
-      } as CherryUIMessage
+      }
 
       flowMessages.push(assistantMessage)
       flowPartsByMessageId[assistantMessage.id] = assistantParts
