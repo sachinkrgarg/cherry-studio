@@ -917,6 +917,7 @@ class ProviderRegistryService {
    */
   getCatalogVersion(file: RegistryFileName): string | null {
     try {
+
       switch (file) {
         case 'models.json':
           return this.getModelLoader().getModelsVersion()
@@ -1201,6 +1202,7 @@ class ProviderRegistryService {
       new Set([model.apiModelId, model.presetModelId].filter((value): value is string => !!value))
     )
     const loader = this.getModelLoader()
+
     let contract: ProviderModelReasoningContract | undefined
     let matchedOverride: ProtoProviderModelOverride | null = null
 
@@ -1268,11 +1270,13 @@ class ProviderRegistryService {
       new Set([model.apiModelId, model.presetModelId].filter((value): value is string => !!value))
     )
     const loader = this.getModelLoader()
+
     let override: ProtoProviderModelOverride | null = null
 
     for (const providerId of providerIds) {
       for (const modelId of modelIds) {
         const candidate = loader.findOverride(providerId, modelId)
+
         if (candidate?.requestControls?.serviceTier) {
           override = candidate
           break
@@ -1341,6 +1345,7 @@ class ProviderRegistryService {
       }
     }
     const loader = this.getModelLoader()
+
     const registryOverride = presetProvider ? loader.findOverride(presetProvider.id, modelId) : null
 
     const presetModel =
