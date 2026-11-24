@@ -99,6 +99,7 @@ import { classifyTurn } from '@shared/ai/transport'
 import type { OrderRequest } from '@shared/data/api/schemas/_endpointHelpers'
 import type { AgentSessionEntity } from '@shared/data/api/schemas/agentSessions'
 import { AGENT_WORKSPACE_TYPE, type AgentWorkspaceEntity } from '@shared/data/api/schemas/agentWorkspaces'
+import { topicStreamStatusCacheKey } from '@shared/data/cache/cacheKey'
 import type { TopicTabPosition } from '@shared/data/preference/preferenceTypes'
 import {
   isAgentNotFoundError,
@@ -162,7 +163,7 @@ const logger = loggerService.withContext('AgentSessions')
 function isAgentSessionBusy(sessionId: string): boolean {
   const topicId =
     cacheService.getShared(AGENT_SESSION_STREAM_TOPIC_CACHE_KEY(sessionId)) ?? buildAgentSessionTopicId(sessionId)
-  const entry = cacheService.getShared(`topic.stream.statuses.${topicId}` as const)
+  const entry = cacheService.getShared(topicStreamStatusCacheKey(topicId))
   const flags = classifyTurn(entry?.status)
 
   return flags.isStreamLive || flags.isAwaitingApproval || (entry?.awaitingApprovalAnchors?.length ?? 0) > 0

@@ -5,6 +5,7 @@ import { getBrowserStartPageUrl, rememberBrowserPageUrl } from '@renderer/servic
 import { AGENT_SESSION_STREAM_TOPIC_CACHE_KEY } from '@shared/ai/agentSessionStreamTopic'
 import { buildAgentSessionTopicId } from '@shared/ai/agentSessionTopic'
 import { classifyTurn } from '@shared/ai/transport'
+import { topicStreamStatusCacheKey } from '@shared/data/cache/cacheKey'
 import { normalizeBrowserEntryUrl } from '@shared/utils/browserUrl'
 import { WebviewSecurityProfile } from '@shared/utils/webviewSecurity'
 
