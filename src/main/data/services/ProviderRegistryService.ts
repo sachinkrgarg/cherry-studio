@@ -72,8 +72,8 @@ import {
   RuntimeModelPricingSchema
 } from '@shared/data/types/model'
 import type { EndpointConfig, Provider, ProviderWebsites } from '@shared/data/types/provider'
-import { projectModelParameterSupport } from '@shared/utils/model'
 import { getConfiguredEndpointTypes } from '@shared/utils/endpoint'
+import { projectModelParameterSupport } from '@shared/utils/model'
 
 import { getDataService, registerDataService } from './dataServiceRegistry'
 import { resolveRegistryPaths } from './utils/registryDataPaths'
@@ -520,8 +520,6 @@ export function synthesizePresetFromOverride(override: ProtoProviderModelOverrid
     capabilities,
     inputModalities: override.inputModalities,
     outputModalities: override.outputModalities,
-    pricing: override.pricing as ProtoModelConfig['pricing'],
-    parameterSupport: override.parameterSupport as ProtoModelConfig['parameterSupport'],
     imageGeneration: override.imageGeneration
   }
 }
@@ -917,7 +915,6 @@ class ProviderRegistryService {
    */
   getCatalogVersion(file: RegistryFileName): string | null {
     try {
-
       switch (file) {
         case 'models.json':
           return this.getModelLoader().getModelsVersion()
