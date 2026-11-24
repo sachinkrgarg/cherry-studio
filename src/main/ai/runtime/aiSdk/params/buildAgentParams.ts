@@ -227,7 +227,7 @@ export async function buildAgentParams(input: BuildAgentParamsInput): Promise<Bu
       )
     : {
         tools: request.contextOwner === 'caller' && !request.disableTools ? request.callOverrides?.tools : undefined,
-        deferredEntries: [] as ToolEntry[],
+        deferredEntries: [],
         hasCitableTools: false,
         mcpToolIds: new Set<string>(),
         mcpResourceServerIds: new Set<string>(),
@@ -946,7 +946,17 @@ export function applyCallOverrides(
 ): typeof base {
   if (!callOverrides) return base
 
-  const sampling: Pick<CallOverrides, 'temperature' | 'maxOutputTokens' | 'topP' | 'topK' | 'stopSequences'> = {}
+  const sampling: Pick<
+    CallOverrides,
+    | 'temperature'
+    | 'maxOutputTokens'
+    | 'topP'
+    | 'topK'
+    | 'stopSequences'
+    | 'presencePenalty'
+    | 'frequencyPenalty'
+    | 'seed'
+  > = {}
 
   if (callOverrides.temperature !== undefined) sampling.temperature = callOverrides.temperature
 
@@ -957,9 +967,13 @@ export function applyCallOverrides(
   if (callOverrides.topK !== undefined) sampling.topK = callOverrides.topK
 
   if (callOverrides.stopSequences !== undefined) sampling.stopSequences = callOverrides.stopSequences
+
   if (callOverrides.presencePenalty !== undefined) sampling.presencePenalty = callOverrides.presencePenalty
+
   if (callOverrides.frequencyPenalty !== undefined) sampling.frequencyPenalty = callOverrides.frequencyPenalty
+
   if (callOverrides.seed !== undefined) sampling.seed = callOverrides.seed
+
   const standardParams = {
     ...base.standardParams,
     ...filterStandardParams<(typeof sampling)[keyof typeof sampling]>(sampling, model)
