@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { ToastConfig } from '@cherrystudio/ui'
 import { loggerService } from '@logger'
+import type { AskUserQuestionOptimisticInputs } from '@renderer/components/chat/messages/tools/agent'
 import {
   isAskUserQuestionToolName,
   parseAskUserQuestionToolInput
@@ -161,7 +162,7 @@ function findAskUserQuestionPartByCallId(
   for (const [, parts] of messagePartEntries(partsByMessageId)) {
     for (const part of parts) {
       if (!isToolUIPart(part)) continue
-      const toolPart = part as AskUserQuestionApprovalPart
+      const toolPart = part
 
       if (toolPart.toolCallId !== toolCallId) continue
 
@@ -576,7 +577,6 @@ export function useAgentChatRuntimeState({
     agentName,
     permissionRequestComponent
   })
-
 
   const sessionClosing = useSharedCacheSelector(
     sessionId ? [AGENT_SESSION_CLOSING_CACHE_KEY(sessionId)] : [],
