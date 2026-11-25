@@ -5,8 +5,8 @@ import { AgentToolsType } from '../shared/agentToolTypes'
 import { ClickableFilePath } from '../shared/ClickableFilePath'
 import { readToolStringArgument } from '../shared/toolArgumentObject'
 import type { ToolDisclosureItem } from '../shared/ToolDisclosure'
-import ToolHeader from '../ToolHeader'
 import type { ToolDisplayProps } from '../shared/toolDisplay'
+import ToolHeader from '../ToolHeader'
 import { AgentFileDiffView } from './AgentFileDiffView'
 
 function EditToolChildren({ input, output }: { input?: Partial<EditToolInput>; output?: unknown }) {
@@ -32,6 +32,7 @@ export function EditTool({ input, output }: ToolDisplayProps): ToolDisclosureIte
     old_string: readToolStringArgument(input, 'old_string'),
     new_string: readToolStringArgument(input, 'new_string')
   }
+
   const filePath = decodedInput.file_path
   const filename = filePath ? getFilePreviewFileName(filePath) : undefined
 

@@ -4,14 +4,15 @@ import { AgentToolsType } from '../shared/agentToolTypes'
 import { ClickableFilePath } from '../shared/ClickableFilePath'
 import { isToolArgumentObject, readToolStringArgument } from '../shared/toolArgumentObject'
 import type { ToolDisclosureItem } from '../shared/ToolDisclosure'
-import ToolHeader from '../ToolHeader'
 import type { ToolDisplayProps } from '../shared/toolDisplay'
+import ToolHeader from '../ToolHeader'
 import { AgentFileDiffView } from './AgentFileDiffView'
 
 export function MultiEditTool({ input }: ToolDisplayProps): ToolDisclosureItem {
   const filePath = readToolStringArgument(input, 'file_path')
   const filename = filePath ? getFilePreviewFileName(filePath) : undefined
   const rawEdits = isToolArgumentObject(input) ? input.edits : undefined
+
   const hunks = Array.isArray(rawEdits)
     ? rawEdits.map((edit) => ({
         oldString: readToolStringArgument(edit, 'old_string'),

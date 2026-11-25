@@ -73,7 +73,7 @@ export const ThinkingBlockContent = memo(
             '--markdown-foreground': 'var(--muted-foreground)',
             fontFamily: messageFont === 'serif' ? 'var(--font-family-serif)' : 'var(--font-family)',
             fontSize
-          } as CSSProperties
+          } satisfies CSSProperties & { '--markdown-foreground': string }
         }>
         <ChatMarkdown block={block} />
       </div>

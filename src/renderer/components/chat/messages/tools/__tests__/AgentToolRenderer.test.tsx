@@ -313,7 +313,7 @@ describe('AgentExecutionTimeline', () => {
         }
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
       fireEvent.click(screen.getByRole('button'))
 
       expect((await screen.findByTestId('code-viewer')).textContent).toBe('keep\nnext')
@@ -328,7 +328,7 @@ describe('AgentExecutionTimeline', () => {
         response: { content: [], file: { content: 'Unused fallback' } }
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
       fireEvent.click(screen.getByRole('button'))
 
       expect(screen.queryByTestId('code-viewer')).not.toBeInTheDocument()
@@ -363,7 +363,7 @@ describe('AgentExecutionTimeline', () => {
         }
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
       fireEvent.click(screen.getByRole('button'))
 
       const content = screen.getByTestId('collapse-content-TaskList')
@@ -380,7 +380,7 @@ describe('AgentExecutionTimeline', () => {
         response: { task: { id: { value: 'invalid' }, subject: 'Keep task subject', status: 'in_progress' } }
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
       fireEvent.click(screen.getByRole('button'))
 
       expect(screen.getByTestId('collapse-content-TaskGet')).toHaveTextContent('Keep task subject')
@@ -394,7 +394,7 @@ describe('AgentExecutionTimeline', () => {
         response: { message: { text: 'invalid message' }, task_id: 'returned-task' }
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
 
       expect(screen.getByText('Task returned-task')).toBeInTheDocument()
       expect(screen.queryByText('Task requested-task')).not.toBeInTheDocument()
@@ -408,7 +408,7 @@ describe('AgentExecutionTimeline', () => {
         response: { plan: { text: 'invalid result plan' } }
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
       fireEvent.click(screen.getByRole('button'))
 
       expect(await screen.findByText('Keep input plan')).toBeVisible()
@@ -440,7 +440,7 @@ describe('AgentExecutionTimeline', () => {
         response: 'Keep returned plan'
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
       await user.click(screen.getByRole('button'))
 
       expect(screen.getByTestId('collapse-content-ExitPlanMode')).toHaveTextContent('Keep returned plan')
@@ -485,9 +485,9 @@ describe('AgentExecutionTimeline', () => {
         arguments: { description: { text: 'invalid description' }, subject: 'Keep the valid subject' }
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
 
-      expect(screen.getByRole('button')).toHaveTextContent('Keep the valid subject')
+      expect(screen.getByText('Keep the valid subject')).toBeVisible()
     })
 
     it('should render newly supported structured agent tools', () => {
@@ -541,7 +541,7 @@ describe('AgentExecutionTimeline', () => {
         }
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
 
       const content = screen.getByTestId('collapse-content-TodoWrite')
       expect(content).toHaveTextContent('Keep partial task')
@@ -692,7 +692,7 @@ describe('AgentExecutionTimeline', () => {
         response: 'File written'
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
       await user.click(screen.getByRole('button'))
       await user.click(screen.getByRole('link', { name: 'game.html' }))
 
@@ -793,7 +793,7 @@ describe('AgentExecutionTimeline', () => {
           }
         })
 
-        render(<AgentToolRenderer toolResponse={toolResponse} />)
+        render(<AgentExecutionTimeline toolResponse={toolResponse} />)
 
         expect(screen.getByText(question)).toBeInTheDocument()
       }
@@ -809,7 +809,7 @@ describe('AgentExecutionTimeline', () => {
         }
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
       fireEvent.click(screen.getAllByRole('button')[0])
 
       expect(screen.getByText('Use JSON logs')).toBeVisible()
@@ -1547,7 +1547,7 @@ describe('AgentExecutionTimeline', () => {
         response: 'Background output is intact'
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
       await user.click(screen.getByRole('button'))
 
       expect(screen.getByTestId('collapse-content-BashOutput')).toHaveTextContent('Background output is intact')
@@ -1562,7 +1562,7 @@ describe('AgentExecutionTimeline', () => {
         response: '/workspace'
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
       await user.click(screen.getByRole('button'))
 
       const content = screen.getByTestId('collapse-content-Bash')
@@ -1580,7 +1580,7 @@ describe('AgentExecutionTimeline', () => {
         response: 'hello'
       })
 
-      render(<AgentToolRenderer toolResponse={toolResponse} />)
+      render(<AgentExecutionTimeline toolResponse={toolResponse} />)
       await user.click(screen.getByRole('button'))
 
       expect(screen.getByTestId('collapse-content-Bash').textContent).toContain(command)
