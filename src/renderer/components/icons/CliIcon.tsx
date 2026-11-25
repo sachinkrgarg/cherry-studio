@@ -92,12 +92,12 @@ const CLI_ICONS: Record<string, IconComponent | undefined> = {
 }
 
 // Crop transparent source-canvas padding so the artwork shares a consistent optical size.
-const OPTICAL_VIEWBOXES: Readonly<Partial<Record<string, string>>> = {
+const OPTICAL_VIEWBOXES = {
   [CodeCli.OPEN_CODE]: '16 16 88 88',
   [CodeCli.KIMI_CODE]: '20 23 77 77',
   [CodeCli.OPENCLAW]: '12 10 96 96',
   [CodeCli.MINIMAX_CODE]: '24 24 72 72'
-}
+} satisfies Partial<Record<CodeCli, string>>
 
 // Strip baked tile fills from artwork rendered as an inset glyph.
 const INSET_ARTWORK_CLASSES: Partial<Record<CodeCli, string>> = {
@@ -135,7 +135,7 @@ export const CliIcon: FC<CliIconProps> = ({
 }) => {
   const Icon = Object.hasOwn(CLI_ICONS, id) ? CLI_ICONS[id] : undefined
   const hasTileArtwork = Boolean(Icon && TILE_ARTWORK_IDS.has(id))
-  const croppedViewBox = OPTICAL_VIEWBOXES[id]
+  const croppedViewBox = Object.entries(OPTICAL_VIEWBOXES).find(([toolId]) => toolId === id)?.[1]
   const opticalViewBox = croppedViewBox ? { viewBox: croppedViewBox } : {}
 
   if (variant === 'card') {
