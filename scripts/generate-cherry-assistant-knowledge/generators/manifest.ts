@@ -12,6 +12,7 @@ import { appLanguageOptions } from '../../../src/renderer/i18n/languages'
 import { DEFAULT_CONTEXT_SETTINGS, MIN_TRUNCATE_THRESHOLD } from '../../../src/shared/data/types/contextSettings'
 import { McpServerInstallSourceSchema, McpServerTypeSchema } from '../../../src/shared/data/types/mcpServer'
 import { CodeCli } from '../../../src/shared/types/codeCli'
+import type { CommandDefinition } from '../../../src/shared/types/command'
 import { COMMAND_DEFINITIONS } from '../../../src/shared/utils/command/definitions'
 import { knowledgeFileProcessingExts, knowledgeSupportedFileExts } from '../../../src/shared/utils/file/fileExtensions'
 
@@ -29,6 +30,7 @@ const packageMetadataSchema = z.object({
   description: z.string(),
   homepage: z.string()
 })
+
 const providerRegistrySchema = z.object({
   version: z.string(),
   providers: z.array(z.object({ id: z.string(), name: z.string() }))
@@ -41,7 +43,7 @@ export interface ProductManifest {
     primary: Array<{ id: string; path: string }>
     all: string[]
   }
-  commands: typeof COMMAND_DEFINITIONS
+  commands: readonly CommandDefinition[]
   providers: {
     version: string
     count: number
@@ -258,7 +260,8 @@ export function generateProductManifest(): ProductManifest {
       primary: primaryRoutes,
       all: readAllRoutes()
     },
-    commands: COMMAND_DEFINITIONS,
+    // oxlint-disable-next-line no-restricted-globals -- Manifest consumers may mutate nested platform bindings; keep the shared command registry isolated.
+    commands: structuredClone(COMMAND_DEFINITIONS),
     providers: readProviders(),
     locales: [...appLanguageOptions],
     agents: readAgentCapabilities(primaryRoutes),
