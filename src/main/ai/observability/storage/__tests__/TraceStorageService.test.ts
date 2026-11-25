@@ -193,7 +193,7 @@ describe('TraceStorageService', () => {
   // trace IS evicted under a small cap. (Pre-fix: isEnd stays undefined → no eviction → fails.)
   it('restores terminal status when retention removed a live span', async () => {
     await service._doInit()
-    service.endSpan(readableSpan({ spanId: 'evicted', traceId: 'trace-evicted', ended: true }))
+    service.endSpan(spanSnapshot({ spanId: 'evicted', traceId: 'trace-evicted', ended: true }))
     expect(service['store'].getSpan('evicted')).toMatchObject({ isEnd: true, status: 'OK' })
   })
 
@@ -229,7 +229,7 @@ describe('TraceStorageService', () => {
 
       expect(entity.modelName).toBeUndefined()
       expect(entity.attributes).toEqual(attributes)
-      expect(entity.endTime).toBe(0)
+      expect(entity.endTime).toBeNull()
     }
   )
 
