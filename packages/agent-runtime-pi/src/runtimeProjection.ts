@@ -25,7 +25,8 @@ import {
   type Observation,
   type OperationResult,
   type ProjectionEvents,
-  type Thread
+  type Thread,
+  type ThreadSnapshot
 } from '@cherrystudio/agent-runtime'
 
 import { readContextUsage } from './contextUsage'
@@ -81,7 +82,7 @@ export class PiProjection {
     private readonly report: (error: unknown) => void,
     children: boolean
   ) {
-    const snapshot: Omit<Extract<ObservationPayload, { type: 'snapshot' }>, 'activity'> = {
+    const snapshot: Omit<ThreadSnapshot, 'activity'> = {
       type: 'snapshot',
       messages: [],
       inputs: []
@@ -519,7 +520,6 @@ export class PiProjection {
       message.role !== 'system' &&
       !(message.role === 'custom' && (message.display || message.customType === ENTRY_KINDS.subagentMessage))
     )
-
       return
     const value: RuntimeMessage = {
       id,
