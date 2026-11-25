@@ -219,9 +219,7 @@ export class RuntimeExecutor<
 
     // 解析 embedding 模型
     const embeddingModel =
-      typeof modelOrId === 'string'
-        ? this.registry.embeddingModel(`${this.config.providerId}:${modelOrId}` as `${string}:${string}`)
-        : modelOrId
+      typeof modelOrId === 'string' ? this.registry.embeddingModel(`${this.config.providerId}:${modelOrId}`) : modelOrId
 
     const observedModel =
       onProviderCall || onProviderCallStart
@@ -267,9 +265,7 @@ export class RuntimeExecutor<
     const { model: modelOrId, onProviderCall, onProviderCallStart, ...options } = params
 
     const rerankingModel =
-      typeof modelOrId === 'string'
-        ? this.registry.rerankingModel(`${this.config.providerId}:${modelOrId}` as `${string}:${string}`)
-        : modelOrId
+      typeof modelOrId === 'string' ? this.registry.rerankingModel(`${this.config.providerId}:${modelOrId}`) : modelOrId
 
     const observedModel: RerankingModelV3 =
       onProviderCall || onProviderCallStart
@@ -317,7 +313,7 @@ export class RuntimeExecutor<
       return this.config.modelResolver(modelId)
     }
 
-    return this.registry.languageModel(`${this.config.providerId}:${modelId}` as `${string}:${string}`)
+    return this.registry.languageModel(`${this.config.providerId}:${modelId}`)
   }
 
   /**
@@ -363,7 +359,7 @@ export class RuntimeExecutor<
   private async resolveImageModel(modelOrId: ImageModel): Promise<Exclude<ImageModel, string>> {
     try {
       if (typeof modelOrId === 'string') {
-        return this.registry.imageModel(`${this.config.providerId}:${modelOrId}` as `${string}:${string}`)
+        return this.registry.imageModel(`${this.config.providerId}:${modelOrId}`)
       } else {
         return modelOrId
       }
