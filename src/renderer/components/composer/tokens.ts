@@ -1,29 +1,21 @@
 import { normalizeQuoteTokenPromptText } from '@renderer/components/composer/quoteToken'
+import type { ComposerDraftToken as BaseComposerDraftToken, ComposerDraftTokenKind } from '@renderer/types/composer'
 import {
   COMPOSER_INPUT_TOKEN_KINDS,
   type ComposerInputTokenKind,
-  type ComposerTokenKind,
   isComposerTokenKind
 } from '@renderer/utils/composerTokenPolicy'
 
-export type ComposerDraftTokenKind = ComposerTokenKind
+export type { ComposerDraftTokenKind } from '@renderer/types/composer'
 
 export const ACTIVE_COMPOSER_INPUT_TOKEN_KINDS = COMPOSER_INPUT_TOKEN_KINDS
 
 export type ActiveComposerInputTokenKind = ComposerInputTokenKind
 
-interface ComposerTokenFields {
-  id: string
-  label: string
-  icon?: string
-  description?: string
-  sourceMessageId?: string
-  promptText?: string
-  payload?: unknown
-}
-
 export type ComposerDraftToken = {
-  [Kind in ComposerDraftTokenKind]: ComposerTokenFields & { kind: Kind }
+  [Kind in ComposerDraftTokenKind]: Extract<BaseComposerDraftToken, { kind: Kind }> & {
+    sourceMessageId?: string
+  }
 }[ComposerDraftTokenKind]
 
 export type ActiveComposerInputToken = Extract<ComposerDraftToken, { kind: ActiveComposerInputTokenKind }>
