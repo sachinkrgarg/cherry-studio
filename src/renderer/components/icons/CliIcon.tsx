@@ -92,7 +92,7 @@ const CLI_ICONS: Record<string, IconComponent | undefined> = {
 }
 
 // Crop transparent source-canvas padding so the artwork shares a consistent optical size.
-const OPTICAL_VIEWBOXES: Partial<Record<CodeCli, string>> = {
+const OPTICAL_VIEWBOXES: Readonly<Partial<Record<string, string>>> = {
   [CodeCli.OPEN_CODE]: '16 16 88 88',
   [CodeCli.KIMI_CODE]: '20 23 77 77',
   [CodeCli.OPENCLAW]: '12 10 96 96',
@@ -133,9 +133,9 @@ export const CliIcon: FC<CliIconProps> = ({
   variant = 'tile',
   className
 }) => {
-  const Icon = CLI_ICONS[id]
+  const Icon = Object.hasOwn(CLI_ICONS, id) ? CLI_ICONS[id] : undefined
   const hasTileArtwork = Boolean(Icon && TILE_ARTWORK_IDS.has(id))
-  const croppedViewBox = OPTICAL_VIEWBOXES[id as CodeCli]
+  const croppedViewBox = OPTICAL_VIEWBOXES[id]
   const opticalViewBox = croppedViewBox ? { viewBox: croppedViewBox } : {}
 
   if (variant === 'card') {
