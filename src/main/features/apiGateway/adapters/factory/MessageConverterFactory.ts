@@ -1,20 +1,14 @@
-import type { MessageCountTokensParams, MessageCreateParams } from '@anthropic-ai/sdk/resources/messages'
-
-import type { ReasoningDetailUnion } from '../../openrouter'
 /**
  * Message Converter Factory
  *
  * Factory for creating message converters based on input format.
  * Uses generics for type-safe converter creation.
  */
-import type {
-  MessageCreateParams } from '@anthropic-ai/sdk/resources/messages'
+
+import type { MessageCountTokensParams, MessageCreateParams } from '@anthropic-ai/sdk/resources/messages'
 
 import type { ReasoningCacheReaders } from '../../reasoningCache'
-import { AnthropicMessageConverter,
-  IReasoningCache } from '../../reasoningCache'
-import { AnthropicMessageConverter
-} from '../converters/AnthropicMessageConverter'
+import { AnthropicMessageConverter } from '../converters/AnthropicMessageConverter'
 import { type GeminiGenerateContentRequest, GeminiMessageConverter } from '../converters/GeminiMessageConverter'
 import { type ExtendedChatCompletionCreateParams, OpenAiMessageConverter } from '../converters/OpenAiMessageConverter'
 import {
@@ -61,12 +55,16 @@ export class MessageConverterFactory {
    * @param options - Optional converter options
    * @returns A typed message converter instance
    */
-  static create(format: 'anthropic', options?: ConverterOptions): AnthropicConverter
-  static create<T extends InputFormat>(format: T, options?: ConverterOptions): IMessageConverter<InputParamsMap[T]>
+  static create(format: 'anthropic', options?: ReasoningCacheReaders): AnthropicConverter
+  static create<T extends InputFormat>(format: T, options?: ReasoningCacheReaders): IMessageConverter<InputParamsMap[T]>
   static create(
     format: InputFormat,
     options: ReasoningCacheReaders = {}
-  ): OpenAiMessageConverter | OpenAiResponsesMessageConverter | GeminiMessageConverter | AnthropicMessageConverter {
+  ):
+    | IMessageConverter<InputParamsMap['openai']>
+    | AnthropicConverter
+    | IMessageConverter<InputParamsMap['openai-responses']>
+    | IMessageConverter<InputParamsMap['gemini']> {
     if (format === 'openai') {
       return new OpenAiMessageConverter()
     }
@@ -78,7 +76,8 @@ export class MessageConverterFactory {
     if (format === 'gemini') {
       return new GeminiMessageConverter()
     }
-    return new AnthropicMessageConverter(options) as IMessageConverter<InputParamsMap[T]>
+
+    return new AnthropicMessageConverter(options)
   }
 }
 
