@@ -1,6 +1,6 @@
 import { Braces, Database, HelpCircle, X } from 'lucide-react'
 import { type ComponentProps, type ReactNode, useCallback, useEffect, useRef } from 'react'
-import { type FieldValues, type UseFormReturn } from 'react-hook-form'
+import { type UseFormReturn } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -97,12 +97,6 @@ export function getSelectedModelLabel(selection: UniqueModelId | Model | undefin
   if (typeof selection === 'string') return selection
 
   return selection.name
-}
-
-export function setFormValues<TValues extends FieldValues>(form: UseFormReturn<TValues>, patch: Partial<TValues>) {
-  Object.entries(patch).forEach(([key, value]) => {
-    form.setValue(key as never, value as never, { shouldDirty: true })
-  })
 }
 
 /**

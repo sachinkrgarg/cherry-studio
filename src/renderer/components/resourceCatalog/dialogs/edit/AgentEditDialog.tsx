@@ -229,9 +229,9 @@ function advanceAgentFormBaseline(
       next.languageMode = submitted.languageMode
       next.languageCustom = submitted.languageCustom
     }
-    if (hasOwn(configuration, 'claude_code_native_prompt_enabled'))
+    if (Object.hasOwn(configuration, 'claude_code_native_prompt_enabled'))
       next.claudeCodeNativePromptEnabled = submitted.claudeCodeNativePromptEnabled
-    if (hasOwn(configuration, 'prompt_overrides')) next.promptOverrides = { ...submitted.promptOverrides }
+    if (Object.hasOwn(configuration, 'prompt_overrides')) next.promptOverrides = { ...submitted.promptOverrides }
   }
 
   return next
@@ -797,7 +797,7 @@ function AgentSettingsCards({
   agent: AgentDetail
   form: UseFormReturn<AgentEditFormValues>
   portalContainer: HTMLElement | null
-  skills: InstalledSkill[]
+  skills: readonly InstalledSkill[]
   subPages: ReadonlySet<EditSubPage>
   patchAgentForm: (patch: Partial<AgentFormState>) => void
   permissionAuthorityKey: string
