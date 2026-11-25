@@ -43,7 +43,8 @@ export default function MessageTools({ toolResponse }: Props) {
     return <MessageChannelConfigTool toolResponse={toolResponse} />
   }
   if (rendersThroughChooseTool(toolResponse)) {
-    return <MessageTool toolResponse={toolResponse as NormalToolResponse} />
+    return <MessageTool toolResponse={toolResponse} />
   }
+
   return <MessageMcpTool toolResponse={toolResponse} />
 }
