@@ -33,11 +33,17 @@ async function readTaskRunSession(task: ScheduledTaskEntity, runId: string, sign
   if (job.type !== 'agent.task' || job.scheduleId !== task.id) {
     throw DataApiErrorFactory.notFound('Task run', runId)
   }
-  const output = job.output as { kind?: unknown; sessionId?: unknown; result?: unknown } | null
+  const output = job.output
+  const outputKind = output !== null && typeof output === 'object' && 'kind' in output ? output.kind : undefined
+  const outputResult = output !== null && typeof output === 'object' && 'result' in output ? output.result : undefined
+  const legacySessionId =
+    output !== null && typeof output === 'object' && 'sessionId' in output && typeof output.sessionId === 'string'
+      ? output.sessionId
+      : undefined
   const selectedRun: SelectedTaskRun = {
     id: job.id,
     startedAt: job.startedAt ?? job.scheduledAt,
-    status: job.status === 'completed' && output?.kind === 'skipped' ? 'skipped' : job.status,
+    status: job.status === 'completed' && outputKind === 'skipped' ? 'skipped' : job.status,
     // Match AgentTaskService.toTaskRunLogEntity's stored-result projection.
     result: typeof outputResult === 'string' ? outputResult : job.output != null ? JSON.stringify(job.output) : null,
     error: job.error?.message ?? null

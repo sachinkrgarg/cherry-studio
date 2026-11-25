@@ -86,12 +86,13 @@ export function objectGatewayError(error: unknown, fallback: SerializedError, fo
   if (UnsupportedFunctionalityError.isInstance(error)) return error
   const status = extractError(error).status
   const retained = { ...internalGatewayError(error, fallback), ...(status !== undefined && { statusCode: status }) }
+  const normalized = normalizeProviderError(retained)
   const { statusCode, errorResponse } =
     format === 'anthropic'
-      ? transformAnthropicError(retained)
+      ? transformAnthropicError(normalized)
       : format === 'gemini'
-        ? transformGoogleError(retained)
-        : transformOpenAiError(retained)
+        ? transformGoogleError(normalized)
+        : transformOpenAiError(normalized)
   return Object.assign(new Error(errorResponse.error.message), {
     status: statusCode,
     error: errorResponse,
@@ -199,6 +200,7 @@ function extractError(error: unknown) {
     errorSource?: unknown
     error?: unknown
   }
+
   const providerError = record(e.error)
 
   // Prefer `status` (HTTP libs / OpenAI APIError), then `statusCode` (AI-SDK APICallError / SerializedError).
@@ -293,11 +295,11 @@ function normalizeProviderError(error: unknown) {
   }
   if (errorSource !== 'local' && category === 'context_length') {
     return {
+      ...presentation,
       statusCode: 400,
       message: details
         ? getSafeProviderErrorMessage({ message }) || 'Context length exceeded'
         : publicContextOverflowMessage(message),
-      type,
       category
     }
   }
