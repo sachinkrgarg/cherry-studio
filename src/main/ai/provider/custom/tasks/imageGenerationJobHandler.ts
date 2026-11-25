@@ -87,6 +87,7 @@ export const imageGenerationJobHandler: JobHandler<ImageGenerationJobPayload> = 
     // outlives the process that enqueued it, so every execution starts at submit.
     let urls: string[]
     const submitInput = await buildSubmitInput(input, sdkConfig, ctx.signal)
+
     // Built fresh every execution and held in memory only. Upstream persists this
     // to job metadata so a resumed run can still attribute its cost; with
     // `recovery: 'abandon'` no run outlives the process, so persisting it would be
@@ -161,12 +162,13 @@ async function buildSubmitInput(
     providerId === 'dashscope' || providerId === 'qwencloud'
       ? normalizePixelSize(input.size)
       : normalizeImageSize(input.size)
+
   return {
     modelId,
     prompt: input.prompt,
     n: input.n,
-    size: size as ImageGenerationSubmitInput['size'],
-    aspectRatio: input.aspectRatio as `${number}:${number}` | undefined,
+    size,
+    aspectRatio: input.aspectRatio,
     seed: input.seed,
     files,
     mask,
@@ -223,6 +225,7 @@ async function pollUntilDone(
 /** Resolve a transport result to a base64 data URL: inline `data:` results (from
  *  `b64_json`-style responses) are used as-is; anything else is downloaded. */
 async function resolveImageDataUrl(url: string): Promise<Base64String | null> {
+  // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- This only routes inline URIs; FileManager's parseDataUrl validates the actual MIME, base64 marker and payload before persistence.
   if (url.startsWith('data:')) return url as Base64String
   const downloaded = await downloadImageAsBase64(url)
 
