@@ -207,7 +207,7 @@ function uniformEnumType(values: unknown[]): 'integer' | 'number' | 'boolean' | 
  * it with the bare type (nullable when an untyped enum also lists `null`);
  * the original zod schema still validates locally.
  */
-function stripNonStringEnums(node: SchemaNode): SchemaNode {
+function stripNonStringEnums(node: SchemaNode) {
   const values = node.enum !== undefined ? node.enum : node.const !== undefined ? [node.const] : undefined
   if (!Array.isArray(values)) return node
   const nullable = node.type === undefined && values.includes(null)
@@ -221,12 +221,17 @@ function stripNonStringEnums(node: SchemaNode): SchemaNode {
   return replacement
 }
 
-function normalizeGeminiEnum(node: JSONSchema7): JSONSchema7 {
+function normalizeGeminiEnum(node: SchemaNode) {
   const { enum: values, type, ...rest } = node
   if (!Array.isArray(values)) return node
 
-  const declared = typeof type === 'string' ? [type] : type
-  const groups = new Map<Extract<JSONSchema7['type'], string>, NonNullable<JSONSchema7['enum']>>()
+  const declared =
+    typeof type === 'string'
+      ? [type]
+      : Array.isArray(type) && type.every((entry): entry is string => typeof entry === 'string')
+        ? type
+        : undefined
+  const groups = new Map<string, unknown[]>()
   let compatibleValues = 0
   let hasComplexValues = false
   for (const value of values) {
@@ -235,7 +240,7 @@ function normalizeGeminiEnum(node: JSONSchema7): JSONSchema7 {
       if (!declared || declared.includes(kind)) hasComplexValues = true
       continue
     }
-    let kind: Extract<JSONSchema7['type'], string>
+    let kind: string
     if (value === null) kind = 'null'
     else if (typeof value === 'number') {
       kind =
@@ -255,15 +260,19 @@ function normalizeGeminiEnum(node: JSONSchema7): JSONSchema7 {
     const sdkAccepts = groups.size === 1 || (type === undefined && groups.size === 2 && groups.has('null'))
     if (sdkAccepts && !Array.isArray(type) && compatibleValues === values.length) return node
 
-    const branches = [...groups].map(([kind, members]): JSONSchema7 => {
+    const branches = [...groups].map(([kind, members]) => {
       if (kind === 'string' || kind === 'null') return { type: kind, enum: members }
       // Gemini's function declaration only guarantees string enums.
       return { type: kind, description: `Allowed values (JSON): ${JSON.stringify(members)}.` }
     })
     if (branches.length === 1 && (type !== undefined || node.$ref === undefined)) {
       const [branch] = branches
-      const description = [node.description, branch.description].filter(Boolean).join(' ')
-      return { ...rest, ...branch, ...(description && { description }) }
+      const description = [typeof node.description === 'string' ? node.description : undefined, branch.description]
+        .filter(Boolean)
+        .join(' ')
+      const merged = { ...rest, ...branch }
+      if (description) merged.description = description
+      return merged
     }
     if (
       node.$ref === undefined &&
@@ -282,19 +291,19 @@ function normalizeGeminiEnum(node: JSONSchema7): JSONSchema7 {
 }
 
 /** Drops `enum`/`const`, keeping their values in the description. */
-function describeEnum(node: JSONSchema7): JSONSchema7 {
+function describeEnum(node: SchemaNode) {
   const { enum: values, const: constant, type, ...rest } = node
-  const descriptions = [node.description]
+  const descriptions: string[] = typeof node.description === 'string' && node.description ? [node.description] : []
   if (values !== undefined) descriptions.push(`Original enum values (JSON): ${JSON.stringify(values)}.`)
   if (constant !== undefined) descriptions.push(`Required value (JSON): ${JSON.stringify(constant)}.`)
   // Arrays stay `string`: Gemini requires typed `items`, which a bare value cannot supply.
-  const members = values ?? [constant]
+  const members = Array.isArray(values) ? values : [constant]
   const objects =
     members.length > 0 && members.every((value) => typeof value === 'object' && value !== null && !Array.isArray(value))
   return {
     ...rest,
     type: type ?? (node.$ref || node.anyOf || node.allOf || node.oneOf ? undefined : objects ? 'object' : 'string'),
-    description: descriptions.filter(Boolean).join(' ')
+    description: descriptions.join(' ')
   }
 }
 
@@ -302,13 +311,12 @@ function describeEnum(node: JSONSchema7): JSONSchema7 {
  * Mirrors `@ai-sdk/google`'s `addEnumToSchema`, which throws for the whole
  * request, narrowed to the string and null enums Gemini's proto accepts.
  */
-function isGeminiCompatibleEnum(node: JSONSchema7): boolean {
-  const values = node.enum ?? (node.const !== undefined ? [node.const] : undefined)
+function isGeminiCompatibleEnum(node: SchemaNode): boolean {
+  const values = Array.isArray(node.enum) ? node.enum : node.const !== undefined ? [node.const] : undefined
   if (values === undefined) return true
 
   const { type } = node
-  const allows = (kind: Extract<JSONSchema7['type'], string>) =>
-    type === undefined || type === kind || (Array.isArray(type) && type.includes(kind))
+  const allows = (kind: string) => type === undefined || type === kind || (Array.isArray(type) && type.includes(kind))
   if (values.length > 0 && values.every((value) => value === null)) return allows('null')
   const nullable = (Array.isArray(type) && type.includes('null')) || (type === undefined && values.includes(null))
   const members = nullable ? values.filter((value) => value !== null) : values
@@ -326,7 +334,7 @@ function isGeminiCompatibleEnum(node: JSONSchema7): boolean {
  * into `nullable` + a typed schema. Nullability survives as its own branch;
  * the original zod schema still validates locally.
  */
-function expandTypeArrays(node: SchemaNode): SchemaNode {
+function expandTypeArrays(node: SchemaNode) {
   const type = node.type
 
   if (!Array.isArray(type) || type.length === 0 || type.some((entry) => typeof entry !== 'string')) return node
@@ -411,7 +419,7 @@ function normalizeToolSchemas(params: LanguageModelV3CallOptions, scope: Request
       transformedTools.push(tool)
       continue
     }
-    let inputSchema: JSONSchema7Definition = normalizeRootObjectSchema(tool.inputSchema)
+    let inputSchema: unknown = normalizeRootObjectSchema(tool.inputSchema)
     if (isGeminiEndpoint && hasIncompatibleGeminiArray(inputSchema)) {
       changed = true
       droppedTools.push(tool.name)
