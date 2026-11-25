@@ -28,6 +28,7 @@ export type PermissionRequestComposerRequest = {
 type PermissionToolPart = ToolUIPart<UITools> | DynamicToolUIPart
 
 const commandPolicyRuleSchema = z.object({ ruleId: z.string(), reasonCode: z.string(), evidence: z.string() })
+
 const commandPolicySchema = z.object({
   cwd: z.string().optional(),
   reason: z.string(),
@@ -35,6 +36,7 @@ const commandPolicySchema = z.object({
   rules: z.array(z.unknown()).transform((rules) =>
     rules.flatMap((rule) => {
       const parsed = commandPolicyRuleSchema.safeParse(rule)
+
       return parsed.success ? [parsed.data] : []
     })
   )
@@ -102,6 +104,7 @@ function getCommandPolicy(part: PermissionToolPart): CommandApprovalDetails | un
 
     if (parsed.success) {
       const { cwd, ...details } = parsed.data
+
       return cwd === undefined ? details : { cwd, ...details }
     }
   }
@@ -109,7 +112,7 @@ function getCommandPolicy(part: PermissionToolPart): CommandApprovalDetails | un
   return undefined
 }
 
-export function isPendingApprovalPart(part: CherryMessagePart): boolean {
+export function isPendingApprovalPart(part: CherryMessagePart): part is PermissionToolPart {
   if (!isToolUIPart(part) || !part.approval?.id) return false
   // Some provider-executed tools carry an unresolved id before reporting approval-requested.
   return (
@@ -164,7 +167,7 @@ export function findNextPendingPermissionRequest(
         toolResponse,
         match: {
           part,
-          state: toolPart.state ?? '',
+          state: toolPart.state,
           toolCallId: toolPart.toolCallId,
           messageId,
           approvalId,
