@@ -50,18 +50,9 @@ import {
 } from '@cherrystudio/agent-behavior'
 import { type JsonValue, type InputId, type ThreadId } from '@cherrystudio/agent-runtime'
 
-import {
-  childInputRoute } from '../inputLookup'
-import { recoveryIndex,
-  type DurableRecoveryWork } from '../recovery'
-import { conversationId,
-  nativeSummaryUsage,
-  pages,
-  readFacts,
-  threadId,
-  type DurableFolds,
-  entryId
-} from './history'
+import { childInputRoute } from '../inputLookup'
+import { recoveryIndex, type DurableRecoveryWork } from '../recovery'
+import { conversationId, nativeSummaryUsage, pages, readFacts, threadId, type DurableFolds, entryId } from './history'
 
 export interface PiDurableBehaviorOptions {
   /** Shared with the runtime that owns the storage. */
@@ -311,6 +302,7 @@ export function createPiDurableBehavior(options: PiDurableBehaviorOptions) {
             // SAFETY: The caller's stable Memory key identifies the same JSON producer type in this conversation-owned memo.
             return known as Awaited<ReturnType<typeof produce>>
           }
+
           const value = await produce()
 
           return harness.commit(async (tx) => {

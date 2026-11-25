@@ -60,7 +60,15 @@ import {
 } from '@cherrystudio/agent-runtime'
 
 import { createPiDurableBehavior, type PiDurableBehavior } from './behavior/harness'
-import { conversationId, DurableFolds, HistoryFold, historyOf, pages, readFacts, toolCallIdentity } from './behavior/history'
+import {
+  conversationId,
+  DurableFolds,
+  HistoryFold,
+  historyOf,
+  pages,
+  readFacts,
+  toolCallIdentity
+} from './behavior/history'
 import { meteredModels } from './behavior/models'
 import { ContentProjection } from './content'
 import { readContextUsage } from './contextUsage'
@@ -77,8 +85,8 @@ import { productInputId, readDurableInput, submissionState } from './inputLookup
 import { previewContentIndices, previewTextAppends } from './previewTextAppends'
 import { DurableProjection, type DurableObservation } from './projection'
 import { readDurableWork, registerFollowupProjection, type DurableRecoveryWork } from './recovery'
-import { toolPreviewIndices, toolResultSlot } from './toolOutputOps'
 import { bindStorage } from './storage'
+import { toolPreviewIndices, toolResultSlot } from './toolOutputOps'
 
 function queuedInputId(view: ConversationView, record: SubmissionRecord): InputId | undefined {
   if (record.status !== 'queued') return undefined
@@ -249,6 +257,7 @@ const nativeId = (id: string): number | undefined =>
 
 function nativeTaskId(key: string): TaskId | undefined {
   const id = nativeId(key)
+
   // SAFETY: The SDK has no public numeric TaskId constructor; canonical safe integers identify task lookups, not verified task contents.
   return id === undefined ? undefined : (id as TaskId)
 }
@@ -328,15 +337,16 @@ export async function createPiDurableRuntime(
     const owned = storage
 
     const finalArchive: Storage = {
-      ...bindStorage(owned),close: async () => {
-            try {
-              while (pending.size) await Promise.allSettled([...pending])
-              for (const entry of live.values()) {
-                if (!entry.handles) continue
-                const value = await readArchive(entry, (query, limit, cursor, ctx) =>
-                  owned.scanEntries({ conversationId: entry.conversation.id, ...query }, limit, cursor, ctx)
-                )
-                if (entry.handles) entry.archive = { state: 'closed', value: immutable(value) }
+      ...bindStorage(owned),
+      close: async () => {
+        try {
+          while (pending.size) await Promise.allSettled([...pending])
+          for (const entry of live.values()) {
+            if (!entry.handles) continue
+            const value = await readArchive(entry, (query, limit, cursor, ctx) =>
+              owned.scanEntries({ conversationId: entry.conversation.id, ...query }, limit, cursor, ctx)
+            )
+            if (entry.handles) entry.archive = { state: 'closed', value: immutable(value) }
           }
         } finally {
           await owned.close(context)
@@ -1158,6 +1168,7 @@ export async function createPiDurableRuntime(
         async behaviorToolCallId(call) {
           if (unavailable() || call.thread !== entry.ref.id) return undefined
           const taskId = nativeTaskId(call.key)
+
           if (taskId === undefined) return undefined
           const task = await native.getTask(taskId, context)
 
@@ -1365,7 +1376,6 @@ export async function createPiDurableRuntime(
         for (const entry of live.values()) await runStep(() => entry.projection.close())
         await runStep(() => unsubscribe())
         if (failed !== undefined) {
-
           return { status: 'unknown' as const, error: error('shutdown', 'native-error') }
         }
         return { status: 'confirmed' as const, value: undefined }
