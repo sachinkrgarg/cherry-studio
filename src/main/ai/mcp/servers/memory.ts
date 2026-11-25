@@ -74,7 +74,7 @@ class KnowledgeGraphManager {
     try {
       return await realpath(this.memoryPath)
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return this.memoryPath
+      if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return this.memoryPath
       throw error
     }
   }
@@ -84,7 +84,7 @@ class KnowledgeGraphManager {
     try {
       data = await fs.readFile(target, 'utf-8')
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { entities: [], relations: [] }
+      if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return { entities: [], relations: [] }
       throw error
     }
     if (data.trim() === '') return { entities: [], relations: [] }
@@ -93,10 +93,7 @@ class KnowledgeGraphManager {
     } catch (error) {
       const backupPath = `${target}.corrupt-${Date.now()}`
       await fs.rename(target, backupPath)
-      logger.error(
-        `Failed to parse memory file, moved it to ${backupPath} and started with an empty graph:`,
-        error
-      )
+      logger.error(`Failed to parse memory file, moved it to ${backupPath} and started with an empty graph:`, error)
       return { entities: [], relations: [] }
     }
   }
