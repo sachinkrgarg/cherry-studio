@@ -1,4 +1,4 @@
-import { insertAgentSessionMessages, setupTestDatabase } from '@test-helpers/db'
+import { type AgentSessionMessageFixture, insertAgentSessionMessages, setupTestDatabase } from '@test-helpers/db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 
@@ -368,44 +368,46 @@ describe('Agent message tree', () => {
     const rootId = service.captureHead(sessionId)
     insertAgentSessionMessages(
       dbh.db,
-      [
-        {
-          id: 'left',
-          parentId: rootId,
-          sessionId,
-          role: 'user',
-          status: 'success',
-          data: { parts: [] },
-          createdAt: 1
-        },
-        {
-          id: 'right',
-          parentId: rootId,
-          sessionId,
-          role: 'user',
-          status: 'success',
-          data: { parts: [] },
-          createdAt: 2
-        },
-        {
-          id: 'left-reply',
-          parentId: 'left',
-          sessionId,
-          role: 'assistant',
-          status: 'success',
-          data: { parts: [] },
-          createdAt: 3
-        },
-        {
-          id: 'right-reply',
-          parentId: 'right',
-          sessionId,
-          role: 'assistant',
-          status: 'success',
-          data: { parts: [] },
-          createdAt: 4
-        }
-      ].filter((row) => replies || row.role === 'user')
+      (
+        [
+          {
+            id: 'left',
+            parentId: rootId,
+            sessionId,
+            role: 'user',
+            status: 'success',
+            data: { parts: [] },
+            createdAt: 1
+          },
+          {
+            id: 'right',
+            parentId: rootId,
+            sessionId,
+            role: 'user',
+            status: 'success',
+            data: { parts: [] },
+            createdAt: 2
+          },
+          {
+            id: 'left-reply',
+            parentId: 'left',
+            sessionId,
+            role: 'assistant',
+            status: 'success',
+            data: { parts: [] },
+            createdAt: 3
+          },
+          {
+            id: 'right-reply',
+            parentId: 'right',
+            sessionId,
+            role: 'assistant',
+            status: 'success',
+            data: { parts: [] },
+            createdAt: 4
+          }
+        ] satisfies AgentSessionMessageFixture[]
+      ).filter((row) => replies || row.role === 'user')
     )
     dbh.db.update(sessions).set({ activeNodeId: head, updatedAt: 123 }).where(eq(sessions.id, sessionId)).run()
     const rows = dbh.db.select().from(messages).all()

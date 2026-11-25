@@ -1078,8 +1078,8 @@ export class AgentSessionMessageService {
     const db = application.get('DbService').getDb()
     return readStoredAgentSessionPath(db, sessionId).map((row) => ({
       id: row.id,
-      role: row.role as CherryUIMessage['role'],
-      metadata: { status: row.status as MessageStatus },
+      role: row.role,
+      metadata: { status: row.status },
       parts: row.data.parts,
       partIds: readAgentSessionMessagePartIdsTx(db, row.id)
     }))
@@ -1565,7 +1565,7 @@ export class AgentSessionMessageService {
             and(
               eq(sessionMessagesTable.sessionId, sessionId),
               or(
-                inArray(sessionMessagesTable.status, ['pending', 'streaming']),
+                eq(sessionMessagesTable.status, 'pending'),
                 inArray(sessionMessagesTable.deliveryStatus, ['accepted', 'delivering'])
               )
             ),
@@ -2960,22 +2960,23 @@ export class AgentSessionMessageService {
       partPositions?: (number | null)[]
     }
   ): AgentSessionMessageEntity {
-    const role =
+    const baseRole = toContentRole(
       row.role === 'user' && row.provenance?.source === 'codex' && row.provenance.isSetup ? 'system' : row.role
+    )
     const formatted =
       row.provenance?.source === 'claude-code'
         ? presentClaudeHistory(row.data)
         : row.provenance?.source === 'codex'
-          ? presentCodexHistory(row.data, role)
+          ? presentCodexHistory(row.data, baseRole)
           : row.data
     const presented = row.provenance
-      ? presentImportedTools(row.provenance.source, row.id, role, formatted, row.status)
-      : { role, data: formatted }
+      ? presentImportedTools(row.provenance.source, row.id, baseRole, formatted, row.status)
+      : { role: baseRole, data: formatted }
     return {
       id: row.id,
       sessionId: row.sessionId,
       ...(row.partIds && { partIds: row.partIds, partPositions: row.partPositions }),
-      role: presented.role as AgentSessionMessageEntity['role'],
+      role: presented.role === 'assistant' ? 'assistant' : baseRole,
       data: publicMessageData(presented.data),
       ...(row.provenance ? { provenance: row.provenance } : {}),
       searchableText: row.searchableText,

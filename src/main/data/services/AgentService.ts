@@ -93,7 +93,7 @@ type AgentCreateInput = Omit<AgentBase, 'model'> & {
 
 interface EnsureBuiltinAgentInput extends BuiltinAgentDefaults {
   builtinRole: BuiltinAgentRole
-  preferredModelId: UniqueModelId | null
+  preferredModelId: string | null
 }
 
 export interface EnsureBuiltinAgentResult {
@@ -733,7 +733,7 @@ export class AgentService {
     }
 
     const preferredModel = input.preferredModelId ? modelService.findByIdTx(tx, input.preferredModelId) : null
-    const model = preferredModel && isGatewayRoutableModel(preferredModel) ? input.preferredModelId : null
+    const model = preferredModel && isGatewayRoutableModel(preferredModel) ? preferredModel.id : null
     const created = this.createBuiltinAgentTx(tx, input, model)
 
     return {
