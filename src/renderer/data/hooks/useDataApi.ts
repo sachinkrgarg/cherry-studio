@@ -296,7 +296,7 @@ function createInfiniteQueryKeyGetter<TQuery extends object>(
   }
 }
 
-function useInfiniteCacheKeys(resolvedPath: string, query: unknown, limit = 10) {
+function useInfiniteCacheKeys<TQuery extends object>(resolvedPath: string, query: TQuery | undefined, limit = 10) {
   const getKey = createInfiniteQueryKeyGetter(resolvedPath, query, limit)
   const infiniteCacheKey = unstable_serialize_infinite(getKey)
   // Equivalent inline query objects must address the same cache after a rerender.
@@ -942,9 +942,9 @@ export function useInfiniteQuery<TPath extends ApiPath>(
     [resolvedPath, options?.query, limit, enabled]
   )
   const infiniteFetcher = (key: InfiniteQueryKey) => {
-    const page = getFetcher(
-      key as [ConcreteApiPaths, QueryParamsForPath<ConcreteApiPaths, 'GET'>?]
-    ) as Promise<ResponseForPath<TPath, 'GET'>>
+    const page = getFetcher(key as [ConcreteApiPaths, QueryParamsForPath<ConcreteApiPaths, 'GET'>?]) as Promise<
+      ResponseForPath<TPath, 'GET'>
+    >
     const accept = strictPageReads.get(key)
     if (accept) {
       strictPageReads.delete(key)
@@ -1087,6 +1087,7 @@ function useInfiniteCacheWriter<Page>(resolvedPath: string, options?: InfiniteCa
           if (!key) break
           entries.push({ key, page, serializedKey: unstable_serialize(key) })
           previousPage = page ? {} : null
+
           if (typeof page === 'object' && page !== null && 'nextCursor' in page)
             previousPage = { nextCursor: page.nextCursor }
         }
@@ -1363,21 +1364,19 @@ export function usePaginatedQuery<TPath extends ApiPath>(
     limit
   }
 
-  // Pass params through to useQuery so the template resolves to the same
-  // concrete path (and therefore the same cache key) as a direct useQuery call.
-  // Cast via `unknown` because the discriminated union between
-  // "template path (params required)" and "concrete path (params forbidden)"
-  // cannot be expressed once TPath itself is generic.
-  const { data, isLoading, isRefreshing, error, refetch } = useQuery(path, {
+  // SAFETY: OffsetPaginatedPath limits this query to endpoints that accept page/limit.
+  const queryOptions = {
     params: options?.params,
     query: queryWithPagination as QueryParamsForPath<TPath, 'GET'>,
     enabled: options?.enabled,
     swrOptions: options?.swrOptions
-  } as ParamsOption<TPath, 'GET'> & {
-    query?: QueryParamsForPath<TPath, 'GET'>
-    enabled?: boolean
-    swrOptions?: SWRConfiguration
-  })
+  }
+
+  // SAFETY: Path and forwarded params share TPath; TypeScript cannot retain that conditional correlation here.
+  const { data, isLoading, isRefreshing, error, refetch } = useQuery<TPath>(
+    path,
+    queryOptions as typeof queryOptions & ParamsOption<TPath, 'GET'>
+  )
 
   // SAFETY: OffsetPaginatedPath selects items and total; this restores their generic projection without transforming data.
   const paginatedData = data as Pick<OffsetPaginationResponse<InferPaginatedItem<TPath>>, 'items' | 'total'> | undefined
