@@ -87,9 +87,9 @@ export function parseTomlOrThrow(content: string): TomlTable {
 }
 
 export function parseYamlOrThrow(content: string, root: 'sequence'): unknown[]
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- YAML tags may produce native values; adapters validate each managed field while preserving foreign fields.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- YAML tags may produce native values; adapters validate each managed field while preserving foreign fields.
 export function parseYamlOrThrow(content: string): Record<string, unknown>
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- YAML tags may produce native values; adapters validate each managed field while preserving foreign fields.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- YAML tags may produce native values; adapters validate each managed field while preserving foreign fields.
 export function parseYamlOrThrow(content: string, root?: 'sequence'): Record<string, unknown> | unknown[] {
   try {
     const parsed: unknown = parseYaml(content, {
@@ -104,7 +104,7 @@ export function parseYamlOrThrow(content: string, root?: 'sequence'): Record<str
       throw new Error('invalid YAML root: expected an object')
     }
 
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: The non-array object root is checked above; tagged YAML values remain unknown.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: The non-array object root is checked above; tagged YAML values remain unknown.
     return parsed as Record<string, unknown>
   } catch (err) {
     const rawMessage = err instanceof Error ? err.message : String(err)
@@ -157,7 +157,7 @@ export function parseJsonOrThrow(content: string): Record<string, Serializable> 
   return parsed as Record<string, Serializable>
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- JSON.stringify owns omission and serialization errors for arbitrary foreign config values.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- JSON.stringify owns omission and serialization errors for arbitrary foreign config values.
 export function renderJsonFile(value: Record<string, unknown>): string {
   return `${JSON.stringify(value, null, 2)}\n`
 }

@@ -261,8 +261,8 @@ function clampCacheMarkers(params: LanguageModelV3CallOptions, selected: Set<str
       continue
     }
 
-    /* oxlint-disable anti-slop/no-known-value-widening -- This inspected SDK path crosses heterogeneous containers; copying it must preserve opaque payloads and untouched references. */
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters, anti-slop/no-unsafe-dictionary-type -- Inspected paths cross native SDK containers with non-JSON tool inputs; copying the path preserves opaque fields and untouched references.
+    /* oxlint-disable quality/no-known-value-widening -- This inspected SDK path crosses heterogeneous containers; copying it must preserve opaque payloads and untouched references. */
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Inspected paths cross native SDK containers with non-JSON tool inputs; copying the path preserves opaque fields and untouched references.
     const remove = (node: unknown, depth: number): Record<string, unknown> | unknown[] => {
       if (depth === path.length) {
         // SAFETY: inspect recorded this SDK holder only after finding an Anthropic cache marker on it.
@@ -275,7 +275,7 @@ function clampCacheMarkers(params: LanguageModelV3CallOptions, selected: Set<str
       }
 
       // SAFETY: inspect builds paths through existing object/array containers before this copy pass.
-      const source = node as Record<string | number, unknown> // oxlint-disable-line anti-slop/no-unsafe-dictionary-type -- A traversal view of native SDK containers; unrelated values stay opaque.
+      const source = node as Record<string | number, unknown> // oxlint-disable-line quality/no-unsafe-dictionary-type -- A traversal view of native SDK containers; unrelated values stay opaque.
       const copy = Array.isArray(node) ? [...node] : { ...source }
 
       const index = path[depth]
@@ -287,7 +287,7 @@ function clampCacheMarkers(params: LanguageModelV3CallOptions, selected: Set<str
       return copy
     }
 
-    /* oxlint-enable anti-slop/no-known-value-widening */
+    /* oxlint-enable quality/no-known-value-widening */
     result = remove(result, 0)
   }
 

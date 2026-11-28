@@ -19,8 +19,7 @@ export function getAutomationReplKind(tool: BaseTool | McpTool): 'execute' | 're
   return undefined
 }
 
-// oxlint-disable anti-slop/no-known-value-widening -- Recursive error-envelope unwrapping needs an explicit text/error result type to avoid circular inference.
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Persisted automation output may contain an MCP envelope, content array or legacy text; CallToolResultSchema owns envelope validation.
+// oxlint-disable quality/no-known-value-widening -- Recursive error-envelope unwrapping needs an explicit text/error result type to avoid circular inference.
 export function parseAutomationReplOutput(response: unknown): { text: string; isError: boolean } {
   const parsed = CallToolResultSchema.safeParse(Array.isArray(response) ? { content: response } : response)
 
@@ -46,7 +45,7 @@ export function parseAutomationReplOutput(response: unknown): { text: string; is
     isError: parsed.data.isError === true
   }
 }
-// oxlint-enable anti-slop/no-known-value-widening
+// oxlint-enable quality/no-known-value-widening
 
 export function formatAutomationReplOutput(text: string): string {
   try {
@@ -92,7 +91,6 @@ function parseJson(text: string): Serializable | undefined {
 
 const cellContextSchema = z.object({ cell: z.uuid() })
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Automation cell references arrive in structured MCP data or a text footer; validate both envelopes and the cell UUID before use.
 export function getAutomationCell(response: unknown): string | undefined {
   if (typeof response === 'string') {
     const footer = response.trimEnd().split('\n').at(-1)

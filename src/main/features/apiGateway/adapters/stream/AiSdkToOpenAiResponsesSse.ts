@@ -207,7 +207,6 @@ export class AiSdkToOpenAiResponsesSse extends BaseStreamAdapter<ResponseStreamE
    * SDK event declarations require the complete response despite this gateway's subset.
    */
   private buildResponseForEvent(status: ResponseStatus = 'in_progress'): Response {
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Gateway response envelopes omit SDK-required configuration fields and optional usage details; this bridge does not make them complete SDK Responses.
     return this.buildBaseResponse(status) as Response
   }
 
@@ -707,7 +706,6 @@ export class AiSdkToOpenAiResponsesSse extends BaseStreamAdapter<ResponseStreamE
       usage: this.buildUsage()
     }
 
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Non-streaming output retains the same partial gateway contract; omitted SDK fields are not synthesized by this type bridge.
     return partialResponse as Response
   }
 }

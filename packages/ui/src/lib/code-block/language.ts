@@ -22,7 +22,7 @@ const _customLanguageExtensions: ReadonlyMap<string, string> = new Map([
 ])
 
 // Default minimal language configuration for common languages
-// oxlint-disable-next-line anti-slop/no-known-value-widening -- Built-in and caller-provided language tables share this open configuration contract for arbitrary-name lookup.
+// oxlint-disable-next-line quality/no-known-value-widening -- Built-in and caller-provided language tables share this open configuration contract for arbitrary-name lookup.
 const _defaultLanguageConfig: LanguageConfig = {
   JavaScript: {
     type: 'programming',

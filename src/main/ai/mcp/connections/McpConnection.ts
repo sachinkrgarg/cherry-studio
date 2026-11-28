@@ -37,7 +37,6 @@ export interface McpConnectionEvents {
   promptsChanged(error: Error | null, prompts: Prompt[] | null): void
   resourcesChanged(error: Error | null, resources: Resource[] | null): void
   resourceUpdated(uri: string): void
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- MCP logging notifications deliberately allow arbitrary data, alongside local health diagnostics; log consumers own redaction and serialization.
   log(level: string, logger: string | undefined, data: unknown): void
 }
 
@@ -83,11 +82,10 @@ export interface McpConnection {
   listSkills(options?: McpRequestOptions): Promise<McpSkill[]>
   getSkill(uri: string, options?: McpRequestOptions): Promise<McpSkill>
   listTools(cacheMode?: CacheMode, signal?: AbortSignal): Promise<Tool[]>
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Desktop and agent dispatch supply heterogeneous tool inputs; the selected server/tool contract owns their validation rather than this connection interface.
   callTool(name: string, args: unknown, options: McpCallToolOptions): Promise<CallToolResult>
   forwardRequest(
     method: McpForwardMethod,
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Opaque continuation state and tool arguments are relayed unchanged; this interface does not validate their fields.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Opaque continuation state and tool arguments are relayed unchanged; this interface does not validate their fields.
     params: Record<string, unknown>,
     options: McpForwardOptions
   ): Promise<McpForwardResult>

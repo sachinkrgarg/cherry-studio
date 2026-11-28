@@ -41,7 +41,6 @@ interface TraceErrorFields {
   stack?: string
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Fetch and stream rejections are unparsed; project only OTel's primitive exception fields without stringifying the original value.
 function projectTraceException(error: unknown) {
   if (typeof error === 'string') return { exception: error, message: error }
 
@@ -50,7 +49,7 @@ function projectTraceException(error: unknown) {
   if (error !== null && (typeof error === 'object' || typeof error === 'function')) {
     for (const key of ['code', 'name', 'message', 'stack'] as const) {
       try {
-        // oxlint-disable-next-line anti-slop/no-reflect-get -- Virtual error fields may have no has trap; each unreadable getter is isolated from the other fields.
+        // oxlint-disable-next-line quality/no-reflect-get -- Virtual error fields may have no has trap; each unreadable getter is isolated from the other fields.
         const value: unknown = Reflect.get(error, key)
 
         if (key === 'code') {
@@ -75,7 +74,6 @@ function projectTraceException(error: unknown) {
   return { exception: { message: 'HTTP request failed', stack }, message: 'HTTP request failed' }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Tracing receives the original rejection, including falsey values, and must leave that reason unchanged for the request consumer.
 function finishErrorSpan(span: Span, error: unknown, message?: string): void {
   const projected = projectTraceException(error)
 
@@ -97,7 +95,6 @@ function endSpan(span: Span): void {
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Capture failures describe tracing, not the HTTP outcome; keep a validated message without coercing a raw rejection.
 function finishCaptureErrorSpan(span: Span, error: unknown): void {
   try {
     span.setAttribute('http.trace.captureError', projectTraceException(error).message ?? 'HTTP body capture failed')

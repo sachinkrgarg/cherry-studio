@@ -46,7 +46,6 @@ export async function runFormulaFiber(
   settings: { baseURL: string; apiKey: string; fetch?: FetchFunction },
   formulaUri: string,
   name: string,
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Each vendor formula owns its argument schema; this transport only JSON-encodes the selected formula's input.
   args: unknown
 ): Promise<string> {
   const doFetch = settings.fetch ?? globalThis.fetch

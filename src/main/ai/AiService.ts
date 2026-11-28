@@ -412,11 +412,9 @@ export interface AiImageResult {
  * the orphan sweep only reports them).
  */
 export function imageInputEntryParams(value: string): CreateInternalEntryIpcParams {
-  /* oxlint-disable anti-slop/require-safety-comment-for-type-assertion -- Compatibility: string routing does not prove either template type; FileManager retains its existing data-URI/URL parser and rejection path. */
   return value.startsWith('data:')
     ? { source: 'base64', data: value as Base64String, cleanupPolicy: 'delete_when_unreferenced' }
     : { source: 'url', url: value as UrlString, cleanupPolicy: 'delete_when_unreferenced' }
-  /* oxlint-enable anti-slop/require-safety-comment-for-type-assertion */
 }
 
 /**
@@ -1324,14 +1322,12 @@ export class AiService extends BaseService {
       prompt: promptParam,
       n: structured.n ?? 1,
       maxRetries: request.requestOptions?.maxRetries ?? 0,
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Compatibility: vendors accept sizes such as 2K; the SDK's pixel template is narrower than the existing transport contract.
       ...(requestSize !== undefined && { size: requestSize as `${number}x${number}` })
     }
 
     if (structured.seed !== undefined) imageOptions.seed = structured.seed
 
     if (structured.aspectRatio) {
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Compatibility: ratio normalization checks spelling, not finite numeric values or provider-specific support.
       imageOptions.aspectRatio = structured.aspectRatio as `${number}:${number}`
     }
 

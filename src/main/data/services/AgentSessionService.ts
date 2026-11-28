@@ -130,7 +130,6 @@ function rowToSession(row: JoinedSessionRow): AgentSessionEntity {
     id: clean.id,
     // agentId is legitimately nullable (orphans only via cascade) — preserve T | null.
     agentId: row.session.agentId,
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Historical FK strings are projected unchanged; writes validate model IDs, but this read does not revalidate their format.
     model: (row.session.model ?? null) as UniqueModelId | null,
     name: clean.name,
     isNameManuallyEdited: clean.isNameManuallyEdited,

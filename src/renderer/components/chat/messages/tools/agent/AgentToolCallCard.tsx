@@ -27,7 +27,6 @@ function shouldShowHeaderErrorText(toolName: string | undefined, renderedItem: T
   return renderedItem.children === undefined || renderedItem.children === null || toolName === AgentToolsType.Write
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- SDK and partial-JSON inputs are unparsed; only checked string fields become the flow title.
 function getAgentToolFlowTitle(toolName: string | undefined, input: unknown) {
   if (typeof input === 'string') return input.trim() || toolName
 

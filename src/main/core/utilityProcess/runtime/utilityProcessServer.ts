@@ -104,7 +104,6 @@ export interface UtilityProcessServerIo {
   parentPort: ParentPortLike
   exit(code: number): void
   /** Registers the handler for uncaught exceptions and unhandled rejections. */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Uncaught exceptions and unhandled Promise rejections can be arbitrary values; the fatal path serializes them before aborting and exiting.
   onFatal(handler: (error: unknown) => void): void
 }
 
@@ -123,10 +122,8 @@ export function createUtilityProcessServer<Contract extends UtilityProcessContra
   options: ServeUtilityProcessOptions<Contract, InitData>,
   io: UtilityProcessServerIo
 ): void {
-  // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- The same-build Contract associates own callable handlers with opaque business payloads; envelope checks do not validate generic request/result schemas.
   const handlers = options.handlers as Record<string, UtilityProcessHandlers<Contract>[keyof Contract['methods']]>
 
-  // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Stream dispatch checks own callable methods and wire limits; metadata/result associations come from the same-build Contract, not runtime business-schema validation.
   const streams = options.streams as
     | Record<string, UtilityProcessStreamHandlers<Contract>[keyof UtilityProcessStreams<Contract>]>
     | undefined
@@ -194,7 +191,6 @@ export function createUtilityProcessServer<Contract extends UtilityProcessContra
 
   const logger = createLogger()
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- postMessage can throw arbitrary clone failures; convert them to a clone-safe transport error before replying.
   const serializationFailure = (error: unknown) => ({ ...toRemoteError(error), code: 'PROCESS_SERIALIZATION_FAILED' })
 
   const sendTerminal = (
@@ -216,13 +212,11 @@ export function createUtilityProcessServer<Contract extends UtilityProcessContra
     }
   }
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Core validates the request envelope; same-build method contracts own heterogeneous payloads without a universal runtime schema.
   const dispatch = (requestId: number, method: string, input: unknown): void => {
     const controller = new AbortController()
     const request: ActiveRequest = { controller, settled: false, done: Promise.resolve(), hostReplies: new Map() }
     active.set(requestId, request)
 
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Selected handlers emit method-specific payloads; core checks request lifetime and structured-clone delivery.
     const emit = (event: unknown): void => {
       if (request.settled || tombstones.has(requestId)) return
 
@@ -481,10 +475,8 @@ export function createUtilityProcessServer<Contract extends UtilityProcessContra
     }
   }
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Bootstrap envelopes contain definition-specific initialization data; the same-build definition supplies its contract.
   const start = async (initData: unknown): Promise<void> => {
     try {
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Host definition and child entry share InitData in the same build; bootstrap validates the envelope while initialization data remains definition-owned and opaque.
       await options.initialize?.(initData as InitData, { logger })
     } catch (error) {
       failed = true

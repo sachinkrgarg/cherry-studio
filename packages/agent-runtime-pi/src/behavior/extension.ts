@@ -100,7 +100,7 @@ export function conversationExtension(adapter: Adapter, conv: Conversation): Ext
         const nested = event.parentToolCallId !== undefined
         const key = callKeyFor(conv.thread, event.toolCallId)
         conv.callIds.set(key, event.toolCallId)
-        // oxlint-disable-next-line no-restricted-globals, anti-slop/require-safety-comment-for-type-assertion -- Snapshot the native input before rewrites; Pi's mutable extension fields are not proven recursively JSON by cloning.
+        // oxlint-disable-next-line no-restricted-globals -- Snapshot the native input before rewrites; Pi's mutable extension fields are not proven recursively JSON by cloning.
         const args = structuredClone(event.input) as JsonValue
         const call: ToolCallFact = { callId: event.toolCallId, callKey: key, name: event.toolName, args }
 
@@ -139,7 +139,6 @@ export function conversationExtension(adapter: Adapter, conv: Conversation): Ext
           key: callKeyFor(conv.thread, event.toolCallId),
           thread: conv.thread,
           tool: event.toolName,
-          // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Preserve the actual executed argument object; Pi does not revalidate extension mutations as JSON after the gate.
           args: event.input as JsonValue,
           nested: event.parentToolCallId !== undefined
         }
@@ -162,13 +161,12 @@ export function conversationExtension(adapter: Adapter, conv: Conversation): Ext
 
           while (i < event.content.length && event.content[i].type === 'text') span.push(event.content[i++])
 
-          // oxlint-disable-next-line anti-slop/no-known-value-widening -- Build the readonly fact before gating; optional native details must remain absent when unavailable.
+          // oxlint-disable-next-line quality/no-known-value-widening -- Build the readonly fact before gating; optional native details must remain absent when unavailable.
           const result: { -readonly [K in keyof ToolResultFact]: ToolResultFact[K] } = {
             text: textOf(span),
             isError
           }
 
-          // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Native details are opaque; retain their identity through the existing behavior adapter without claiming JSON validation.
           if (details !== undefined) result.details = details as JsonValue
           const replaced = await gate.after(gated, result, adapter.gatePorts)
 
@@ -221,7 +219,6 @@ function nativeTool(adapter: Adapter, conv: Conversation, tool: ToolDefinition):
       const call = {
         key: callKeyFor(conv.thread, toolCallId),
         thread: conv.thread,
-        // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Native extensions can mutate schema-checked params without revalidation; behavior receives the arguments actually executed.
         args: params as JsonValue,
         signal: signal ?? new AbortController().signal
       }

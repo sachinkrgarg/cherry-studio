@@ -7,7 +7,6 @@ import { ToolArgsTable } from '../shared/ArgsTable'
 import type { ToolDisclosureItem } from '../shared/ToolDisclosure'
 import ToolHeader from '../ToolHeader'
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Tool search results can originate from several runtimes; validate known output and safely display an unrecognized result.
 function parseOutput(output: unknown) {
   if (!output) return { matches: [] }
   const result = ToolSearchToolOutputSchema.safeParse(output)

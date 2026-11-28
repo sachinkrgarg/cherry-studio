@@ -5,11 +5,10 @@
 import type { RemoteErrorShape } from './frames'
 
 /** Flattens any thrown value into the clone-safe subset the wire carries. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Handler rejections and uncaught child failures can be any value; extract only clone-safe error fields under a serialization guard.
 export function toRemoteError(error: unknown): RemoteErrorShape {
   try {
     if (error instanceof Error) {
-      // oxlint-disable-next-line anti-slop/no-reflect-get -- Error codes may be virtual Proxy fields; the serialization guard contains unreadable properties and checks the primitive result below.
+      // oxlint-disable-next-line quality/no-reflect-get -- Error codes may be virtual Proxy fields; the serialization guard contains unreadable properties and checks the primitive result below.
       const code = Reflect.get(error, 'code')
 
       const shape: RemoteErrorShape = { name: String(error.name || 'Error'), message: String(error.message) }
@@ -29,7 +28,6 @@ export function toRemoteError(error: unknown): RemoteErrorShape {
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Non-Error rejection values need diagnostic text; toRemoteError also catches failures from the final String fallback.
 function safeStringify(value: unknown): string {
   try {
     return JSON.stringify(value) ?? String(value)

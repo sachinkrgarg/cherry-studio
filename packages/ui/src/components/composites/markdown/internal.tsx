@@ -50,7 +50,7 @@ const STREAMDOWN_DEFAULT_REMARK_PLUGINS = Object.entries(defaultRemarkPlugins).m
   // Keep GFM extensions while treating single tildes as literal chat text.
   const [gfmPlugin, options] = plugin
 
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: Streamdown supplies a GFM option object; preserve untyped plugin options while overriding only singleTilde.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: Streamdown supplies a GFM option object; preserve untyped plugin options while overriding only singleTilde.
   return [gfmPlugin, { ...(options as Record<string, unknown>), singleTilde: false }]
 })
 
@@ -69,7 +69,7 @@ interface ResolvedDefaultRehypePlugins {
   sanitizeFn: Plugin
   sanitizeSchema: MarkdownSanitizeSchema
   hardenFn: Plugin
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Streamdown exposes only Pluggable, erasing harden option types; forward its option bag before overriding the two display policies.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Streamdown exposes only Pluggable, erasing harden option types; forward its option bag before overriding the two display policies.
   hardenOptions: Record<string, unknown>
 }
 
@@ -92,7 +92,7 @@ function resolveDefaultRehypePlugins(): ResolvedDefaultRehypePlugins {
     // SAFETY: Streamdown constructs this checked tuple with the sanitize schema consumed by createMarkdownSanitizeSchema.
     sanitizeSchema: sanitize[1] as MarkdownSanitizeSchema,
     hardenFn,
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: The upstream tuple supplies its option object; the bare-plugin fallback supplies an empty one, retaining all foreign options.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: The upstream tuple supplies its option object; the bare-plugin fallback supplies an empty one, retaining all foreign options.
     hardenOptions: (hardenOptions ?? {}) as Record<string, unknown>
   }
 }

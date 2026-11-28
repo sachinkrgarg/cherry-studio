@@ -328,8 +328,7 @@ export function useChatWriteActions(params: Params): Result {
 
       const retryModelId =
         target?.role === 'assistant'
-          ? // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Preserve legacy stored model strings and lazy override precedence; ai.stream.open validates the consumed ID before use.
-            (regenerateModelId ?? (target.metadata?.modelId as UniqueModelId | undefined))
+          ? (regenerateModelId ?? (target.metadata?.modelId as UniqueModelId | undefined))
           : regenerateModelId
 
       // Only a persisted explicit selection pins the model; sibling history cannot establish intent.
@@ -467,7 +466,6 @@ export function useChatWriteActions(params: Params): Result {
         return
       }
 
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Forward the legacy stored model string to ai.stream.open validation; do not silently rebuild it from another model snapshot.
       const modelId = target?.role === 'assistant' ? (target.metadata?.modelId as UniqueModelId | undefined) : undefined
       const turnOptions = getInheritedTurnOptions(uiMessages, target)
 

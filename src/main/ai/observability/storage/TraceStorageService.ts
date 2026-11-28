@@ -490,10 +490,10 @@ export class TraceStorageService extends BaseService implements TraceStore, Acti
     if (!savedEntity) return
 
     // SAFETY: retain typed span fields while copying opaque historical extension keys.
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Historical span extensions have no fixed value schema.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Historical span extensions have no fixed value schema.
     const incoming = entity as SpanEntity & Record<string, unknown>
     // SAFETY: the same extension keys must update the existing span without replacing its identity.
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Preserve those extension values without interpreting them.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Preserve those extension values without interpreting them.
     const target = savedEntity as SpanEntity & Record<string, unknown>
 
     Object.keys(incoming).forEach((key) => {
@@ -768,7 +768,6 @@ export class TraceStorageService extends BaseService implements TraceStore, Acti
     if (!trimmed) return undefined
 
     try {
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Legacy JSONL history has no runtime SpanEntity decoder; retain its existing read contract without claiming validation.
       return JSON.parse(trimmed) as SpanEntity
     } catch (error) {
       logger.error('Failed to parse trace history line', error, { lineLength: trimmed.length })

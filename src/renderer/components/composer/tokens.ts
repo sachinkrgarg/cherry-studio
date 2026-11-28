@@ -36,7 +36,6 @@ export function isComposerDraftTokenKind(value: unknown): value is ComposerDraft
   return isComposerTokenKind(value)
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Tiptap token attributes also come from restored draft JSON; accept a field only after checking that it is a string.
 function readString(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined
 }
@@ -49,7 +48,7 @@ function normalizePromptText(kind: ComposerDraftTokenKind, promptText: string | 
   return promptText
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Tiptap and restored attributes include raw extension fields; the readers below validate only supported token values.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Tiptap and restored attributes include raw extension fields; the readers below validate only supported token values.
 export function normalizeComposerTokenAttrs(attrs: Record<string, unknown>): ComposerDraftToken {
   const kindValue = attrs.kind
   const kind = isComposerDraftTokenKind(kindValue) ? kindValue : 'reference'

@@ -709,8 +709,7 @@ export default defineConfig([
       'packages/**/dist',
       'native/system-speech/dist',
       'packages/**/storybook-static/**',
-      'scripts/data-classify/**',
-      'scripts/lint/anti-slop/**'
+      'scripts/data-classify/**'
     ]
   },
   // turn off oxlint supported rules.

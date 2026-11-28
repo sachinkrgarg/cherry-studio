@@ -50,7 +50,7 @@ export function normalizeFlatV3Usage(flat: FlatV3Usage): LanguageModelV3Usage {
 
 /** Coerce flat provider usage into the nested AI SDK v3 shape expected by persistence. */
 export function ensureNestedV3Usage(usage: LanguageModelV3Usage | FlatV3Usage): LanguageModelV3Usage {
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- Even nominal SDK usage can be legacy flat data; the boundary guard validates every flat counter before conversion.
+  // oxlint-disable-next-line quality/no-known-value-widening -- Even nominal SDK usage can be legacy flat data; the boundary guard validates every flat counter before conversion.
   return isFlatV3Usage(usage) ? normalizeFlatV3Usage(usage) : usage
 }
 
@@ -59,7 +59,7 @@ export function recordTotalTokens(
   inputTokens: number | undefined,
   outputTokens: number | undefined
 ): number | undefined {
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- SDK typing does not validate the network usage shape; read totalTokens only after the legacy flat schema accepts it.
+  // oxlint-disable-next-line quality/no-known-value-widening -- SDK typing does not validate the network usage shape; read totalTokens only after the legacy flat schema accepts it.
   const flatTotal = isFlatV3Usage(usage) ? usage.totalTokens : undefined
 
   const summed =

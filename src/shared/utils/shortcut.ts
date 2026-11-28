@@ -252,7 +252,6 @@ export const normalizeShortcutToken = (value: string): ShortcutToken | undefined
   return undefined
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Stored shortcut bindings may contain invalid tokens; this boundary validates the whole binding.
 export const normalizeShortcutBinding = (value: unknown): ShortcutBinding => {
   if (!Array.isArray(value)) {
     return []
@@ -415,7 +414,7 @@ export const formatShortcutDisplay = (keys: ShortcutBinding, isMac: boolean): st
 }
 
 export const isValidShortcut = (binding: readonly string[]): boolean => {
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- String arrays may contain noncanonical tokens; validate membership before modifier and trigger rules.
+  // oxlint-disable-next-line quality/no-known-value-widening -- String arrays may contain noncanonical tokens; validate membership before modifier and trigger rules.
   if (!binding.length || !isShortcutBinding(binding)) {
     return false
   }

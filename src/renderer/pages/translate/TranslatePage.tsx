@@ -154,7 +154,6 @@ const OcrTaskWatcher: FC<{
   useEffect(() => {
     if (handledRef.current) return
 
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Persisted OCR task errors can drift across versions; normalize readable error fields before presenting task failure.
     const normalizeError = (error: unknown, fallbackMessage: string) => {
       if (error instanceof Error) return error
 
@@ -167,7 +166,6 @@ const OcrTaskWatcher: FC<{
       return new Error(fallbackMessage)
     }
 
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Persisted OCR task errors can drift across versions; normalize readable error fields before presenting task failure.
     const rejectTask = (error: unknown, fallbackMessage: string) => {
       const normalizedError = normalizeError(error, fallbackMessage)
       const prefix = t('translate.files.error.ocr')

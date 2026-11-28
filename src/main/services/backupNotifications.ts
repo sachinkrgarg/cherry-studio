@@ -49,7 +49,7 @@ export async function runManualBackup<T>(operation: () => Promise<T>): Promise<T
 
     const workflow = result && typeof result === 'object' ? result : undefined
 
-    /* oxlint-disable anti-slop/no-reflect-get -- Preserve opaque workflow getter semantics, including skipping cleanupError when result is false. */
+    /* oxlint-disable quality/no-reflect-get -- Preserve opaque workflow getter semantics, including skipping cleanupError when result is false. */
     publishBackupResult(
       eventKey,
       workflow && Reflect.get(workflow, 'result') === false
@@ -58,7 +58,7 @@ export async function runManualBackup<T>(operation: () => Promise<T>): Promise<T
           ? 'warning'
           : 'succeeded'
     )
-    /* oxlint-enable anti-slop/no-reflect-get */
+    /* oxlint-enable quality/no-reflect-get */
 
     return result
   } catch (error) {

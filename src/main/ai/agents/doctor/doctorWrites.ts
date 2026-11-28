@@ -61,11 +61,7 @@ export function isPreferenceWritable(key: string): key is DoctorWritablePreferen
 }
 
 /** The value an allow-listed preference write may carry, or a thrown validation error. */
-export function parsePreferenceWrite(
-  key: string,
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Model tool proposals supply untyped preference values; validate against the selected allow-listed key schema before writing.
-  value: unknown
-) {
+export function parsePreferenceWrite(key: string, value: unknown) {
   if (!isPreferenceWritable(key)) throw new Error(`Preference "${key}" is not writable by the doctor`)
   const parsed = PREFERENCE_WRITE_SCHEMAS[key].safeParse(value)
 
@@ -80,7 +76,6 @@ export function redactTextForModel(text: string): string {
 }
 
 /** Key-name redaction plus `redactTextForModel` on every string. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- DataApi reads, preference values and incident evidence have independent shapes; redact their nested keys and strings before model exposure.
 export function redactForModel(value: unknown): Serializable {
   const walk = (val: Serializable): Serializable => {
     if (typeof val === 'string') return redactTextForModel(val)
@@ -101,7 +96,6 @@ export function isDataApiPatchPath(path: string): boolean {
   return DATA_API_PATCH_PATHS.some((pattern) => pattern.test(path))
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Existing entity fields and preference values may contain secrets at any depth; reject writes whose undo snapshot would capture those credentials.
 function containsSecretMaterial(value: unknown): boolean {
   if (typeof value === 'string') return redactTextForModel(value) !== value
 
@@ -122,7 +116,7 @@ export function writeRisk(write: DoctorAgentWrite): 'auto' | 'confirm' {
 export interface DataApiQuery {
   readonly method: 'GET' | 'PATCH'
   readonly path: string
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Each allowlisted GET route validates its own query fields; this bridge does not interpret them.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Each allowlisted GET route validates its own query fields; this bridge does not interpret them.
   readonly query?: Record<string, unknown>
   readonly body?: Extract<DoctorAgentWrite, { kind: 'data_api_patch' }>['body']
 }
@@ -161,7 +155,6 @@ export async function queryDataApi(input: DataApiQuery): Promise<DataApiResult> 
 
 /** Refuses a PATCH body that names a credential field at any depth, whatever the handler would do with it. */
 export function assertNoSecretFields(body: Extract<DoctorAgentWrite, { kind: 'data_api_patch' }>['body']): void {
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Proposed PATCH bodies contain arbitrary nested values; reject credential keys and credential-bearing strings before the handler validates field shapes.
   const walk = (value: unknown, trail: string[]): void => {
     if (typeof value === 'string') {
       if (redactTextForModel(value) !== value) {
@@ -202,7 +195,7 @@ export interface AppliedWrite {
   readonly fix?: DoctorFixResult
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Route-specific entities have different field types; undo snapshots must preserve their original values.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Route-specific entities have different field types; undo snapshots must preserve their original values.
 async function readEntity(path: string): Promise<Record<string, unknown>> {
   const current = await fetchDataApi({ method: 'GET', path })
 
@@ -211,7 +204,7 @@ async function readEntity(path: string): Promise<Record<string, unknown>> {
   }
 
   // SAFETY: The checked response is used only as an opaque field container, without assuming an entity schema.
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Selected snapshot values are inspected for secrets before they enter the ledger.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Selected snapshot values are inspected for secrets before they enter the ledger.
   return current.data as Record<string, unknown>
 }
 
@@ -220,7 +213,7 @@ export async function applyWrite(write: DoctorAgentWrite): Promise<AppliedWrite>
     case 'data_api_patch': {
       assertNoSecretFields(write.body)
       const raw = await readEntity(write.path)
-      // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Secret-free prior fields retain their native values for exact undo; they are not model-bound JSON.
+      // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Secret-free prior fields retain their native values for exact undo; they are not model-bound JSON.
       const before: Record<string, unknown> = {}
 
       for (const key of Object.keys(write.body)) {
@@ -269,14 +262,13 @@ export async function applyWrite(write: DoctorAgentWrite): Promise<AppliedWrite>
 }
 
 /** Restores `before` only while the stored value is still what the write put there. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- DoctorAgentService returns applyWrite snapshots from its current-run ledger: PATCH field records or preference values, compared/restored according to write.kind.
 export async function undoWrite(write: DoctorAgentWrite, before: unknown, after: unknown): Promise<void> {
   switch (write.kind) {
     case 'data_api_patch': {
       const raw = await readEntity(write.path)
 
       // SAFETY: PATCH after-snapshots are field maps created by applyWrite and retrieved from the current-run ledger.
-      // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Preserve each original value for the concurrent-edit comparison.
+      // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Preserve each original value for the concurrent-edit comparison.
       for (const [key, written] of Object.entries(after as Record<string, unknown>)) {
         if (!isDeepStrictEqual(raw[key] ?? null, written ?? null)) {
           throw new Error(`"${key}" changed since the doctor wrote it; nothing was restored`)
@@ -287,7 +279,7 @@ export async function undoWrite(write: DoctorAgentWrite, before: unknown, after:
         method: 'PATCH',
         path: write.path,
         // SAFETY: The matching PATCH before-snapshot was created by applyWrite; the handler validates restored values.
-        // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Undo restores the original field map without coercing its values.
+        // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Undo restores the original field map without coercing its values.
         body: { ...(before as Record<string, unknown>) }
       })
 
@@ -304,7 +296,6 @@ export async function undoWrite(write: DoctorAgentWrite, before: unknown, after:
         throw new Error(`"${key}" changed since the doctor wrote it; nothing was restored`)
       }
 
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Restore the same-key value captured by preferences.get in this run's ledger, including historical values rejected by today's write schema.
       await preferences.set(key, before as UnifiedPreferenceType[DoctorWritablePreferenceKey])
 
       return

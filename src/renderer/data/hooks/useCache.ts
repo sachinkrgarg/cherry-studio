@@ -344,7 +344,6 @@ type SharedCacheValues<Keys extends readonly SharedCacheKey[]> = {
  * equality — is deliberately NOT handled and compares unequal: pass an
  * explicit domain comparator instead.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Selectors return unrelated domain values; the default comparator accepts any selection and compares only validated arrays/plain objects beyond Object.is.
 function shallowEqual(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true
 
@@ -366,7 +365,7 @@ function shallowEqual(a: unknown, b: unknown): boolean {
   // SAFETY: Both operands are plain objects; the own-key checks index only opaque values for identity comparison.
   return keysA.every(
     (key) =>
-      // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Both containers are verified plain objects; selector-owned field values remain opaque for identity comparison.
+      // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Both containers are verified plain objects; selector-owned field values remain opaque for identity comparison.
       Object.hasOwn(b, key) && Object.is((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key])
   )
 }

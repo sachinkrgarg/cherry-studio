@@ -109,7 +109,6 @@ export const translateText = async (
       signal.addEventListener('abort', abortListener, { once: true })
     }
 
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Opening IPC can reject with any value; cleanup and safe Error normalization must always settle this outer translation promise.
     ipcApi.request('translate.open', { streamId, text, targetLangCode }).catch((openError: unknown) => {
       cleanup()
       reject(toError(openError))

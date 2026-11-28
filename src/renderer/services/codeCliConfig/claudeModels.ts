@@ -39,10 +39,10 @@ export const CLAUDE_DETAILED_MODEL_ENV_KEYS = CLAUDE_DETAILED_MODEL_ROLES.flatMa
 
 const ONE_M_MARKER = '[1M]'
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- This env container comes from edited tool parameters; stringValue checks each model field before use.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- This env container comes from edited tool parameters; stringValue checks each model field before use.
 function getEnv(config: NonNullable<CliConfigWriteArgs['configBlob']>): Record<string, unknown> {
   if (config.env && typeof config.env === 'object' && !Array.isArray(config.env)) {
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: Only the non-array container is checked; foreign env values remain unvalidated.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: Only the non-array container is checked; foreign env values remain unvalidated.
     return config.env as Record<string, unknown>
   }
 

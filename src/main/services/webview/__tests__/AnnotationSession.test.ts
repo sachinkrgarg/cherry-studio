@@ -10,7 +10,7 @@ const createContents = () => {
     send: vi.fn<Electron.WebContents['send']>()
   }) satisfies Pick<Electron.WebContents, 'isDestroyed' | 'send'>
   // SAFETY: AnnotationSession uses real emitter lifecycle events plus these typed send/liveness stubs.
-  // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Native renderer WebContents cannot be constructed in Node unit tests.
+  // oxlint-disable-next-line quality/no-chained-type-assertions -- Native renderer WebContents cannot be constructed in Node unit tests.
   return contents as unknown as Electron.WebContents & typeof contents
 }
 

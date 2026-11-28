@@ -60,7 +60,7 @@ async function readTailLines(file: string): Promise<string[]> {
 }
 
 /** One transcript line → the diagnostic event it carries; conversation text never leaves except error text. */
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Selected native fields remain unvalidated, including absent tool names; Doctor redacts these diagnostic events before use.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Selected native fields remain unvalidated, including absent tool names; Doctor redacts these diagnostic events before use.
 function projectEntry(line: string): Record<string, unknown>[] {
   let value: JSONValue
 

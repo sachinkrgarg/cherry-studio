@@ -470,12 +470,11 @@ function insertComposerPastedContent(editor: Editor, content: JSONContent[]) {
   editor.chain().focus().setMeta(COMPOSER_SUPPRESS_SUGGESTION_META, true).insertComposerLines(content).run()
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- File-token reconciliation preserves extension-owned fields; only the object container is checked here.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- File-token reconciliation preserves extension-owned fields; only the object container is checked here.
 function isComposerPayloadObject(payload: unknown): payload is Record<string, unknown> {
   return typeof payload === 'object' && payload !== null && !Array.isArray(payload)
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Persisted file-token payloads can drift; reconcile only an actual string path from the checked object.
 function readComposerPayloadPath(payload: unknown): string | undefined {
   const payloadObject = isComposerPayloadObject(payload) ? payload : undefined
   const path = payloadObject?.path

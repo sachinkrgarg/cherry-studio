@@ -1970,7 +1970,6 @@ export class AiStreamManager extends BaseService {
     modelId: ExecutionId,
     error: SerializedError,
     expectedExecution?: StreamExecution,
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Provider setup and stream catches retain arbitrary rejection values beside serialized UI errors; prompt listeners need the original failure.
     originalError?: unknown
   ): Promise<void> {
     const stream = this.activeStreams.get(topicId)
@@ -2707,7 +2706,6 @@ export class AiStreamManager extends BaseService {
 
           if (exec.pendingApprovalToolCallIds?.size) idle.reset(this.config.approvalIdleTimeoutMs)
         },
-        // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Historical request messages are UIMessage values without a Cherry-parts decoder; retain the existing accumulator compatibility boundary.
         accumulatorSeed: lastIncoming?.role === 'assistant' ? (lastIncoming as CherryUIMessage) : undefined,
         onAccumulatedSnapshot: publishMessage
       })
@@ -2908,7 +2906,6 @@ export class AiStreamManager extends BaseService {
     stream: ActiveStream,
     exec: StreamExecution,
     result: StreamDoneResult | StreamPausedResult | StreamErrorResult,
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Forward the unmodified provider rejection only to prompt-stream error listeners while persistence and cleanup keep their established ordering.
     originalError?: unknown
   ): Promise<void> {
     const dead: string[] = []

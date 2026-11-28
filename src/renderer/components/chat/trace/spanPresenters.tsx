@@ -171,17 +171,16 @@ const modelPresenter: SpanPresenter = {
 }
 
 function getTokenDetail(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- TraceStorageService reads historical span JSON without usage validation; check nested token counts before rendering them.
   usage: unknown,
   detailsKey: 'prompt_tokens_details' | 'completion_tokens_details',
   tokenKey: string
 ): number | undefined {
   if (!usage || typeof usage !== 'object') return undefined
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: Only the historical usage container is checked; nested token values are validated below.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: Only the historical usage container is checked; nested token values are validated below.
   const details = (usage as Record<string, unknown>)[detailsKey]
 
   if (!details || typeof details !== 'object') return undefined
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: The nested container is checked; only a numeric token count is returned.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: The nested container is checked; only a numeric token count is returned.
   const value = (details as Record<string, unknown>)[tokenKey]
 
   return typeof value === 'number' ? value : undefined

@@ -42,7 +42,7 @@ export interface ExtendedChatCompletionCreateParams extends ChatCompletionCreate
   /**
    * Allow additional provider-specific parameters
    */
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Provider-specific request fields are unvalidated; consumed standard parameters derive from the SDK contract.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Provider-specific request fields are unvalidated; consumed standard parameters derive from the SDK contract.
   [key: string]: unknown
 }
 
@@ -207,7 +207,7 @@ export class OpenAiMessageConverter implements IMessageConverter<ExtendedChatCom
       try {
         input = toolCall.function.arguments ? JSON.parse(toolCall.function.arguments) : {}
       } catch {
-        // oxlint-disable-next-line anti-slop/no-known-value-widening -- The raw fallback shares the SDK's unknown input contract with arbitrary parsed JSON; tool validation happens later.
+        // oxlint-disable-next-line quality/no-known-value-widening -- The raw fallback shares the SDK's unknown input contract with arbitrary parsed JSON; tool validation happens later.
         input = { raw: toolCall.function.arguments }
       }
 

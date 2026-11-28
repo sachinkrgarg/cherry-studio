@@ -529,7 +529,7 @@ export function createAihubmixImageModel(modelId: string, opts: CreateAihubmixIm
     // (it forces `b64_json`, which Doubao rejects).
     if (mode === 'generate' && isDoubaoSeedreamModel(modelId)) {
       const doubaoBody = buildDoubaoBody(modelId, options)
-      // oxlint-disable-next-line anti-slop/no-known-value-widening -- Provider headers add runtime names below; preserve their spelling and copy only non-null string values.
+      // oxlint-disable-next-line quality/no-known-value-widening -- Provider headers add runtime names below; preserve their spelling and copy only non-null string values.
       const reqHeaders: Record<string, string> = { 'Content-Type': 'application/json' }
 
       for (const [key, value] of Object.entries(headers())) {
@@ -574,7 +574,7 @@ export function createAihubmixImageModel(modelId: string, opts: CreateAihubmixIm
 
     // ---- Ideogram V_1/V_2 (non-default) + V_3 upscale branch (relocated verbatim) ----
     let body: string | FormData = ''
-    // oxlint-disable-next-line anti-slop/no-known-value-widening -- The same HTTP header map serves JSON and multipart requests; set Content-Type only for the JSON branch.
+    // oxlint-disable-next-line quality/no-known-value-widening -- The same HTTP header map serves JSON and multipart requests; set Content-Type only for the JSON branch.
     const reqHeaders: Record<string, string> = { 'Api-Key': resolveApiKey() }
     const url = `${apiRoot}/ideogram/${MODE_TO_CONFIG[mode]}`
 

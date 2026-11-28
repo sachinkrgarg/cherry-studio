@@ -14,7 +14,6 @@ const logger = loggerService.withContext('useKnowledgeBases')
 const EMPTY_KNOWLEDGE_BASES: KnowledgeBaseListItem[] = []
 const KNOWLEDGE_BASES_QUERY = { sortBy: 'orderKey', sortOrder: 'asc' } as const
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Knowledge mutations and cache invalidation can reject arbitrary values; preserve Error instances and normalize other failures for hook state and rethrow.
 const normalizeError = (error: unknown): Error => {
   if (error instanceof Error) {
     return error

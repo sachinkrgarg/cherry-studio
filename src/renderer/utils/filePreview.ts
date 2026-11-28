@@ -90,7 +90,7 @@ export function createFilePreviewTabTarget(filePath: string): FilePreviewTabTarg
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Router search fields are unparsed; validate path before normalization and ignore unrelated fields.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Router search fields are unparsed; validate path before normalization and ignore unrelated fields.
 export function parseFilePreviewRouteSearch(search: Record<string, unknown>): FilePreviewRouteSearch {
   if (typeof search.path !== 'string') return { path: undefined }
 

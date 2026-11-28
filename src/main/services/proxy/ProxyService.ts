@@ -25,7 +25,6 @@ export type ProxyConnectionTestResult = {
   error?: 'invalid_config' | 'authentication_required' | 'timeout' | 'unreachable' | 'http_error' | 'connection_failed'
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Proxy probes can reject arbitrary values; only readable native error text establishes a more specific connection-failure category.
 function classifyProxyTestError(error: unknown): NonNullable<ProxyConnectionTestResult['error']> {
   try {
     const message = error instanceof Error ? `${error.name} ${error.message}`.toLowerCase() : ''

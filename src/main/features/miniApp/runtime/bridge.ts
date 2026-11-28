@@ -59,7 +59,6 @@ type EmitStreamChunk = (requestId: string, chunk: string) => void
 
 type Handler = (
   appId: string,
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- RequestSchema validates the envelope only; each capability parses its own guest-controlled method parameters.
   params: unknown,
   emit: Emit,
   senderId: number,
@@ -133,7 +132,6 @@ const ROUTES: Record<MiniAppMethod, Handler> = {
  * `RateLimitedError` is checked BEFORE its base `QuotaExceededError`, or every rate
  * limit reports as a capacity problem and the app retries the one thing that cannot help.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Capability and routing catches may throw any value; expose only recognized public errors and hide all unmapped host failure details.
 export function publicErrorOf(error: unknown): CherryPublicError {
   const out: CherryPublicError = { name: 'Internal', message: 'Internal error' }
 
@@ -158,7 +156,6 @@ export function publicErrorOf(error: unknown): CherryPublicError {
  */
 export async function handleBridgeRequest(
   senderId: number,
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Guest IPC is raw until route authenticates its sender and parses the request envelope.
   payload: unknown,
   emitStreamChunk: EmitStreamChunk
 ): Promise<BridgeResult> {
@@ -173,7 +170,6 @@ export async function handleBridgeRequest(
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- The guest payload remains raw until sender identity is resolved and RequestSchema validates method/request labels.
 async function route(senderId: number, payload: unknown, emitStreamChunk: EmitStreamChunk): Promise<MiniAppReply> {
   const runtime = application.get('MiniAppRuntimeService')
   const appId = runtime.resolveAppIdBySender(senderId)
@@ -233,7 +229,6 @@ async function route(senderId: number, payload: unknown, emitStreamChunk: EmitSt
  * A class name only, never a message: the log's own contract is names, outcomes, sizes and
  * addresses. Bounded because it is written to a file that is capped by size, not by line.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Refused capability calls can throw arbitrary values; log only a bounded string Error.cause, never a host error message.
 function reasonOf(error: unknown): string | undefined {
   const cause = error instanceof Error ? error.cause : undefined
 

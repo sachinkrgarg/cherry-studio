@@ -21,7 +21,6 @@ interface ParsedBashOutput {
   tool_use_error?: string
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Only string results enter the XML parser; other runtime results retain the existing generic text fallback.
 const parseBashOutput = (output: unknown): ParsedBashOutput | null => {
   if (typeof output !== 'string' || !output) return null
 

@@ -138,7 +138,6 @@ export class ServiceContainer {
       entry.instance = this.createInstance(entry)
     }
 
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Legacy name tokens retain a caller-selected T that this heterogeneous container does not verify.
     return entry.instance as T
   }
 
@@ -171,7 +170,6 @@ export class ServiceContainer {
       entry.instance = this.createInstance(entry)
     }
 
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Conditional registration does not verify the legacy caller-selected T associated only with a service name.
     return entry.instance as T
   }
 
@@ -254,7 +252,6 @@ export class ServiceContainer {
   public getInstance<T = BaseService>(token: ServiceToken<T>): T | undefined {
     const name = typeof token === 'string' ? token : getServiceName(token)
 
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Existing instances share the legacy name-token API; no runtime proof connects this stored value to the caller-selected T.
     return this.services.get(name)?.instance as T | undefined
   }
 

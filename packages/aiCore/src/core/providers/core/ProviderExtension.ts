@@ -16,7 +16,7 @@ interface ProviderCreation<TProvider extends ProviderV3> {
 /**
  * Imported module namespace; the configured creator export is checked at runtime.
  */
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Dynamic modules also export unrelated helpers and constants; check the selected creator before calling it.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Dynamic modules also export unrelated helpers and constants; check the selected creator before calling it.
 export type ProviderModule = Record<string, unknown>
 
 /**
@@ -236,7 +236,6 @@ export class ProviderExtension<
       }
     }
 
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- The optional-settings API delegates missing required configuration to the SDK creator; partial defaults and input do not prove completeness.
     const mergedSettings = deepMergeObjects(this.config.defaultOptions || {}, settings || {}) as TSettings
 
     const hash = this.computeHash(mergedSettings, variantSuffix)
@@ -293,7 +292,6 @@ export class ProviderExtension<
         )
       }
 
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Legacy dynamic imports trust the registered creator contract; the callable check does not verify settings or the provider subtype.
       const createProvider = creatorFn as ProviderCreatorFunction<TSettings, TProvider>
       baseProvider = await Promise.resolve(createProvider(mergedSettings))
     } else {
@@ -347,7 +345,6 @@ export class ProviderExtension<
   configure(settings: Partial<TSettings>): ProviderExtension<TSettings, TProvider> {
     return new ProviderExtension({
       ...this.config,
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Preserve the existing unvalidated partial-settings merge; only the SDK creator can accept or reject the resulting configuration.
       defaultOptions: deepMergeObjects(this.config.defaultOptions || {}, settings) as Partial<TSettings>
     })
   }

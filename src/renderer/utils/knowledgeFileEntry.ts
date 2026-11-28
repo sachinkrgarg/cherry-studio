@@ -51,7 +51,6 @@ export class KnowledgeFileNotAFileError extends KnowledgeFileResolveError {
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Per-file resolution can reject arbitrary values; retain the original failure and classify only known path/type errors.
 const describeFailure = (index: number, source: string | undefined, error: unknown): KnowledgeFileResolveFailure => ({
   index,
   source,
@@ -60,7 +59,6 @@ const describeFailure = (index: number, source: string | undefined, error: unkno
 })
 
 /** Expected missing/bad-path/not-a-file, plus per-entry TypeError from malformed payloads. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Per-file resolution can reject arbitrary values; retain the original failure and classify only known path/type errors.
 export const isSkippableKnowledgeFileError = (error: unknown): boolean =>
   error instanceof KnowledgeFileResolveError || error instanceof TypeError
 

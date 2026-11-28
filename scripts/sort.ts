@@ -31,7 +31,7 @@ function lexicalSort(a: string, b: string): number {
 export function sortedObjectByKeys(obj: Record<string, string>): Record<string, string>
 export function sortedObjectByKeys(obj: Catalog): Catalog
 export function sortedObjectByKeys(obj: Catalog): Catalog {
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- Recursion preserves catalog values and arrays while rebuilding sorted own keys, including __proto__.
+  // oxlint-disable-next-line quality/no-known-value-widening -- Recursion preserves catalog values and arrays while rebuilding sorted own keys, including __proto__.
   return Object.fromEntries(
     Object.keys(obj)
       .sort(lexicalSort)

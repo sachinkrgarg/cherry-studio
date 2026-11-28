@@ -17,14 +17,12 @@ type SafeLogError = Pick<Error, 'name' | 'message' | 'stack'> & {
   isRetryable?: boolean
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Error instances can carry overwritten message values; coerce and redact only within toSafeError's guarded serialization.
 function safeErrorText(value: unknown): string {
   const redacted = redactSecretText(String(value ?? ''))
 
   return redacted.length > MAX_ERROR_MESSAGE_CHARS ? `${redacted.slice(0, MAX_ERROR_MESSAGE_CHARS)}…` : redacted
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Revoked proxies can throw during instanceof; a failed probe must not suppress the log or its observer.
 export function getLogError(value: unknown): Error | undefined {
   try {
     return value instanceof Error ? value : undefined
@@ -68,7 +66,6 @@ export function toSafeError(error: Error): SafeLogError {
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Main callers and renderer logs supply arbitrary metadata; bound recursive traversal and redact unsupported or unreadable values before file output.
 export function sanitizeLogValue(value: unknown, depth = 0, seen = new WeakSet<object>()): Serializable {
   try {
     if (value == null) return null

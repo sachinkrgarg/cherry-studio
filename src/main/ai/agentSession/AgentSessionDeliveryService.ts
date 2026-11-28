@@ -479,7 +479,6 @@ export class AgentSessionDeliveryService extends BaseService {
     return outcome
   }
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Admission catches routing, workspace, and data failures; recognized errors determine delivery status before logging the original value.
   private failBeforeStart(message: AgentSessionMessageEntity, error: unknown): void {
     const fallbackMessage = 'Internal Session delivery error'
 

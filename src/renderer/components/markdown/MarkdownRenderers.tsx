@@ -72,7 +72,6 @@ function isSameBareUrl(label: string, href: string): boolean {
  * animation output carries it. Any other element keeps the labelled-link boundary by
  * returning null.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- React props and nested children are opaque; decode only supported label text and animation-marker fields.
 function extractBareUrlText(node: unknown): string | null {
   if (typeof node === 'string') return node
 

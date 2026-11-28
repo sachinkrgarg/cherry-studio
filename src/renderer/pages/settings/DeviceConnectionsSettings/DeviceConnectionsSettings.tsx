@@ -52,7 +52,6 @@ import { RemoteEndpointSettings } from './RemoteEndpointSettings'
 const ENDPOINT_PREFERENCE_OPTIONS = { optimistic: false }
 const LAN_HOST = '0.0.0.0'
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- IPC and preference operations can reject arbitrary values; read only a message field and contain diagnostic formatting failures.
 function connectionErrorText(error: unknown): string {
   try {
     const message =

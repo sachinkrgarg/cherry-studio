@@ -123,7 +123,6 @@ function isTopicPermanentDeleteBusy(topicId: string): boolean {
   return flags.isStreamLive || flags.isAwaitingApproval || (entry?.awaitingApprovalAnchors.length ?? 0) > 0
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Permanent topic deletion may fail with IPC or other values; known trash errors select localized stale/busy guidance.
 function permanentDeleteFailureMessage(err: unknown, translate: (key: string) => string): string {
   if (isTrashTargetNotFoundError(err)) return translate('recycle_bin.delete.stale')
 

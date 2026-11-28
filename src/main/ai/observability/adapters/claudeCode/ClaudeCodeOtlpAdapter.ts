@@ -104,7 +104,6 @@ const STATUS_BY_VALUE: ReadonlyMap<string, string> = new Map([
 ])
 
 export class ClaudeCodeOtlpAdapter {
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector JSON parsing does not validate OTLP structure; conversion failures propagate to its HTTP 400 boundary before span entities are published.
   static spansFromPayload(payload: unknown, resolveTraceContext: TraceContextResolver): SpanEntity[] {
     const result: SpanEntity[] = []
 
@@ -114,22 +113,18 @@ export class ClaudeCodeOtlpAdapter {
 
     for (const resourceSpan of resourceSpans) {
       const resourceAttributes = prefixAttributes(
-        // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- OTLP attributes remain unvalidated; preserve the compatibility converter's coercion and HTTP rejection behavior.
         attributesFromKeyValues((resourceSpan as { resource?: { attributes?: OtlpKeyValue[] } }).resource?.attributes),
         'resource.'
       )
 
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- This unchecked collection view retains empty non-array collections and rejection of malformed null members.
       const scopeSpans = arrayFrom((resourceSpan as { scopeSpans?: unknown }).scopeSpans)
 
       for (const scopeSpan of scopeSpans) {
         const scopeAttributes = prefixAttributes(
-          // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- OTLP attributes remain unvalidated; preserve the compatibility converter's coercion and HTTP rejection behavior.
           attributesFromKeyValues((scopeSpan as { scope?: { attributes?: OtlpKeyValue[] } }).scope?.attributes),
           'scope.'
         )
 
-        // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Record shapes remain unchecked; decode all records before publishing converted spans/log events, and reject failed conversion.
         const spans = arrayFrom((scopeSpan as { spans?: unknown }).spans) as OtlpSpan[]
 
         for (const span of spans) {
@@ -143,7 +138,6 @@ export class ClaudeCodeOtlpAdapter {
     return result
   }
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector input is JSON with unverified OTLP nesting; conversion must finish before publishing log events, and failures become HTTP 400.
   static logEventsFromPayload(payload: unknown): ClaudeCodeOtlpLogEvent[] {
     const result: ClaudeCodeOtlpLogEvent[] = []
 
@@ -153,22 +147,18 @@ export class ClaudeCodeOtlpAdapter {
 
     for (const resourceLog of resourceLogs) {
       const resourceAttributes = prefixAttributes(
-        // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- OTLP attributes remain unvalidated; preserve the compatibility converter's coercion and HTTP rejection behavior.
         attributesFromKeyValues((resourceLog as { resource?: { attributes?: OtlpKeyValue[] } }).resource?.attributes),
         'resource.'
       )
 
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- This unchecked collection view retains empty non-array collections and rejection of malformed null members.
       const scopeLogs = arrayFrom((resourceLog as { scopeLogs?: unknown }).scopeLogs)
 
       for (const scopeLog of scopeLogs) {
         const scopeAttributes = prefixAttributes(
-          // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- OTLP attributes remain unvalidated; preserve the compatibility converter's coercion and HTTP rejection behavior.
           attributesFromKeyValues((scopeLog as { scope?: { attributes?: OtlpKeyValue[] } }).scope?.attributes),
           'scope.'
         )
 
-        // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Record shapes remain unchecked; decode all records before publishing converted spans/log events, and reject failed conversion.
         const logRecords = arrayFrom((scopeLog as { logRecords?: unknown }).logRecords) as OtlpLogRecord[]
 
         for (const record of logRecords) {
@@ -651,7 +641,6 @@ function unixNanoToHrTime(value: string | number | undefined): [number, number] 
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- OTLP resource/scope/record fields are unvalidated JSON; missing or non-array collections retain the existing empty-collection behavior.
 function arrayFrom(value: unknown): unknown[] {
   return Array.isArray(value) ? value : []
 }

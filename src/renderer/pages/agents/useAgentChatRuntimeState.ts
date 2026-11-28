@@ -105,7 +105,6 @@ function isAskUserQuestionApprovalResponse(input: MessageToolApprovalInput): boo
   )
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Approval recovery reads input and output from stored or streaming tool parts; the AskUserQuestion schema validates answer strings before recovery.
 function getAskUserQuestionAnswers(value: unknown): Record<string, string> | undefined {
   const answers = parseAskUserQuestionToolInput(value)?.answers
 
@@ -116,7 +115,6 @@ function getAskUserQuestionAnswers(value: unknown): Record<string, string> | und
  * What a submitted answer becomes when the runtime that asked for it is gone: each answered
  * question followed by the choice and any note the user typed next to it.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Recovery may run after the originating runtime is gone; parse tool questions, answers and annotations before constructing fallback user text.
 export function formatAskUserQuestionAnswerMessage(value: unknown): string | undefined {
   const parsed = parseAskUserQuestionToolInput(value)
 
@@ -247,7 +245,6 @@ export function useAgentChatRuntimeState({
   currentSessionRef.current = sessionId
 
   const reportEditError = useCallback(
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Edit and fork catch paths pass arbitrary IPC failures; check known codes/reason literals before choosing guidance and safely formatting diagnostics.
     (error: unknown, messageId: string) => {
       const forkReason = agentSessionForkFailureReason(error)
 

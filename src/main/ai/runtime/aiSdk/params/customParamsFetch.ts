@@ -30,7 +30,7 @@ export function selectCustomBodyParameters<T>(
  */
 export function createCustomParamsFetch(
   innerFetch: typeof globalThis.fetch,
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- JSON.stringify owns omission, toJSON conversion and errors for raw user-defined values.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- JSON.stringify owns omission, toJSON conversion and errors for raw user-defined values.
   customParams: Record<string, unknown>
 ): typeof globalThis.fetch {
   if (Object.keys(customParams).length === 0) return innerFetch
@@ -53,7 +53,7 @@ export function createCustomParamsFetch(
   }
 
   // SAFETY: Parsed JSON is consumed only as an object-spread source, which also accepts scalar roots.
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- A top-level toJSON may return scalar JSON; preserve the existing spread semantics.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- A top-level toJSON may return scalar JSON; preserve the existing spread semantics.
   const customParamsSnapshot = JSON.parse(serializedCustomParams) as Record<string, unknown>
 
   const wrappedFetch: typeof globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {

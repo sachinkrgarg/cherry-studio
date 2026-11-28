@@ -57,7 +57,6 @@ import { conversationId, nativeSummaryUsage, pages, readFacts, threadId, type Du
 export interface PiDurableBehaviorOptions {
   /** Shared with the runtime that owns the storage. */
   readonly folds: DurableFolds
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Behavior jobs and native callbacks can reject with arbitrary values; the owning host decides how to report them.
   readonly onError?: (error: unknown) => void
   readonly install: (ports: HarnessPorts) => void
   readonly owns?: (thread: ThreadId) => boolean
@@ -96,7 +95,7 @@ export function createPiDurableBehavior(options: PiDurableBehaviorOptions) {
     history: 'latest',
     fork: 'initial',
     checkpointWhen: () => false,
-    // oxlint-disable-next-line anti-slop/no-known-value-widening -- Persisted meter state includes optional legacy per-run counts that inference from the initial zero state would omit.
+    // oxlint-disable-next-line quality/no-known-value-widening -- Persisted meter state includes optional legacy per-run counts that inference from the initial zero state would omit.
     initial: (): { run: number; count: number; counts?: Record<string, number> } => ({ run: 0, count: 0 })
   })
 
@@ -107,7 +106,7 @@ export function createPiDurableBehavior(options: PiDurableBehaviorOptions) {
     history: 'latest',
     fork: 'initial',
     checkpointWhen: () => false,
-    // oxlint-disable-next-line anti-slop/no-known-value-widening -- Memo values are produced lazily; the empty initial map must retain the native JSON value contract.
+    // oxlint-disable-next-line quality/no-known-value-widening -- Memo values are produced lazily; the empty initial map must retain the native JSON value contract.
     initial: (): { values: Record<string, NativeJson> } => ({ values: {} })
   })
 
@@ -922,7 +921,6 @@ export function createPiDurableBehavior(options: PiDurableBehaviorOptions) {
 
           return {
             block: result.block,
-            // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Host gates return JSON; the SDK revalidates rewrites against the tool schema after this hook despite its object-only hook declaration.
             arguments: result.args === undefined ? undefined : (nativeValue(result.args) as JsonObject)
           }
         },

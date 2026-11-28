@@ -55,7 +55,6 @@ export function wrapToolsWithExecutionHooks(tools: ToolSet | undefined, hooks: A
 
     wrapped[name] = {
       ...tool,
-      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- ToolSet erases each tool's input type; the SDK owns schema parsing and this wrapper forwards the input unchanged.
       execute: async (input: unknown, options: ToolExecutionOptions) => {
         const startEvent: ToolExecutionStartEvent = {
           callId: options.toolCallId,

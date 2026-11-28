@@ -126,7 +126,7 @@ export type TaskOutputToolInput = {
   timeout: number
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Historical TaskOutput payloads lack a current SDK schema; truncateOutput checks text blocks and serializes other opaque results.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Historical TaskOutput payloads lack a current SDK schema; truncateOutput checks text blocks and serializes other opaque results.
 export type TaskOutputToolOutput = Record<string, unknown> | unknown[] | string
 
 export type TaskStopToolInput = TaskStopInput
@@ -265,7 +265,6 @@ export type AskUserQuestionToolOutput = AskUserQuestionOutput
 
 export type AskUserQuestionAnswer = NonNullable<AskUserQuestionInput['answers']>
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Tool names are read from live and persisted tool parts; strict equality recognizes the two supported names without trusting historical fields.
 export function isAskUserQuestionToolName(toolName: unknown): boolean {
   return toolName === AgentToolsType.AskUserQuestion || toolName === 'builtin_AskUserQuestion'
 }
@@ -278,7 +277,6 @@ export const TO_MARKDOWN_RUNTIME_TOOL_NAME = `mcp__cherry-tools__${TO_MARKDOWN_T
  * detached subagent returns immediately, so its tool call reaches a terminal state while the work has
  * barely started — the tool call finished, the task did not.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- A launch label needs only its status literal; stored and cross-runtime results do not prove the complete SDK AgentOutput contract.
 export function isBackgroundAgentOutput(output: unknown): boolean {
   if (!output || typeof output !== 'object' || Array.isArray(output) || !('status' in output)) return false
 
@@ -289,7 +287,6 @@ export function isBackgroundAgentOutput(output: unknown): boolean {
  * Safely parse AskUserQuestionToolInput from unknown data.
  * Returns undefined if the data doesn't match the expected structure.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Approval edits and stored tool arguments/results have not been decoded as questions; this parser owns their existing AskUserQuestion schema validation.
 export function parseAskUserQuestionToolInput(value: unknown): AskUserQuestionToolInput | undefined {
   const result = AskUserQuestionToolInputSchema.safeParse(value)
 
@@ -338,17 +335,17 @@ export type WorkflowToolInput = WorkflowInput
 export type WorkflowToolOutput = WorkflowOutput | string
 
 // Agent-teams tools are runtime/experimental (not in the SDK typed union) — loosely typed.
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Experimental agent-team wire fields are not owned by the installed SDK; structured display checks consumed strings and retains foreign arguments.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Experimental agent-team wire fields are not owned by the installed SDK; structured display checks consumed strings and retains foreign arguments.
 export type SendMessageToolInput = { to?: string; message?: string } & Record<string, unknown>
 
 export type SendMessageToolOutput = string
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- The installed SDK provides no TeamCreate input contract; structured display reads checked strings from the raw runtime arguments.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- The installed SDK provides no TeamCreate input contract; structured display reads checked strings from the raw runtime arguments.
 export type TeamCreateToolInput = Record<string, unknown>
 
 export type TeamCreateToolOutput = string
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- The installed SDK provides no TeamDelete input contract; retain raw runtime arguments for historical structured display.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- The installed SDK provides no TeamDelete input contract; retain raw runtime arguments for historical structured display.
 export type TeamDeleteToolInput = Record<string, unknown>
 
 export type TeamDeleteToolOutput = string
@@ -381,9 +378,9 @@ export type ToolInput =
   | TaskUpdateToolInput
   | TaskListToolInput
   | SendMessageToolInput
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- This union intentionally includes the opaque experimental TeamCreate wire contract documented at its declaration.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- This union intentionally includes the opaque experimental TeamCreate wire contract documented at its declaration.
   | TeamCreateToolInput
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- This union intentionally includes the opaque experimental TeamDelete wire contract documented at its declaration.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- This union intentionally includes the opaque experimental TeamDelete wire contract documented at its declaration.
   | TeamDeleteToolInput
   | EnterWorktreeToolInput
   | ExitWorktreeToolInput

@@ -56,7 +56,6 @@ export function createInfiniteQueryRetentionMiddleware(options: InfiniteQueryRet
           : fetcher
 
       const result = useSWRNext(key, managedFetcher, config)
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- This middleware wraps SWR infinite's page array; individual page values remain opaque and are passed back unchanged to its original loader.
       const pages = result.data as readonly unknown[] | undefined
       const infiniteConfig: typeof config & { parallel?: unknown } = config
       const isParallel = infiniteConfig.parallel === true

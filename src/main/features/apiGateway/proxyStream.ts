@@ -53,7 +53,6 @@ async function startMessage(config: MessageConfig, release?: () => void): Promis
     const encoder = new TextEncoder()
     let startupState: StartupState = 'pending'
     let resolveStartup!: () => void
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Terminal Promise barriers forward arbitrary adapter/upstream rejection values without changing their identity.
     let rejectStartup!: (error: unknown) => void
 
     const startup = new Promise<void>((resolve, reject) => {
@@ -77,7 +76,6 @@ async function startMessage(config: MessageConfig, release?: () => void): Promis
           resolveStartup()
         }
 
-        // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Terminal Promise barriers forward arbitrary adapter/upstream rejection values without changing their identity.
         const fail = (error: unknown) => {
           if (startupState !== 'pending') return
           startupState = 'failed'
@@ -258,7 +256,6 @@ async function startMessage(config: MessageConfig, release?: () => void): Promis
   // Non-streaming: drive the adapter to accumulate state; respond with JSON at the end.
   // Terminal barrier: resolved on done/paused, rejected on error.
   let resolveDone!: () => void
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Terminal Promise barriers forward arbitrary adapter/upstream rejection values without changing their identity.
   let rejectDone!: (error: unknown) => void
 
   const done = new Promise<void>((resolve, reject) => {

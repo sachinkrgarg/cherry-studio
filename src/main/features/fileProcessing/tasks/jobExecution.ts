@@ -140,7 +140,6 @@ function formatByteLimit(bytes: number): string {
   return `${bytes} bytes`
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Different processors persist different remote-state shapes; inspect only the task id needed for resume eligibility.
 function hasPersistedProviderTask(remoteState: unknown): boolean {
   return (
     typeof remoteState === 'object' &&

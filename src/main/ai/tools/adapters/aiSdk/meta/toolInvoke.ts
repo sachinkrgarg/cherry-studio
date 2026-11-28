@@ -163,7 +163,7 @@ export function createToolInvokeTool(
  * (Zod defaults/coercions applied) on success. Throws with the tool signature
  * on mismatch. Schemas without a validator pass through unchanged.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-returns -- The selected tool's validator may transform its input; execute and formatting must receive that exact value.
+// oxlint-disable-next-line quality/no-unknown-returns -- The selected tool's validator may transform its input; execute and formatting must receive that exact value.
 async function validateParams(entry: ToolEntry, params: NonNullable<ToolInvokeInput['params']>): Promise<unknown> {
   const validate = asSchema(entry.tool.inputSchema).validate
 

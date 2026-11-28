@@ -120,7 +120,7 @@ export function commit<R extends JsonValue>(
 
   for (const { register } of prepared) register?.(applied)
 
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- Keep the transaction result readonly so callers cannot replace the committed decision or its registered effects.
+  // oxlint-disable-next-line quality/no-known-value-widening -- Keep the transaction result readonly so callers cannot replace the committed decision or its registered effects.
   return { step, applied }
 }
 

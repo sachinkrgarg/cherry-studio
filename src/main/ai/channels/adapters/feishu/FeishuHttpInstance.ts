@@ -14,7 +14,6 @@ export function createFeishuHttpInstance(): Lark.HttpInstance {
   async function doRequest(
     method: string,
     url: string,
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The Lark HTTP adapter encodes endpoint-specific JSON, strings and multipart Buffers; each SDK endpoint owns its request shape.
     data?: unknown,
     opts?: Parameters<Lark.HttpInstance['request']>[0]
   ): Promise<any> {

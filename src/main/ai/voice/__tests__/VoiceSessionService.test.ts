@@ -84,7 +84,7 @@ function owner() {
     windowId: randomUUID(),
     events,
     // SAFETY: VoiceOwner only needs id, liveness and event registration, provided by this real EventEmitter.
-    // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Bridge Electron's native listener declarations only inside the Node fixture.
+    // oxlint-disable-next-line quality/no-chained-type-assertions -- Bridge Electron's native listener declarations only inside the Node fixture.
     webContents: Object.assign(events, {
       id: Math.random(),
       isDestroyed: () => false
@@ -109,7 +109,7 @@ function ownerDestroyedWhileReattaching() {
     windowId: randomUUID(),
     events,
     // SAFETY: VoiceOwner only needs id, liveness and event registration, provided by this real EventEmitter.
-    // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Bridge Electron's native listener declarations only inside the Node fixture.
+    // oxlint-disable-next-line quality/no-chained-type-assertions -- Bridge Electron's native listener declarations only inside the Node fixture.
     webContents: Object.assign(events, {
       id: Math.random(),
       isDestroyed: () => destroyed

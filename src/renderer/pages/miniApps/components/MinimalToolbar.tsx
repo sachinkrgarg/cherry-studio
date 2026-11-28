@@ -163,7 +163,6 @@ const MinimalToolbar: FC<Props> = ({
       const loadGeneration = ++addressLoadGenerationRef.current
       const loadOwner = { appId: app.appId, webview, webviewRevision }
 
-      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Webview navigation can reject arbitrary values; retain owner/generation checks before classifying or reporting failure.
       const handleLoadFailure = (error: unknown) => {
         const currentOwner = addressLoadOwnerRef.current
 

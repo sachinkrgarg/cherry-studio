@@ -43,12 +43,11 @@ function isSpentOnce(schedule: JobScheduleSnapshot): boolean {
 
 const logger = loggerService.withContext('JobManager')
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Handlers and lifecycle callbacks may reject arbitrary values; only a readable string message is consumed here.
 function readFailureMessage(error: unknown): string | undefined {
   try {
     if (error === null || (typeof error !== 'object' && typeof error !== 'function')) return undefined
 
-    // oxlint-disable-next-line anti-slop/no-reflect-get -- Rejections may have virtual Proxy fields; unreadable message getters remain contained by this boundary.
+    // oxlint-disable-next-line quality/no-reflect-get -- Rejections may have virtual Proxy fields; unreadable message getters remain contained by this boundary.
     const message = Reflect.get(error, 'message')
 
     return typeof message === 'string' ? message : undefined
@@ -57,7 +56,6 @@ function readFailureMessage(error: unknown): string | undefined {
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Rejection values need the existing String fallback, including empty Error messages, without allowing conversion failures to strand a job.
 function stringifyFailure(error: unknown): string {
   try {
     return String(error)
@@ -672,7 +670,6 @@ export class JobManager extends BaseService {
       throw new Error(`JobManager: handler for type "${type}" is already registered`)
     }
 
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Compatibility: the heterogeneous registry erases payload types; persisted schedule inputs still have no per-kind codec.
     this.handlers.set(type, handler as JobHandler)
     abandonLeftovers(type, handler, this.leftoverJobIds)
     logger.info('Handler registered', { type, recovery: handler.recovery })
@@ -970,7 +967,6 @@ export class JobManager extends BaseService {
    * at the call sites AFTER their idempotency check, so an idempotency hit
    * does not register a stray in-memory queue entry.
    */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Persisted schedules and public template updates carry opaque payloads; size, registration and queue policy are checked before storing them unchanged.
   private prepareEnqueue(type: string, input: unknown, opts: EnqueueOptions) {
     const handler = this.handlers.get(type)
 
@@ -1056,7 +1052,6 @@ export class JobManager extends BaseService {
     return this.enqueueStored(type, input, opts)
   }
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Stored schedule templates are string/unknown at their real boundary; the public enqueue API retains its registry-derived payload type.
   private enqueueStored(type: string, input: unknown, opts: EnqueueOptions): JobHandle {
     const { handler, queueName, insertRow } = this.prepareEnqueue(type, input, opts)
 

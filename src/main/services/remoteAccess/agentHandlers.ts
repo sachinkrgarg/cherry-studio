@@ -71,7 +71,7 @@ export function registerAgentMethods(
   hub: RemoteAgentHub,
   subscriptions: AgentSubscriptions
 ): () => void {
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- The mapped view checks every schema pair while preserving its method-key association for generic RPC registration.
+  // oxlint-disable-next-line quality/no-known-value-widening -- The mapped view checks every schema pair while preserving its method-key association for generic RPC registration.
   const methodSchemas: {
     [M in AgentMethod]: Parameters<typeof rpc.addMethod<AgentParams<M>, AgentResult<M>>>[1]
   } = agentMethods
@@ -87,7 +87,7 @@ export function registerAgentMethods(
     )
   }
 
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- The protocol map preserves each method's correlated params/result types for generic registration.
+  // oxlint-disable-next-line quality/no-known-value-widening -- The protocol map preserves each method's correlated params/result types for generic registration.
   const taskHandlers: { [M in TaskMethod]: (params: AgentParams<M>) => AgentResult<M> } = {
     'agent.tasks.list': listTasks,
     'agent.tasks.get': ({ taskId }) => ({ task: getTask(taskId) }),

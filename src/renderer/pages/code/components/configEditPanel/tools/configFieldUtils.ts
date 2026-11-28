@@ -1,9 +1,9 @@
 import type { Serializable } from '@shared/types/serializable'
 import type { CliConfigWriteArgs } from '@shared/utils/cliConfig'
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters, anti-slop/no-unsafe-dictionary-type -- User-edited CLI configuration has arbitrary nested values; only nonarray records can hold named section fields.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- User-edited CLI configuration has arbitrary nested values; only nonarray records can hold named section fields.
 export function getRecord(value: unknown): Record<string, unknown> {
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: The non-array container is checked; field controls validate consumed values and updates preserve foreign fields.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: The non-array container is checked; field controls validate consumed values and updates preserve foreign fields.
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
 }
 

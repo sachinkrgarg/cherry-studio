@@ -23,7 +23,6 @@ const logger = loggerService.withContext('useSkills')
 // launcher whenever the array changes — an infinite render loop during load.
 const EMPTY_SKILLS: readonly InstalledSkill[] = Object.freeze([])
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- SkillResult.error and IPC rejections are unrestricted; this boundary reads Error messages or safely coerces other failures to text.
 function skillErrorMessage(error: unknown): string {
   try {
     if (error instanceof Error) {
@@ -43,7 +42,6 @@ function unwrapSkillResult<T>(result: SkillResult<T>): T {
   throw new Error(skillErrorMessage(result.error))
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- System skill import catches arbitrary IPC rejections; skillErrorMessage normalizes them before logging and showing a toast.
 function reportSkillMutationError(action: string, error: unknown): string {
   const message = skillErrorMessage(error)
   logger.error(`Failed to ${action}`, { error: message })
@@ -52,7 +50,6 @@ function reportSkillMutationError(action: string, error: unknown): string {
   return message
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- ZIP and directory install catch paths receive arbitrary rejections; normalize their message while preserving original Error instances.
 function logAndRethrowSkillMutationError(action: string, error: unknown): never {
   const message = skillErrorMessage(error)
   logger.error(`Failed to ${action}`, { error: message })

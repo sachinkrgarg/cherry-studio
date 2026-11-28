@@ -184,7 +184,7 @@ export function validateArgs(args: string[]): string[] {
 export function performVariableSubstitution(
   value: string,
   extractDir: string,
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Runtime substitutions may contain native values; preserve their existing truthiness and string coercion rather than claiming JSON validation.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Runtime substitutions may contain native values; preserve their existing truthiness and string coercion rather than claiming JSON validation.
   userConfig?: Record<string, unknown>
 ): string {
   let result = value

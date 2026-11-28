@@ -10,7 +10,7 @@ import { rehypeNormalizeLinkScheme } from '../../utils/normalize-link-scheme'
 
 // SAFETY: Streamdown constructs its sanitize preset as [rehypeSanitize, schema]; the schema owner describes the consumed fields.
 const [sanitizeFn, schema] = defaultRehypePlugins.sanitize as PluginTuple<[MarkdownSanitizeSchema], Root, Root>
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: Streamdown constructs this plugin/options tuple but erases option types; forward its option bag unchanged to rehype-harden.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: Streamdown constructs this plugin/options tuple but erases option types; forward its option bag unchanged to rehype-harden.
 const [hardenFn, hardenOptions] = defaultRehypePlugins.harden as PluginTuple<[Record<string, unknown>], Root, Root>
 
 describe('link scheme normalization before sanitize', () => {

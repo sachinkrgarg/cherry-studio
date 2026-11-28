@@ -23,7 +23,7 @@ export const OpenCodeConfigFields: FC<OpenCodeConfigFieldsProps> = ({ config, on
   const { t } = useTranslation()
 
   const env = useMemo(
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: Only the container is checked; toggles read one string flag and preserve every other raw environment value.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: Only the container is checked; toggles read one string flag and preserve every other raw environment value.
     () => (config.env && typeof config.env === 'object' ? (config.env as Record<string, unknown>) : {}),
     [config.env]
   )

@@ -376,7 +376,6 @@ export class AnthropicMessageConverter implements IMessageConverter<MessageCreat
       if (!('input_schema' in anthropicTool) || !anthropicTool.input_schema) continue
       const toolDef = anthropicTool
       const rawSchema = toolDef.input_schema
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Preserve client schema extensions for the downstream provider; the SDKs declare different JSON Schema dialects and no validation occurs here.
       const schema = rawSchema as JsonSchemaLike
 
       const definition = {

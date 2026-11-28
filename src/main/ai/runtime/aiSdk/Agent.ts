@@ -33,7 +33,7 @@ import { composeHooks } from './params/composeHooks'
 
 type AppProviderKey = StringKeys<AppProviderSettingsMap>
 
-/* oxlint-disable anti-slop/no-unknown-parameters, anti-slop/no-unknown-returns, anti-slop/no-known-value-widening -- Stream promises can reject with any value; wrap only the recognized SDK failure and preserve every other rejection by identity. */
+/* oxlint-disable quality/no-unknown-returns, quality/no-known-value-widening -- Stream promises can reject with any value; wrap only the recognized SDK failure and preserve every other rejection by identity. */
 function normalizeStreamError(error: unknown, providerId: string, modelId: string): unknown {
   if (isMissingFinishReason(error)) {
     return new MissingFinishReasonError(error, providerId, modelId)
@@ -41,7 +41,7 @@ function normalizeStreamError(error: unknown, providerId: string, modelId: strin
 
   return error
 }
-/* oxlint-enable anti-slop/no-unknown-parameters, anti-slop/no-unknown-returns, anti-slop/no-known-value-widening */
+/* oxlint-enable quality/no-unknown-returns, quality/no-known-value-widening */
 
 type ObserverMap = {
   [K in keyof AgentLoopHooks]?: Array<NonNullable<AgentLoopHooks[K]>>
@@ -358,7 +358,6 @@ export class Agent<T extends AppProviderKey = AppProviderKey> {
       }
     }
 
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Runtime failures can be arbitrary rejections; serialize non-Error values before invoking the typed application hook.
     const invokeOnError = async (err: unknown): Promise<'retry' | 'abort' | void> => {
       if (!hooks.onError) return undefined
 

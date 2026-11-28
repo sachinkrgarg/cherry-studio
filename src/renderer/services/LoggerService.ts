@@ -27,7 +27,6 @@ const MAIN_LOG_LEVEL = LEVEL.WARN
 // in sync with those HTML files (see src/renderer/windows/README.md).
 const WINDOW_SOURCE_META_NAME = 'logger-window-source'
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Diagnostic slots may contain arbitrary rejections; only the projected output is sent over IPC.
 function serializeLogDatum(value: unknown) {
   try {
     if (value === undefined) return undefined
@@ -47,12 +46,11 @@ function serializeLogDatum(value: unknown) {
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- The force-send marker is read from raw diagnostic metadata; an unreadable property must not interrupt logging.
 function forceMainLog(value: unknown): boolean {
   try {
     if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return false
 
-    // oxlint-disable-next-line anti-slop/no-reflect-get -- Preserve virtual Proxy getters without requiring a separate has trap; the surrounding catch handles unreadable markers.
+    // oxlint-disable-next-line quality/no-reflect-get -- Preserve virtual Proxy getters without requiring a separate has trap; the surrounding catch handles unreadable markers.
     return Reflect.get(value, 'logToMain') === true
   } catch {
     return false
@@ -185,7 +183,6 @@ export class LoggerService {
    * @param message - The log message
    * @param data - Additional data to log
    */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Console and observers keep raw diagnostics; only independently projected values cross IPC.
   private processLog(level: LogLevel, message: string, data: unknown[]): void {
     // Precedence: explicit initWindowSource() > <meta>-derived source > UNKNOWN fallback.
     let windowSource = this.window || this.derivedWindow
@@ -303,7 +300,6 @@ export class LoggerService {
   /**
    * Log error message
    */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Caught values may be arbitrary; the renderer owns safe IPC projection while preserving original Error identity locally.
   public error(message: string, ...data: [diagnostic?: unknown, ...metadata: LogContextData]): void {
     this.processLog(LEVEL.ERROR, message, data)
   }
@@ -311,7 +307,6 @@ export class LoggerService {
   /**
    * Log warning message
    */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Caught values may be arbitrary; the renderer owns safe IPC projection while preserving original Error identity locally.
   public warn(message: string, ...data: [diagnostic?: unknown, ...metadata: LogContextData]): void {
     this.processLog(LEVEL.WARN, message, data)
   }

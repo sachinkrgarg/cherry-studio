@@ -31,7 +31,6 @@ interface DurableErrorDetails {
   storageMarker: 'absent' | 'present' | 'unreadable'
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Native filesystem/storage failures are unparsed; retain only checked diagnostic fields and explicit storage-marker evidence.
 function readDurableErrorDetails(error: unknown): DurableErrorDetails {
   const details: DurableErrorDetails = { code: getErrorCode(error), storageMarker: 'absent' }
 
@@ -39,7 +38,7 @@ function readDurableErrorDetails(error: unknown): DurableErrorDetails {
 
   for (const key of ['errno', 'syscall', 'i18nKey'] as const) {
     try {
-      // oxlint-disable-next-line anti-slop/no-reflect-get -- Read virtual native error fields without a has trap; unreadable properties cannot replace the original failure.
+      // oxlint-disable-next-line quality/no-reflect-get -- Read virtual native error fields without a has trap; unreadable properties cannot replace the original failure.
       const value: unknown = Reflect.get(error, key)
 
       if (key === 'i18nKey') details.storageMarker = value === DURABLE_STORAGE_ERROR_I18N_KEY ? 'present' : 'absent'
@@ -55,7 +54,6 @@ function readDurableErrorDetails(error: unknown): DurableErrorDetails {
   return details
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Storage failures need an Error for localized reporting; preserve native Error identity and retain foreign rejection values as cause.
 function tagStorageError(error: unknown, details: DurableErrorDetails): Error {
   const failure = toError(error, 'Durable storage failed')
 

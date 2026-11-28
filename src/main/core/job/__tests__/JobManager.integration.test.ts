@@ -1077,7 +1077,7 @@ describe('JobManager integration', () => {
         handlers: [['cap.task', makeSlowHandler('abandon') as JobHandler]]
       })
       // SAFETY: This isolated regression lowers the real fixed cap to exercise wakeup with one running job.
-      // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Tests override the readonly limit without adding production configuration.
+      // oxlint-disable-next-line quality/no-chained-type-assertions -- Tests override the readonly limit without adding production configuration.
       const capacity = jobManager as unknown as { globalMaxConcurrency: JobManager['globalMaxConcurrency'] | 1 }
       capacity.globalMaxConcurrency = 1
 

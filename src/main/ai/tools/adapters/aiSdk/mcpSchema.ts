@@ -9,7 +9,6 @@ export function createMcpJsonSchemaValidator<T = unknown>(schema: JSONSchema7) {
   // SAFETY: CfWorker honors declared Draft-07 schemas, including tuple items; the SDK parameter declaration only models 2020-12.
   const validate = jsonSchemaValidator.getValidator<T>(schema as Parameters<typeof jsonSchemaValidator.getValidator>[0])
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- MCP tool inputs stay untyped until the selected server-provided JSON schema validator accepts them.
   return (value: unknown) => {
     const result = validate(value)
 
@@ -21,9 +20,9 @@ export function createMcpJsonSchemaValidator<T = unknown>(schema: JSONSchema7) {
 
 export function createMcpInputSchema(schema: JSONSchema7) {
   const normalized = normalizeRootObjectSchema(schema, { preserveRootRef: true })
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Server-selected schemas define argument values dynamically; the validator below owns their runtime contract.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Server-selected schemas define argument values dynamically; the validator below owns their runtime contract.
   return jsonSchema<Record<string, unknown>>(normalized, {
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Validation does not provide a static TypeScript value type for arbitrary server-defined properties.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Validation does not provide a static TypeScript value type for arbitrary server-defined properties.
     validate: createMcpJsonSchemaValidator<Record<string, unknown>>(normalized)
   })
 }

@@ -233,7 +233,6 @@ function normalizePricingForComparison(pricing: RuntimeModelPricing): RuntimeMod
  * materialized an absent price as 0/0, so that empty echo is baseline-equal
  * when the registry has no price.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- ModelService compares dynamically selected DTO/baseline fields; validate pricing shapes before reading tiers or normalizing currency.
 export function matchesModelPricingBaseline(value: unknown, baseline: unknown): boolean {
   const parsedValue = RuntimeModelPricingSchema.safeParse(value)
 

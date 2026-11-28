@@ -13,7 +13,7 @@ import type { EventPayload, InputFor, OutputFor } from '@shared/ipc/types'
  * Independent of `dataApiService`: commands default to NO retry (retrying a
  * side-effecting command is dangerous).
  */
-// oxlint-disable-next-line anti-slop/no-unknown-returns -- This private decoder validates only the result envelope; the route-specific caller owns successful payload typing.
+// oxlint-disable-next-line quality/no-unknown-returns -- This private decoder validates only the result envelope; the route-specific caller owns successful payload typing.
 async function unwrap(pending: Promise<unknown>): Promise<unknown> {
   const result = await pending
 
@@ -68,6 +68,5 @@ export const ipcApi = {
   /** Imperative event subscription (any context); returns an unsubscribe function. */
   on: <E extends IpcEventName>(event: E, callback: (payload: EventPayload<E>) => void): (() => void) =>
     // SAFETY: Preload filters by this same event name; main's typed senders own the corresponding payload contract.
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The generic bridge accepts opaque events before registering this event-specific callback.
     window.api.ipcApi.on(event, callback as (payload: unknown) => void)
 }

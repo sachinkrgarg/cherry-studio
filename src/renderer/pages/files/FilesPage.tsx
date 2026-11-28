@@ -474,7 +474,6 @@ function FilesPage({ entryId, onEntryIdChange }: FilesPageProps) {
           const normalizedPath = normalizeFilePreviewPath(filePath)
 
           if (file.type === 'image') {
-            // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Image preview can reject any value; normalize only for logging while the user receives the generic localized preview error.
             void ImagePreviewService.show(toSafeFileUrl(normalizedPath, file.format)).catch((error: unknown) => {
               const normalized = error instanceof Error ? error : new Error(safeToString(error))
               logger.error('Failed to open image preview', normalized)
@@ -492,7 +491,6 @@ function FilesPage({ entryId, onEntryIdChange }: FilesPageProps) {
             refreshKey: current?.filePath === normalizedPath ? current.refreshKey + 1 : 0
           }))
         })
-        // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Physical-path lookup can reject any value; the request token rejects stale failures before safe logging and localized preview feedback.
         .catch((error: unknown) => {
           if (requestRef.current !== requestToken) return
           const normalized = error instanceof Error ? error : new Error(safeToString(error))
@@ -529,7 +527,6 @@ function FilesPage({ entryId, onEntryIdChange }: FilesPageProps) {
           refreshKey: 0
         })
       })
-      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Route-targeted entry lookup or path resolution may reject any value; ignore stale requests before logging and clearing the failed reveal.
       .catch((error: unknown) => {
         if (openRequestTokenRef.current !== requestToken) return
         const normalized = error instanceof Error ? error : new Error(safeToString(error))

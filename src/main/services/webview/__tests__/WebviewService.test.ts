@@ -207,7 +207,7 @@ const annotation = {
 const initializeReady = (service: WebviewService, guest: MockContents) => {
   service['initializeWebview'](
     // SAFETY: This fixture supplies annotation lifecycle members; native CDP and session operations are stubbed.
-    // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Electron's native WebContents is unavailable in Node unit tests.
+    // oxlint-disable-next-line quality/no-chained-type-assertions -- Electron's native WebContents is unavailable in Node unit tests.
     guest as unknown as Electron.WebContents
   )
   guest.emit('dom-ready')

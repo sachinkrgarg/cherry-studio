@@ -98,7 +98,7 @@ type SkillServicePrivate = { installSkillDir: SkillService['installSkillDir'] }
 
 function spyOnSkillInstallation(skillService: SkillService) {
   // SAFETY: The spy replaces the existing method with its source-derived signature on the same instance.
-  // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Vitest requires a public key for this private installation boundary.
+  // oxlint-disable-next-line quality/no-chained-type-assertions -- Vitest requires a public key for this private installation boundary.
   return vi.spyOn(skillService as unknown as SkillServicePrivate, 'installSkillDir')
 }
 

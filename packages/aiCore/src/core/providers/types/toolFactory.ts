@@ -12,7 +12,7 @@ export type ToolCapability = 'webSearch' | 'fileSearch' | 'codeExecution' | 'url
 
 /** Tool and provider-option additions merged into generation parameters. */
 export interface ToolFactoryPatch {
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SDK tools retain provider-specific schemas and callbacks; forward them unchanged for SDK validation rather than asserting a common ToolSet.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SDK tools retain provider-specific schemas and callbacks; forward them unchanged for SDK validation rather than asserting a common ToolSet.
   tools?: Record<string, unknown>
   providerOptions?: Partial<TypedProviderOptions>
 }

@@ -227,12 +227,11 @@ function takeToolOutput(call: GeminiFunctionCall, responses: CollectedToolRespon
  * `OBJECT`, …) into the JSON Schema vocabulary the SDK expects. Modern
  * clients send `parametersJsonSchema` (already JSON Schema) and skip this.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Client Gemini schema definitions and recursive nodes are unvalidated; this converter must inspect them while preserving extension keywords.
 function geminiSchemaToJsonSchema(schema: unknown): JsonSchemaLike {
   if (!schema || typeof schema !== 'object') return {}
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: Only the schema container is checked; client extension keywords retain their original unvalidated values.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: Only the schema container is checked; client extension keywords retain their original unvalidated values.
   const source = schema as Record<string, unknown>
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Normalizing type names does not validate extension keyword values; forward them without claiming a closed schema.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Normalizing type names does not validate extension keyword values; forward them without claiming a closed schema.
   const result: Record<string, unknown> = {}
 
   for (const [key, value] of Object.entries(source)) {
@@ -428,8 +427,7 @@ export class GeminiMessageConverter implements IMessageConverter<GeminiGenerateC
 
         const rawSchema =
           declaration.parametersJsonSchema !== undefined
-            ? // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Forward the opaque client schema unchanged to the downstream provider; this SDK declaration bridge does not validate JSON Schema.
-              (declaration.parametersJsonSchema as JsonSchemaLike)
+            ? (declaration.parametersJsonSchema as JsonSchemaLike)
             : geminiSchemaToJsonSchema(declaration.parameters)
 
         aiSdkTools[declaration.name] = tool({

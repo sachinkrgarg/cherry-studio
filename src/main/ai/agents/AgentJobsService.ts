@@ -68,7 +68,6 @@ function workspacesEqual(a: AgentSessionWorkspaceSource, b: AgentSessionWorkspac
     : true
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Persisted job templates may predate workspace fields; validate them here before applying scheduling defaults.
 function readAgentTaskJobInputTemplate(value: unknown): AgentTaskJobInputTemplate | null {
   if (typeof value !== 'object' || value === null) return null
 

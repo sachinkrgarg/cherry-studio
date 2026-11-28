@@ -39,7 +39,6 @@ export function currentRuntimeProfile(): LocalInferenceRuntimeProfile {
   return runtimeProfile
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Native inference errors and cause chains are untyped; unreadable diagnostics must not prevent cleanup or the hardware-to-CPU retry.
 export function describeError(error: unknown): string {
   const details: string[] = []
   const seen = new Set<object>()
@@ -138,7 +137,6 @@ export function getSherpa(): any {
 export function cacheResource<T extends DisposableResource>(key: string, load: () => Promise<T>): Promise<T> {
   const existing = cachedResources.get(key)
 
-  // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Callers must keep one loader result type per cache key; the heterogeneous cache cannot validate that association.
   if (existing !== undefined) return existing as Promise<T>
   const promise = load()
   cachedResources.set(key, promise)

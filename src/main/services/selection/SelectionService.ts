@@ -1545,7 +1545,6 @@ export class SelectionService extends BaseService implements Activatable {
     }
   }
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Native module failures and hook error events may be arbitrary values; forward them unchanged to logger.error.
   private logError(message: string, error?: unknown): void {
     logger.error(message, error)
   }

@@ -103,7 +103,6 @@ export interface EnsureBuiltinAgentResult {
   restored: boolean
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Search projections read stored configuration before sanitation; only recognized builtin-role markers may select a localized description.
 function getAgentDescription(id: string, description: string, configuration: unknown): string {
   if (description) return description
 
@@ -156,18 +155,12 @@ function buildAgentSearchPredicate(search: string): SQL {
  * reserved ID, so historical configuration cannot grant an ordinary Agent system capabilities.
  * Only internal seeding (`createAgentTx`) may write the role; public DataApi cannot forge it.
  */
-function matchesBuiltinRole(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Stored agent configuration may contain malformed capability fields; compare only the raw role before sanitation.
-  configuration: unknown,
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Internal updates can bypass DTO parsing; compare the incoming raw role so malformed capability changes are still rejected.
-  expectedRole: unknown
-): boolean {
+function matchesBuiltinRole(configuration: unknown, expectedRole: unknown): boolean {
   if (!configuration || typeof configuration !== 'object') return expectedRole === undefined
 
   return ('builtin_role' in configuration ? configuration.builtin_role : undefined) === expectedRole
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Persisted configuration may drift; retain unrelated fields while stripping a reserved role from agents that do not own it.
 function removeUntrustedSupportRole(id: string, configuration: unknown): AgentRow['configuration'] {
   const next: AgentRow['configuration'] =
     configuration && typeof configuration === 'object' && !Array.isArray(configuration) ? { ...configuration } : {}
@@ -188,7 +181,6 @@ function removeUntrustedSupportRole(id: string, configuration: unknown): AgentRo
  * `builtin_role` remains owned by Main and is validated separately.
  */
 function applyAgentConfigurationPatch(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Stored JSON may contain historical extension fields; copy a checked record and apply only the typed public patch.
   persisted: unknown,
   patch: UpdateAgentDto['configuration']
 ): AgentRow['configuration'] {
@@ -215,7 +207,6 @@ function applyAgentConfigurationPatch(
   return next
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Database configuration is raw versioned JSON; sanitize known fields before projecting an agent entity.
 function parseConfiguration(raw: unknown, agentId: string): AgentConfiguration | undefined {
   const { data, invalidKeys } = sanitizeAgentConfiguration(raw)
 
@@ -230,7 +221,6 @@ function parseConfiguration(raw: unknown, agentId: string): AgentConfiguration |
   return data
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Search reads historical configuration without a full entity projection; only a verified string avatar may be shown.
 function getAgentAvatar(configuration: unknown): string | undefined {
   if (!configuration || typeof configuration !== 'object') return undefined
   const avatar = 'avatar' in configuration ? configuration.avatar : undefined

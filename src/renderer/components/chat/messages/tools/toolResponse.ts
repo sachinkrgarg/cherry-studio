@@ -56,7 +56,7 @@ export interface ToolRenderItem {
   toolResponse: ToolResponseLike
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Runtime tool metadata and arguments are opaque containers; callers check each field before interpreting it.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Runtime tool metadata and arguments are opaque containers; callers check each field before interpreting it.
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -121,7 +121,6 @@ function isLegacyAgentToolName(toolName: string): boolean {
   return AGENT_TOOL_NAMES.has(toolName) || toolName.startsWith(AGENT_MCP_TOOLS_PREFIX)
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Stored provider metadata spans runtime versions; verify Cherry's envelope and each consumed tool field before projecting it.
 function extractCherryToolMetadataFrom(metadata: unknown): ToolMetadata | undefined {
   if (!isRecord(metadata)) return undefined
   const cherry = isRecord(metadata.cherry) ? metadata.cherry : undefined
@@ -150,7 +149,7 @@ function extractCherryToolMetadata(part: ToolResponsePart): ToolMetadata | undef
 }
 
 function extractParentToolCallIdFrom(metadata: ProviderMetadata | undefined): string | undefined {
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- Persisted metadata can predate the SDK contract; check its container before reading parent IDs.
+  // oxlint-disable-next-line quality/no-known-value-widening -- Persisted metadata can predate the SDK contract; check its container before reading parent IDs.
   if (!isRecord(metadata)) return undefined
 
   // claude's own namespace first, then the runtime-neutral one (dsh et al.).
@@ -171,7 +170,7 @@ function extractParentToolUseId(part: ToolResponsePart): string | undefined {
 }
 
 function hasCherryTransport(metadata: ProviderMetadata | undefined): boolean {
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- Persisted metadata can predate the SDK contract; check its container before reading runtime identity.
+  // oxlint-disable-next-line quality/no-known-value-widening -- Persisted metadata can predate the SDK contract; check its container before reading runtime identity.
   if (!isRecord(metadata)) return false
   const cherry = isRecord(metadata.cherry) ? metadata.cherry : undefined
 
@@ -254,7 +253,7 @@ function normalizeErrorOutput(
 
 function normalizePiFileInput(
   name: string,
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- The caller proves the object container; PI aliases preserve other unparsed tool-owned fields.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- The caller proves the object container; PI aliases preserve other unparsed tool-owned fields.
   input: Record<string, unknown>
 ) {
   if (name !== 'read' && name !== 'write' && name !== 'edit') return input

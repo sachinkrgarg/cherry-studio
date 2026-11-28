@@ -26,7 +26,6 @@ export interface NormalizedTaskLike {
 const TITLE_KEYS = ['subject', 'task', 'description', 'activeForm'] as const
 const ID_KEYS = ['id', 'taskId', 'task_id'] as const
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Raw task fields may contain any runtime value; only verified scalar values reach the internal string normalizer.
 function getTaskScalar(value: unknown): TaskScalar {
   if (typeof value === 'string' || typeof value === 'number' || value === null || value === undefined) return value
 
@@ -93,12 +92,10 @@ export function getTaskActiveText(record: TaskRecordLike): string | undefined {
   return getTaskField(record, ['activeText', 'activeForm', 'description'])
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- The right pane selects the original input/output status before this deleted-marker check; invalid present values must not trigger fallback deletion.
 export function isDeletedTaskStatus(value: unknown): boolean {
   return typeof value === 'string' && value.trim().toLowerCase() === 'deleted'
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Task snapshots supply raw status fields; only the exact supported literals map to an internal task status.
 export function normalizeTaskStatus(value: unknown): NormalizedTaskStatus | undefined {
   switch (value) {
     case 'pending':

@@ -12,7 +12,7 @@ import type { ToolCapability } from '../../providers/types/toolFactory'
 
 export const providerToolPlugin = (
   capability: ToolCapability,
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Dynamically resolved provider factories own distinct config types, including native callbacks; forward each value to its factory without claiming a shared schema.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Dynamically resolved provider factories own distinct config types, including native callbacks; forward each value to its factory without claiming a shared schema.
   config: Record<string, unknown> = {}
 ) =>
   definePlugin({

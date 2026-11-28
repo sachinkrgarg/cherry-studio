@@ -8,7 +8,6 @@ import { SkeletonSpan } from './GenericTools'
 /**
  * Format argument value for display in table
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Tool extensions own argument values; formatting must handle non-JSON values without interrupting message rendering.
 export const formatArgValue = (value: unknown): string => {
   if (value === undefined) return ''
 
@@ -24,7 +23,7 @@ export function ToolArgsTable({
   title,
   isStreaming = false
 }: {
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Tool extensions own these values; formatArgValue safely converts each value before table display.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Tool extensions own these values; formatArgValue safely converts each value before table display.
   args: Record<string, unknown> | unknown[] | null | undefined
   title?: string
   isStreaming?: boolean

@@ -384,7 +384,6 @@ export function LinkComposerToken(props: ComposerTokenProps) {
   )
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Live attachments and stored tokens carry different payloads; project only independently checked preview fields.
 function readFileTokenPreviewData(value: unknown): FileTokenPreviewData | undefined {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined
   const name = 'name' in value ? value.name : undefined

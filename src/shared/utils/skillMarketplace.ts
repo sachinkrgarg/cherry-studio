@@ -9,13 +9,11 @@ import {
 export const SKILL_SEARCH_FAILED_ERROR = 'skill_search_failed'
 export const SKILL_DIRECTORY_CONTENT_HASH_PREFIX = 'directory-sha256:'
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Fetched JSON is untyped until the supplied marketplace parser validates it.
 export type SkillMarketplaceFetch = <TResult>(url: string, parse: (raw: unknown) => TResult) => Promise<TResult>
 
 type MarketplaceSource = {
   name: SkillSearchSource
   buildUrl: (query: string) => string
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Each marketplace normalizer validates its own HTTP response schema.
   normalize: (raw: unknown) => SkillSearchResult[]
 }
 
@@ -71,7 +69,6 @@ function getDirectoryPathFromGithubTreeUrl(
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- claude-plugins.dev JSON must pass its response schema before skill mapping.
 export function normalizeClaudePlugins(raw: unknown): SkillSearchResult[] {
   const parsed = ClaudePluginsSearchResponseSchema.safeParse(raw)
 
@@ -334,7 +331,6 @@ export function hasSkillRemoteUpdateProvenance(skill: {
   )
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- skills.sh JSON must pass its response schema before skill mapping.
 export function normalizeSkillsSh(raw: unknown): SkillSearchResult[] {
   const parsed = SkillsShSearchResponseSchema.safeParse(raw)
 
@@ -353,7 +349,6 @@ export function normalizeSkillsSh(raw: unknown): SkillSearchResult[] {
   }))
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Clawhub JSON must pass its response schema before skill mapping.
 export function normalizeClawhub(raw: unknown): SkillSearchResult[] {
   const parsed = ClawhubSearchResponseSchema.safeParse(raw)
 
@@ -417,7 +412,6 @@ const MARKETPLACE_SOURCES: readonly MarketplaceSource[] = [
 export async function searchSkillMarketplaces(
   query: string,
   fetchJson: SkillMarketplaceFetch,
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Marketplace fetch and parser failures may reject with any JavaScript value.
   onSourceFailure?: (source: SkillSearchSource, error: unknown) => void,
   selectedSource?: SkillSearchSource
 ): Promise<SkillSearchResult[]> {

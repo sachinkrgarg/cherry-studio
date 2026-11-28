@@ -229,7 +229,6 @@ function getOpenItemLogContext(item: GlobalSearchKeyboardItem) {
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- DataApi and navigation may reject with arbitrary values; preserve the original failure alongside the selected target context.
 function logOpenFailure(error: unknown, context: NonNullable<Parameters<typeof logger.withContext>[1]>) {
   logger.error('Failed to open global search result', error instanceof Error ? error : { error }, context)
 }

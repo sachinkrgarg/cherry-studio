@@ -520,7 +520,6 @@ class DiscordAdapter extends ChannelAdapter {
 
   // ─── Dispatch Event Handling ──────────────────────────────────
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Gateway event data is network JSON; validate the selected event's consumed fields before changing state or dispatching messages.
   private async handleDispatch(eventType: string, data: unknown): Promise<void> {
     switch (eventType) {
       case 'READY': {

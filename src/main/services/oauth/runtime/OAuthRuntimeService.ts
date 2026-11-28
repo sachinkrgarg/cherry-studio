@@ -61,7 +61,6 @@ type OAuthFetchOptions<TContext extends OAuthRuntimeProviderContext = OAuthRunti
  */
 const TRANSIENT_4XX = new Set([408, 425, 429])
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Refresh can fail outside OAuth HTTP; only verified terminal OAuth 4xx errors revoke the stored session.
 function isTerminalRefreshError(error: unknown): boolean {
   return (
     error instanceof OAuthHttpError && error.status >= 400 && error.status < 500 && !TRANSIENT_4XX.has(error.status)

@@ -80,7 +80,7 @@ export async function callOnElement(
   functionDeclaration: string,
   args: unknown[],
   options: CommandOptions
-  // oxlint-disable-next-line anti-slop/no-unknown-returns -- Arbitrary page JavaScript has no shared result schema; each action consumes only its own fields or comparisons.
+  // oxlint-disable-next-line quality/no-unknown-returns -- Arbitrary page JavaScript has no shared result schema; each action consumes only its own fields or comparisons.
 ): Promise<unknown> {
   const response = await session.send(
     'Runtime.callFunctionOn',

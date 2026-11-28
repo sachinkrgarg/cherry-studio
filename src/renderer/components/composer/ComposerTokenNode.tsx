@@ -267,10 +267,7 @@ function ComposerTokenNodeView(props: NodeViewProps & { renderToken?: ComposerTo
       />
     ) : (
       <ComposerToken
-        token={
-          // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Custom renderers may handle command tokens; unhandled commands retain the existing unsupported default-renderer failure.
-          token as ActiveComposerInputToken
-        }
+        token={token as ActiveComposerInputToken}
         selected={props.selected}
         onRemove={removeCurrentToken}
         removeLabel={t('common.delete')}

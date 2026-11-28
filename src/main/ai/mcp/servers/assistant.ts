@@ -109,7 +109,6 @@ const HEALTH_CACHE_TTL = 30_000 // 30 seconds
 const HEALTH_TIMEOUT_MS = 10_000
 const healthCacheKey = (providerId: string) => `assistant:health:${providerId}`
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Assistant routes construct different manifest, provider-health, diagnostic and settings payloads; this MCP text encoder preserves their JSON omission behavior.
 function jsonResult(value: unknown): CallToolResult {
   return { content: [{ type: 'text', text: JSON.stringify(value, null, 2) }] }
 }

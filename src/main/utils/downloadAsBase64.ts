@@ -185,7 +185,7 @@ function requestProviderImage(url: URL, apiKey?: string, signal?: AbortSignal): 
         return
       }
 
-      // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- SAFETY: Electron's IncomingMessage implements Node Readable at runtime without inheriting Readable in its TypeScript definition.
+      // oxlint-disable-next-line quality/no-chained-type-assertions -- SAFETY: Electron's IncomingMessage implements Node Readable at runtime without inheriting Readable in its TypeScript definition.
       const stream = incoming as unknown as Readable
       stream.once('aborted', () => stream.destroy(new Error('Image response aborted')))
       stream.once('close', () => {

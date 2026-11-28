@@ -11,7 +11,7 @@ export class AiCoreError extends Error {
   constructor(
     public readonly code: string,
     message: string,
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Validation errors retain rejected caller values in context; toJSON exposes those diagnostics without recursively validating them as JSON.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Validation errors retain rejected caller values in context; toJSON exposes those diagnostics without recursively validating them as JSON.
     public readonly context?: Record<string, unknown>,
     public readonly cause?: Error
   ) {
@@ -70,7 +70,6 @@ export class ModelResolutionError extends AiCoreError {
  * Thrown when request parameters fail validation
  */
 export class ParameterValidationError extends AiCoreError {
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Validation failures retain the rejected caller value as diagnostic context; invalid input cannot truthfully use the parameter's valid domain type.
   constructor(paramName: string, reason: string, value?: unknown) {
     super('PARAMETER_VALIDATION_FAILED', `Invalid parameter '${paramName}': ${reason}`, {
       paramName,

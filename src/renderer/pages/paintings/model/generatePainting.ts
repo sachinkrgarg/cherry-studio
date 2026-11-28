@@ -32,7 +32,7 @@ export interface GeneratePaintingOptions {
    * Main validates catalog values before partitioning it (`splitParamValues`)
    * and maps it onto each vendor's wire shape — no per-vendor logic here.
    */
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Failed form validation retains legacy raw values; ai.image.generate validates/coerces catalog entries at the IPC boundary.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Failed form validation retains legacy raw values; ai.image.generate validates/coerces catalog entries at the IPC boundary.
   readonly paramValues: Record<string, unknown>
   /** Per-attempt request timeout in ms; omitted uses the transport default. */
   readonly requestTimeoutMs?: number

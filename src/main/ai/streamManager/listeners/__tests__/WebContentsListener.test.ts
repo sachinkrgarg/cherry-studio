@@ -21,7 +21,7 @@ function fakeWc() {
     isDestroyed: vi.fn<Electron.WebContents['isDestroyed']>(() => false)
   } satisfies Pick<Electron.WebContents, 'id' | 'send' | 'isDestroyed'>
   // SAFETY: The listener uses these members; the unified WindowManager mock handles native window lookup.
-  // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Node unit tests cannot construct Electron's native WebContents.
+  // oxlint-disable-next-line quality/no-chained-type-assertions -- Node unit tests cannot construct Electron's native WebContents.
   return wc as unknown as Electron.WebContents & typeof wc
 }
 

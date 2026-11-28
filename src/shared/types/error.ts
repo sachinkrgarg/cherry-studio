@@ -21,6 +21,6 @@ export interface SerializedError {
   name: string | null
   message: string | null
   stack: string | null
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Native errors retain opaque extension values; only the named identity fields have a shared contract.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Native errors retain opaque extension values; only the named identity fields have a shared contract.
   [key: string]: unknown
 }

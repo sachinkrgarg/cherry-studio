@@ -29,7 +29,6 @@ const INTENT_PROPERTY = { type: 'string', description: 'Purpose of this call.' }
  */
 export interface IntentTool<Prepared = never> {
   readonly parameters: unknown
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Pi and Durable repair model-supplied arguments before tool schema validation; each tool's repair function owns their interpretation.
   readonly prepareArguments?: (args: unknown) => Prepared
 }
 
@@ -37,14 +36,13 @@ type PreparedTool<T, Prepared> = Omit<T, 'prepareArguments'> & {
   readonly prepareArguments: <Args>(args: Args) => Prepared | ReturnType<typeof withoutToolIntent<Args>>
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Native schema objects can carry library extensions; only their type and properties containers are inspected here.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Native schema objects can carry library extensions; only their type and properties containers are inspected here.
 type Schema = Record<string, unknown>
 
 const isRecord = (value: unknown): value is Schema =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
 /** The schema and properties when they could take `intent`, or `undefined` when they cannot or must not. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Native tools supply heterogeneous schema objects; inspect object type and properties before adding the shared intent argument.
 function intentFreeProperties(parameters: unknown) {
   if (!isRecord(parameters) || parameters.type !== 'object') return undefined
   const properties = parameters.properties ?? {}
@@ -56,8 +54,8 @@ function intentFreeProperties(parameters: unknown) {
 }
 
 /** `args` without `intent`; the same object when it has none, and never a mutation of the caller's object. */
-// oxlint-disable anti-slop/no-known-value-widening -- Removing intent cannot preserve every generic argument shape; remaining own values stay unvalidated until the native tool validates them.
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Unvalidated tool arguments retain opaque own values; each native tool validates them after intent removal.
+// oxlint-disable quality/no-known-value-widening -- Removing intent cannot preserve every generic argument shape; remaining own values stay unvalidated until the native tool validates them.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Unvalidated tool arguments retain opaque own values; each native tool validates them after intent removal.
 export function withoutToolIntent<Args>(args: Args): Args | Record<string, unknown> {
   if (!isRecord(args) || !(TOOL_INTENT_ARG in args)) return args
   const rest = { ...args }
@@ -65,7 +63,7 @@ export function withoutToolIntent<Args>(args: Args): Args | Record<string, unkno
 
   return rest
 }
-// oxlint-enable anti-slop/no-known-value-widening
+// oxlint-enable quality/no-known-value-widening
 
 /**
  * A transform that removes `intent` from each call before anything else reads it: the tool's own argument repair,

@@ -127,7 +127,6 @@ class FileStorage {
     const fileMetadataPromises = result.filePaths.map(async (filePath) => {
       const stats = fs.statSync(filePath)
       const ext = path.extname(filePath)
-      // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Legacy dialog paths bypass absolute-path branding; classification preserves the existing raw-path contract.
       const fileType = await getFileType(filePath as AbsoluteFilePath)
 
       return {
@@ -152,7 +151,6 @@ class FileStorage {
     }
 
     const stats = fs.statSync(filePath)
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Legacy IPC accepts existing relative paths; enforcing absolute-path branding here would change that contract.
     const fileType = await getFileType(filePath as AbsoluteFilePath)
 
     return {

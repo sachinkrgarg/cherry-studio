@@ -133,7 +133,7 @@ export type ChannelData = {
   name: string
   agentId?: string | null
   workspace?: AgentSessionWorkspaceSource
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Historical channel snapshots and partial form drafts are unvalidated; the save boundary applies the channel-specific schema.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Historical channel snapshots and partial form drafts are unvalidated; the save boundary applies the channel-specific schema.
   config: Record<string, unknown>
   isActive: boolean
   permissionMode?: string | null

@@ -26,7 +26,7 @@ export function parseJSONC(content: string): Record<string, Serializable> | Seri
 /**
  * Get functional keys from a config object (excluding non-functional keys like $schema)
  */
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Only key names are inspected; configuration values remain opaque.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Only key names are inspected; configuration values remain opaque.
 export function getFunctionalKeys(obj: Record<string, unknown>): string[] {
   return Object.keys(obj).filter((key) => !NON_FUNCTIONAL_KEYS.includes(key))
 }

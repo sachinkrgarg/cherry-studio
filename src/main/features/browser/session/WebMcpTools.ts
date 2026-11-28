@@ -139,7 +139,7 @@ export class WebMcpTools {
     }
 
     const capability = this.capability
-    // oxlint-disable-next-line anti-slop/no-known-value-widening -- The capability reason is optional and only attached for unsupported documents.
+    // oxlint-disable-next-line quality/no-known-value-widening -- The capability reason is optional and only attached for unsupported documents.
     const metadata: { capability: typeof capability; reason?: string } = { capability }
 
     if (this.capability === 'unsupported') metadata.reason = 'Native WebMCP is unavailable in this document.'
@@ -153,7 +153,7 @@ export class WebMcpTools {
 
   async call(
     toolId: string,
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Website registrations own argument schemas; keep raw fields until the selected tool's existing validator accepts them.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Website registrations own argument schemas; keep raw fields until the selected tool's existing validator accepts them.
     args: Record<string, unknown>,
     options: CommandOptions = {}
   ) {

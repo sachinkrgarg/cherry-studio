@@ -63,7 +63,7 @@ const DEFAULT_LEVEL = DEV_LOGGING ? LEVEL.SILLY : LEVEL.INFO
  *   Chinese: `docs/technical/how-to-use-logger-zh.md`
  */
 export class LoggerService {
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- Context loggers share mutable registration and reentrancy state; the optional observer is installed after construction.
+  // oxlint-disable-next-line quality/no-known-value-widening -- Context loggers share mutable registration and reentrancy state; the optional observer is installed after construction.
   private readonly reporting: { observer?: (observation: ErrorObservation) => void; active: boolean } = {
     active: false
   }
@@ -84,7 +84,7 @@ export class LoggerService {
   private logsDir: string = ''
 
   private module: string = ''
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Caller context may contain native values; sanitizeLogValue checks and redacts it before file output.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Caller context may contain native values; sanitizeLogValue checks and redacts it before file output.
   private context: Record<string, unknown> = {}
 
   constructor() {
@@ -180,7 +180,7 @@ export class LoggerService {
    * @param context - Additional context data
    * @returns A new logger instance with the specified context
    */
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Context fields stay opaque while contexts are composed; sanitizeLogValue owns their output conversion.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Context fields stay opaque while contexts are composed; sanitizeLogValue owns their output conversion.
   public withContext(module: string, context?: Record<string, unknown>): LoggerService {
     const newLogger = Object.create(this)
 
@@ -272,7 +272,7 @@ export class LoggerService {
     }
 
     // Collapse caller data and source into one envelope before passing it to Winston.
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- This Winston envelope combines sanitized fields with raw positional values; observers validate the fields they consume.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- This Winston envelope combines sanitized fields with raw positional values; observers validate the fields they consume.
     const entry: Record<string, unknown> = {}
     const rest: unknown[] = []
     let fileMessage = message
@@ -378,7 +378,6 @@ export class LoggerService {
   /**
    * Log error message
    */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Thrown values need not be Error instances; preserve the original payload for the local sink and reporting observer.
   public error(message: string, ...data: unknown[]): void {
     this.processMainLog(LEVEL.ERROR, message, data)
   }
@@ -386,7 +385,6 @@ export class LoggerService {
   /**
    * Log warning message
    */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Local warning payloads may be arbitrary thrown values; the main sink applies its existing value handling.
   public warn(message: string, ...data: unknown[]): void {
     this.processMainLog(LEVEL.WARN, message, data)
   }

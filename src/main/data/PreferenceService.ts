@@ -371,7 +371,6 @@ export class PreferenceService extends BaseService {
       return getDefaultValue(key)
     }
 
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Ordinary preference values lack runtime schemas; retain the legacy keyed read contract without claiming complete value validation.
     return (this.cache[route.key] ?? DefaultPreferences.default[route.key]) as UnifiedPreferenceType[K]
   }
 

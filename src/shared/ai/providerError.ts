@@ -78,7 +78,6 @@ function containsEncodedContainer(text: string): boolean {
   return JSON_CONTAINER_PATTERN.test(candidate) || HTML_DOCUMENT_PATTERN.test(candidate)
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Provider message fields may contain structured values; accept only bounded text and reject encoded containers before display.
 function providerPayloadText(value: unknown): string {
   if (typeof value !== 'string' || value.length > MAX_PROVIDER_ERROR_INPUT_LENGTH) return ''
   let parsed: Serializable = value
@@ -104,7 +103,6 @@ function providerPayloadText(value: unknown): string {
   return actionableText(value)
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- SDK responseBody/data and recursive JSON.parse results are unvalidated; inspect supported message fields within the decode limit.
 function payloadText(value: unknown, decodeDepth = 0): string {
   if (typeof value === 'string') {
     if (value.length > MAX_PROVIDER_ERROR_INPUT_LENGTH || decodeDepth >= MAX_PROVIDER_ERROR_DECODE_DEPTH) return ''
@@ -118,17 +116,17 @@ function payloadText(value: unknown, decodeDepth = 0): string {
 
   if (!value || typeof value !== 'object' || Array.isArray(value)) return ''
 
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: Only the object container is checked; SDK response data may retain arbitrary native fields.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: Only the object container is checked; SDK response data may retain arbitrary native fields.
   const payload = value as Record<string, unknown>
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: The nested container is checked; each message candidate is validated as bounded text before display.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: The nested container is checked; each message candidate is validated as bounded text before display.
   const error = payload.error && typeof payload.error === 'object' ? (payload.error as Record<string, unknown>) : null
 
   const detail =
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: The nested container is checked; provider detail fields remain unknown until the scalar readers validate them.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: The nested container is checked; provider detail fields remain unknown until the scalar readers validate them.
     payload.detail && typeof payload.detail === 'object' ? (payload.detail as Record<string, unknown>) : null
 
   const detailError =
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: The nested container is checked; message extraction validates the selected field before display.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: The nested container is checked; message extraction validates the selected field before display.
     detail?.error && typeof detail.error === 'object' ? (detail.error as Record<string, unknown>) : null
 
   return (
@@ -138,7 +136,6 @@ function payloadText(value: unknown, decodeDepth = 0): string {
   )
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Provider responseBody/data may be encoded JSON; inspect only bounded string code/type fields for error classification.
 function providerErrorCodes(value: unknown, decodeDepth = 0): string {
   if (typeof value === 'string') {
     if (value.length > MAX_PROVIDER_ERROR_INPUT_LENGTH || decodeDepth >= MAX_PROVIDER_ERROR_DECODE_DEPTH) return ''
@@ -151,17 +148,17 @@ function providerErrorCodes(value: unknown, decodeDepth = 0): string {
   }
 
   if (!value || typeof value !== 'object' || Array.isArray(value)) return ''
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: Only the object container is checked; SDK response data may retain arbitrary native fields.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: Only the object container is checked; SDK response data may retain arbitrary native fields.
   const payload = value as Record<string, unknown>
 
   const detail =
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: The nested container is checked; provider detail fields remain unknown until the scalar readers validate them.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: The nested container is checked; provider detail fields remain unknown until the scalar readers validate them.
     payload.detail && typeof payload.detail === 'object' ? (payload.detail as Record<string, unknown>) : null
 
   return [payload, payload.error, detail, detail?.error]
     .flatMap((entry) => {
       if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return []
-      // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: The object container is checked; code and type are accepted only as bounded strings below.
+      // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: The object container is checked; code and type are accepted only as bounded strings below.
       const record = entry as Record<string, unknown>
 
       return [record.code, record.type].filter(
@@ -197,12 +194,11 @@ export function getSafeProviderErrorMessage(source: ProviderErrorSource): string
   return text.length > MAX_PROVIDER_ERROR_MESSAGE_LENGTH ? `${text.slice(0, MAX_PROVIDER_ERROR_MESSAGE_LENGTH)}…` : text
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Native SDK errors and serialized context carry unchecked extension fields; only validated, redacted discriminants may enter diagnostics.
 export function getSafeAiSdkErrorDiscriminants(source: unknown): SafeAiSdkErrorDiscriminants {
   const discriminants: SafeAiSdkErrorDiscriminants = {}
 
   if (source === null || typeof source !== 'object') return discriminants
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: Only the object container is checked; native SDK extensions are validated field by field before redaction.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: Only the object container is checked; native SDK extensions are validated field by field before redaction.
   const record = source as Record<string, unknown>
 
   for (const field of SAFE_AI_SDK_STRING_FIELDS) {
@@ -232,7 +228,6 @@ export function getSafeAiSdkErrorDiscriminants(source: unknown): SafeAiSdkErrorD
   return discriminants
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- APICallError.cause can be any thrown value; SDK instance guards identify the supported response failures.
 function sdkResponseDiagnostic(error: unknown): string | undefined {
   if (EmptyResponseBodyError.isInstance(error)) return EMPTY_RESPONSE_MESSAGE
 
@@ -332,7 +327,6 @@ function serializeNestedAiSdkError(error: AISDKError, depth: number): Serialized
   return serialized
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- SDK retry errors contain arbitrary lastError/errors values; recognize supported errors and discard other values within the recursion limit.
 function serializeNestedProviderErrorAtDepth(value: unknown, depth: number): Serializable {
   if (depth >= MAX_NESTED_PROVIDER_ERROR_DEPTH) return null
 
@@ -390,9 +384,7 @@ function serializeNestedProviderErrorAtDepth(value: unknown, depth: number): Ser
 }
 
 export function serializeNestedProviderError(value: AISDKError): SerializedProviderError
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Raw retry failures may be arbitrary; only the SDK overload guarantees a structured error.
 export function serializeNestedProviderError(value: unknown): Serializable
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Main and renderer error serializers pass SDK failures or raw retry.lastError values; the bounded serializer validates and redacts them.
 export function serializeNestedProviderError(value: unknown): Serializable {
   return serializeNestedProviderErrorAtDepth(value, 0)
 }

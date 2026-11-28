@@ -22,7 +22,6 @@ export class IpcRouter<S extends Record<string, RouteDef>> {
     private readonly handlers: IpcHandlersFor<S>
   ) {}
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Renderer transport input remains untrusted until the selected route's input schema validates it.
   async dispatch(route: string, input: unknown, ctx: IpcContext): Promise<z.infer<S[keyof S]['output']>> {
     // Inherited Object.prototype names are not registered routes.
     if (!Object.hasOwn(this.schemas, route)) {

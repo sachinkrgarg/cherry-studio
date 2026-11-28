@@ -755,7 +755,6 @@ function buildVertexConfig(
     ? { ...googleCredentials, clientEmail, privateKey: formatPrivateKey(privateKey ?? '') }
     : undefined
 
-  // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Legacy partial credentials may omit clientEmail; preserve the SDK authentication path and its errors instead of inventing a required value.
   const sdkCredentials = creds as NonNullable<ProviderConfig<'google-vertex'>['providerSettings']>['googleCredentials']
 
   const modelId = ctx.model.apiModelId ?? ctx.model.id

@@ -8,7 +8,7 @@ interface HistoricalToolMetadataFields {
   resultProviderMetadata?: unknown
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Persisted provider namespaces can contain opaque legacy fields; this guard checks only their object container.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Persisted provider namespaces can contain opaque legacy fields; this guard checks only their object container.
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -16,7 +16,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function getMetadataRecord(
   part: CherryMessagePart,
   field: (typeof METADATA_FIELDS)[number]
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Container validation leaves historical provider fields untyped; parent readers check the fields they consume.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Container validation leaves historical provider fields untyped; parent readers check the fields they consume.
 ): Record<string, unknown> | undefined {
   // SAFETY: Historical parts may carry these fields outside the SDK union; the object container is checked below.
   const value = (part as HistoricalToolMetadataFields)[field]
@@ -62,9 +62,9 @@ export function hasPartParentToolCallId(part: CherryMessagePart): boolean {
   return !!getPartParentToolCallId(part)
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- This edit preserves opaque provider namespaces and removes only the two legacy parent-link fields.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- This edit preserves opaque provider namespaces and removes only the two legacy parent-link fields.
 function stripParentFields(metadata: Record<string, unknown>): Record<string, unknown> {
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Copy-on-write metadata must retain unvalidated namespace values without normalizing or serializing them.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Copy-on-write metadata must retain unvalidated namespace values without normalizing or serializing them.
   let next: Record<string, unknown> | undefined
 
   for (const namespace of PARENT_METADATA_NAMESPACES) {
@@ -81,7 +81,7 @@ function stripParentFields(metadata: Record<string, unknown>): Record<string, un
 }
 
 export function stripPartParentToolMetadata(part: CherryMessagePart): CherryMessagePart {
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: Only legacy parent metadata is edited; required SDK fields and opaque extensions are retained.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: Only legacy parent metadata is edited; required SDK fields and opaque extensions are retained.
   const source = part as typeof part & Record<string, unknown>
   let next: typeof source | undefined
 

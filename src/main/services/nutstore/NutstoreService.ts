@@ -147,6 +147,5 @@ function readWebDavResponse(xml: string): WebDAVResponse {
     removeNSPrefix: true
   })
 
-  // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- XMLParser does not validate WebDAV; retain the legacy numeric-value and singleton-response projection without claiming a decoded DTO.
   return parser.parse(xml) as WebDAVResponse
 }

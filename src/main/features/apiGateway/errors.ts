@@ -19,26 +19,25 @@ const logger = loggerService.withContext('ApiGatewayErrors')
 const providerDetails = Symbol('internal provider details')
 
 type ProviderDetails = {
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SDK data fallback may contain native values; authenticated dialect serialization owns its final JSON representation.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SDK data fallback may contain native values; authenticated dialect serialization owns its final JSON representation.
   body: Record<string, unknown>
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Provider fields and native cause codes are preserved here; presentation readers validate the fields they consume.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Provider fields and native cause codes are preserved here; presentation readers validate the fields they consume.
   error: Record<string, unknown>
   headers: Record<string, string>
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters, anti-slop/no-unsafe-dictionary-type -- Native SDK data, causes and decoded bodies share this object-container check; individual fields remain unvalidated.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Native SDK data, causes and decoded bodies share this object-container check; individual fields remain unvalidated.
 function record(value: unknown): Record<string, unknown> | undefined {
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: The non-array object container is checked; this view makes no claim about its native field values.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: The non-array object container is checked; this view makes no claim about its native field values.
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined
 }
 
 /** Retain provider response details only for authenticated in-process runtime requests. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Thrown and streamed failures include non-Error values and serialized error objects; normalize only checked fields before writing client envelopes.
 export function internalGatewayError(error: unknown, fallback: SerializedError): SerializedError {
   error = getTerminalModelError(error)
   if (!(error instanceof Error) && !APICallError.isInstance(error)) return fallback
   const api = APICallError.isInstance(error) ? error : undefined
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Parsed JSON and the SDK data fallback merge here; native fallback values must survive until dialect serialization.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Parsed JSON and the SDK data fallback merge here; native fallback values must survive until dialect serialization.
   let body: Record<string, unknown> = {}
 
   try {
@@ -72,7 +71,6 @@ export function internalGatewayError(error: unknown, fallback: SerializedError):
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Raw gateway failures may omit the private metadata marker; its value is owned by internalGatewayError in this module.
 function detailsOf(error: unknown): ProviderDetails | undefined {
   if (error === null || typeof error !== 'object' || !(providerDetails in error)) return undefined
 
@@ -102,7 +100,6 @@ export function objectGatewayError(error: unknown, fallback: SerializedError, fo
 
 type GatewayErrorContext = Parameters<ErrorHandler<{ DATA_API: DataApiError }>>[0]
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Thrown and streamed failures include non-Error values and serialized error objects; normalize only checked fields before writing client envelopes.
 const messageOf = (error: unknown, fallback: string): string =>
   error instanceof Error && error.message ? error.message : fallback
 
@@ -185,7 +182,6 @@ function googleStatusName(status: number): string {
  * extras (`stack`, `url`, `requestBodyValues`, `responseBody`, `responseHeaders`)
  * are intentionally ignored so they never reach the client.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Thrown and streamed failures include non-Error values and serialized error objects; normalize only checked fields before writing client envelopes.
 function extractError(error: unknown) {
   if (error === null || typeof error !== 'object') return {}
 
@@ -243,7 +239,6 @@ function publicContextOverflowMessage(message: string | undefined): string {
   return `context_length_exceeded: ${detail}`
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- HTTP and SSE boundaries pass native or serialized failures; extract checked presentation fields once before dialect formatting.
 function normalizeProviderError(error: unknown) {
   const extracted = extractError(error)
   const details = detailsOf(error)
@@ -421,7 +416,6 @@ function transformGoogleError(error: ReturnType<typeof normalizeProviderError>) 
  * AI-SDK error extras), so the streaming and non-streaming error shapes match and
  * neither leaks `stack` / `url` / request/response bodies to the client.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Thrown and streamed failures include non-Error values and serialized error objects; normalize only checked fields before writing client envelopes.
 export function buildStreamErrorFrame(outputFormat: OutputFormat, error: unknown): string {
   const normalized = normalizeProviderError(error)
 

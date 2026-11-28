@@ -5,7 +5,6 @@ const logger = loggerService.withContext('utils/dom')
 export function getEventTargetNode(target: EventTarget | null): Node | null {
   if (!target || !('nodeType' in target) || typeof target.nodeType !== 'number') return null
 
-  // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Browser event targets supply native nodes; this bridge preserves cross-realm identity and does not validate arbitrary external objects.
   return target as Node
 }
 

@@ -67,7 +67,6 @@ export class DurableProjection {
 
   constructor(
     readonly ref: Thread,
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- ThreadFeed isolates subscriber failures and forwards their original rejection value to the runtime reporter.
     report: (error: unknown) => void
   ) {
     this.feed = new ThreadFeed(
@@ -335,7 +334,6 @@ export class DurableProjection {
       publication?.type === 'snapshot'
         ? { inputs: publication.inputs, events: [] }
         : this.acceptInputFacts(previousState.inputs, publication?.changes ?? [])
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Native ConversationView mounts LiveDoc in this captured revision; its docs dictionary erases the token/value association, not a guarantee of full payload validation.
     const live = view.docs['pi.live'] as LiveState | undefined
     const completion = publication && this.advanceRun(live?.run, inputs, publication.type, view.entries.at(-1)?.id)
     const content = this.committedContent(view.entries)

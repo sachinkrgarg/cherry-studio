@@ -116,7 +116,6 @@ interface ProvisionalNavigation {
   restoreEnabled: boolean
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Guest webview messages are raw cross-context values; match snapshot-ready session and request strings before accepting the signal.
 const snapshotEnvelope = (value: unknown) => {
   if (!value || typeof value !== 'object') return null
 

@@ -113,12 +113,11 @@ interface ComposerClipboardDraft {
   tokens: readonly ComposerClipboardDraftToken[]
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Clipboard fragments, tokens and file handles have separate field validators; this shared guard only checks their raw containers.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Clipboard fragments, tokens and file handles have separate field validators; this shared guard only checks their raw containers.
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Clipboard JSON and opaque source-token metadata supply these fields; accept only actual strings before sanitizing or restoring tokens.
 function readString(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined
 }
@@ -127,7 +126,6 @@ function getFileExtensionFromName(name: string | undefined) {
   return name?.match(/\.[^.]+$/)?.[0] ?? ''
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Clipboard and source-token file metadata are untyped; accept only finite numeric sizes for display and restored attachments.
 function readNumber(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
 }
@@ -145,7 +143,6 @@ function isFileType(value: unknown): value is FileType {
 }
 
 function readFileDisplayPayload(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- File payloads come from forgeable clipboard JSON or opaque token metadata; copy only checked display fields and an explicitly allowed handle, never paths.
   payload: unknown,
   options: { includeHandle?: boolean } = {}
 ): FileClipboardPayload | undefined {
@@ -220,7 +217,6 @@ function resolveFileRestorationHandle(handle: string, sourceId: string): Compose
 
 function createAttachmentFromWritePayload(
   token: Pick<ComposerClipboardSourceToken, 'id' | 'label'>,
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Source-token payloads are opaque; require a matching file source ID and a validated local path or Blob before registering a session restoration handle.
   payload: unknown
 ): ComposerAttachment | null {
   if (!isRecord(payload)) return null
@@ -285,7 +281,6 @@ function registerTrustedPromptFragmentNonce(): string {
   return nonce
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Any app can forge clipboard MIME data; only a string nonce retained in this renderer session may restore hidden prompt text.
 function isTrustedPromptFragmentNonce(nonce: unknown): boolean {
   const value = readString(nonce)
 
@@ -303,7 +298,6 @@ function hasUnsafeComposerClipboardFileTokenId(token: Pick<ComposerClipboardSour
   return isComposerFileTokenPathLike(id)
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- A token rejected by the clipboard sanitizer reaches this fallback; inspect its kind and string ID to downgrade path-like file IDs to visible text.
 function isUnsafeComposerClipboardFileToken(token: unknown) {
   if (!isRecord(token)) return false
 
@@ -329,7 +323,6 @@ function createComposerClipboardTextHtml(text: string): string {
   return `<p>${inlineHtml || '<br>'}</p>`
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Clipboard JSON or unsanitized composer metadata supplies tokens; validate kind, label, safe ID and whitelisted payload before emitting a clipboard token.
 function sanitizeComposerClipboardToken(
   token: unknown,
   mode: 'read' | 'write',
@@ -369,7 +362,6 @@ function sanitizeComposerClipboardToken(
 }
 
 function sanitizeComposerClipboardSegment(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Clipboard fragment segments are forgeable JSON; validate their variant and fields, and gate hidden prompt restoration on session trust.
   segment: unknown,
   trustedPromptText: boolean
 ): ComposerClipboardSegment | null {

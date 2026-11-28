@@ -4679,7 +4679,7 @@ export class AgentSessionMessageService {
         }
 
         // SAFETY: Retired cards retain undecided approval metadata so a late answer can still settle them.
-        // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- SDK output-error permits only approved metadata; this archived state deliberately differs.
+        // oxlint-disable-next-line quality/no-chained-type-assertions -- SDK output-error permits only approved metadata; this archived state deliberately differs.
         return { ...part, state: 'output-error', errorText } as unknown as CherryMessagePart
       })
       tx.update(sessionMessagesTable).set({ updatedAt }).where(eq(sessionMessagesTable.id, parked.id)).run()

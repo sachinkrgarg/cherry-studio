@@ -1,67 +1,24 @@
 # Lint rules
 
-## Anti-slop
+## Quality rules (@cloudflare/oxlint-config)
 
-The local [anti-slop plugin](anti-slop/UPSTREAM.md) runs in the existing Oxlint
-gate, including CI and `lint:fix`. All 18 generic rules and native
-`oxc/no-accumulating-spread` are available. `.oxlintrc.json` activates a rule as an
-error only after its repository findings are cleared and its contracts verified.
-`oxlint` and `@oxlint/plugins` must stay pinned to the same exact version.
+`oxlint.config.ts` extends `@cloudflare/oxlint-config` (built on `@nkzw/oxlint-config`) and runs in the existing Oxlint gate, including CI and `lint:fix`. Its 12 built-in `quality/*` rules and native `oxc/no-accumulating-spread` companion replace the earlier vendored `anti-slop` plugin:
 
-Upstream has no official npm package and supports copying its source. The plugin
-lives directly under `scripts/lint/anti-slop/`; its source, licenses and provenance
-are preserved. Repository lint, formatting and application typechecking exclude
-this upstream copy. Its generic entry point can be typechecked separately
-with TypeScript import extensions enabled. Effect-specific sources are omitted
-because this repository does not use Effect.
+- `quality/no-reflect-apply`, `quality/no-reflect-get`
+- `quality/no-object-parameters`
+- `quality/no-array-filter-map`, `quality/no-reduce-accumulator-copy`, `oxc/no-accumulating-spread`
+- `quality/no-conditional-empty-object-spread`
+- `quality/no-unknown-type-aliases`, `quality/no-unknown-returns`
+- `quality/no-known-value-widening`, `quality/no-widen-then-assert`
+- `quality/no-chained-type-assertions`, `quality/no-unsafe-dictionary-type`
 
-`no-shape-in-symbol-names` is deliberately disabled, not pending cleanup. Its
-substring ban rejects legitimate geometry, schema and persisted contract names;
-restricting only bare `Shape` declarations would still enforce a naming preference
-without establishing a better type contract. Keep the upstream implementation
-available without a local fork.
+All 12 `quality/*` rules and `oxc/no-accumulating-spread` are active as errors in production source, with a scoped baseline override in `oxlint.config.ts` tracking untouched `origin/main` files added after the migration base. Newly introduced `@cloudflare/oxlint-config` rules that already pass across the repository stay active as errors; rules with pre-existing violations are temporarily set to `'off'` in `oxlint.config.ts` and enabled rule-by-rule following the preset's migration workflow.
 
-`no-runtime-typeof` is also deliberately disabled. It rejects primitive checks
-inside existing boundary decoders and Zod custom validators without identifying
-where validation belongs. Preserve those checks and the upstream source; adding
-duplicate parsers or broad suppressions would not improve their contracts. The
-enforcement target is the other 16 generic rules and the native companion.
+Test files and test-only directories (including `scripts/e2e/`, `scripts/utility-process-smoke/`, and `scripts/voice-runtime-smoke/`) disable `quality/*` rules and `oxc/no-accumulating-spread`. Invalid-input fixtures, partial native mocks, and historical test data have different constraints from production inputs; preserve substantive contract fixes without expanding fixtures solely to satisfy lint.
 
-Unconfigured rules are pending migration, not proof that their source is clean.
-Each rule-specific stack layer clears that rule's findings, verifies affected
-contracts, and enables it as an error. Do not weaken an activated rule, exempt owned
-source directories or disguise module mocks to make it pass. Test files and test-only
-directories temporarily disable all anti-slop rules and the native
-`oxc/no-accumulating-spread` companion, including the dedicated `scripts/e2e/` and
-`scripts/utility-process-smoke/` harnesses. Partial mocks, invalid inputs and historical
-fixtures have different constraints from production inputs; keep substantive contract
-fixes without expanding fixtures just to satisfy this migration. Other test lint
-rules retain their scope. Production activation continues rule by rule. Boundary parsing,
-reflection, assertions and test dependencies need contract-specific migration;
-replacing omitted fields with `undefined` or changing callback order is not a safe
-mechanical cleanup. The [migration Spec](../../.agents/notes/proposed/process/2026-11-18-anti-slop-lint.md)
-defines the target and incremental acceptance criteria.
+Run `pnpm test:scripts scripts/lint/__tests__/anti-slop.test.ts` to verify all 12 `quality/*` rules, `oxc/no-accumulating-spread`, and test-file exemptions against `oxlint.config.ts`. Use `pnpm exec oxlint --deny-warnings <changed-files>` for scoped checks and run existing consumer tests for any modified contracts.
 
-For a migration inventory, copy the complete root configuration and override only
-the selected rule. An extending diagnostic configuration does not preserve the
-root `ignorePatterns`. Keep generated configurations at the repository root for
-relative plugin paths, and record the exact probe commit and effective scope.
-
-`node scripts/lint/apply-readable-spacing.mjs` replays the spacing migration using
-the upstream fixer. It copies the root scope and test exemptions into a temporary
-configuration, disables unrelated rules only for this edit, and removes that
-configuration afterwards. It does not replace the production lint gate; CI must
-verify the resulting source with the actual repository configuration.
-
-Run `pnpm test:scripts scripts/lint/__tests__/anti-slop.test.ts` to verify every
-available rule using a focused configuration extending the repository config.
-Rule-specific layers also add probes of actual repository enforcement. Use
-`pnpm exec oxlint --deny-warnings <changed-files>` for a cleanup batch. Run spacing
-autofix only on that batch, then the formatter, and confirm a second pass is stable.
-Existing consumer tests must still pass; lint alone does not prove behavior.
-
-These AST/scope rules do not perform cross-file TypeScript type analysis, establish
-accumulator ownership or prove that all quadratic work is absent.
+These AST and lexical-scope rules do not perform cross-file TypeScript type analysis, establish accumulator ownership, or prove that all quadratic work is absent.
 
 ## Structured cloning
 
@@ -133,8 +90,7 @@ Use `pnpm exec oxlint --deny-warnings <changed-files>` for integration checks.
 The shadcn plugin is installed, but `no-raw-colors` and `no-unknown-classes` are
 currently disabled while existing callers are audited incrementally. The ScrollArea
 padding rule remains an error. Re-enabling shadcn warnings will block CI under
-`--deny-warnings`. Exact class exceptions retained in
-`.oxlintrc.json` cover existing global CSS and DOM hooks; they do not allow arbitrary
+`--deny-warnings`. Exact class exceptions retained in `oxlint.config.ts` cover existing global CSS and DOM hooks; they do not allow arbitrary
 Tailwind utilities. `outline-dot` and `outline-text` are descendant selector hooks,
 not raw outline colors. Undefined color utilities must use the semantic tokens in DESIGN.md.
 

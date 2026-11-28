@@ -194,7 +194,7 @@ const LEGACY_PROVIDER_BY_TYPE: ReadonlyMap<string, string> = new Map([
   ['assistant', SIDEBAR_SHORTCUT_PROVIDER_IDS.ASSISTANT]
 ])
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Stored sidebar items may belong to future versions; validate known fields and preserve uninterpreted fields on forward-compatible items.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Stored sidebar items may belong to future versions; validate known fields and preserve uninterpreted fields on forward-compatible items.
 type SidebarCandidate = Record<string, unknown>
 
 function isRecord(value: unknown): value is SidebarCandidate {
@@ -279,7 +279,6 @@ function isForwardCompatibleSidebarItem(value: SidebarCandidate): value is Sideb
 }
 
 /** Normalize storage, migrate legacy leaves, and preserve future items. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Preference JSON has no runtime value schema; check the array before normalizing items and preserving future variants.
 export function normalizeSidebarShortcutItems(values: unknown): SidebarStoredItem[] {
   if (!Array.isArray(values)) return []
 
@@ -309,7 +308,6 @@ export function normalizeSidebarShortcutItems(values: unknown): SidebarStoredIte
   return items
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Reads unvalidated preference JSON; normalization checks the array and item boundaries before selecting visible shortcuts.
 export function getVisibleSidebarShortcutItems(values: unknown): SidebarShortcutItem[] {
   return normalizeSidebarShortcutItems(values).filter(isSidebarShortcutItem)
 }

@@ -188,7 +188,6 @@ function startTurnRootSpans(
  * (which take over ending them). Each `end()` is isolated so one failure
  * can't strand the rest.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Dispatch preparation can reject arbitrary values; best-effort span cleanup must not replace the original failure.
 function endTurnRootSpansWithError(spans: Array<{ span: Span }>, error: unknown): void {
   const fallbackMessage = 'prepareDispatch failed before stream launch'
   const message = error instanceof Error ? getErrorMessage(error, fallbackMessage) : fallbackMessage

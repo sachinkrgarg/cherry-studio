@@ -20,7 +20,6 @@ const CODE_TO_KIND: ReadonlyMap<string, NetworkFailureKind> = new Map(
  * `TypeError: fetch failed` with the errno one level down.
  */
 export function classifyNetworkError(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- DNS, TLS and HTTP catches include arbitrary rejections and wrapped causes; classify recognized transport codes without asserting a single error class.
   error: unknown,
   httpStatus?: number
 ): Pick<Extract<NetworkLayerResult, { status: 'failed' }>, 'kind' | 'code'> {
@@ -40,7 +39,7 @@ export function classifyNetworkError(
     if (chain.length === 5) break
 
     try {
-      // oxlint-disable-next-line anti-slop/no-reflect-get -- Causes are opaque rejection values; contain getter/Proxy failures without losing the current error's evidence.
+      // oxlint-disable-next-line quality/no-reflect-get -- Causes are opaque rejection values; contain getter/Proxy failures without losing the current error's evidence.
       current = typeof current === 'object' || typeof current === 'function' ? Reflect.get(current, 'cause') : undefined
     } catch {
       break
@@ -69,7 +68,7 @@ export function classifyNetworkError(
     try {
       if (value === null || (typeof value !== 'object' && typeof value !== 'function')) continue
 
-      // oxlint-disable-next-line anti-slop/no-reflect-get -- Only the two recognized caller-abort names are consumed; an unreadable name must not discard another cause's evidence.
+      // oxlint-disable-next-line quality/no-reflect-get -- Only the two recognized caller-abort names are consumed; an unreadable name must not discard another cause's evidence.
       const name = Reflect.get(value, 'name')
 
       if (name === 'AbortError' || name === 'TimeoutError') {
@@ -86,7 +85,6 @@ export function classifyNetworkError(
   return { kind: 'unknown', code: nodeCode ?? chromiumCode }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Probe operations reject without a typed error contract; retain timing/status and classify the original failure into the network result envelope.
 function failed<T>(started: number, error: unknown, httpStatus?: number): NetworkLayerResult<T> {
   return { status: 'failed', durationMs: performance.now() - started, ...classifyNetworkError(error, httpStatus) }
 }

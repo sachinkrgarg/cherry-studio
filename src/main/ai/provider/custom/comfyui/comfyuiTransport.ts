@@ -91,11 +91,10 @@ const promptResponseSchema = z.object({ prompt_id: z.string().min(1) })
 const uploadResponseSchema = z.object({ name: z.string().min(1), subfolder: z.unknown().optional() })
 const systemStatsSchema = z.object({ system: z.unknown().optional() })
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Dynamic task and node IDs select fields from remote JSON objects; their values remain unvalidated until consumed.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Dynamic task and node IDs select fields from remote JSON objects; their values remain unvalidated until consumed.
 type ResponseObject = { readonly [field: string]: unknown }
 
 const responseObjectSchema = z.custom<ResponseObject>(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Check only the remote object container, preserving own prototype-named IDs that Zod record parsing drops.
   (value: unknown) => typeof value === 'object' && value !== null && !Array.isArray(value)
 )
 
@@ -206,9 +205,7 @@ class ComfyuiTransport implements ImageGenerationTransport {
       )
     ])
 
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- The existing converter accepts vendor workflow extensions without complete runtime validation; retain that compatibility contract instead of treating HTTP success as shape proof.
     const workflow = rawWorkflow as Parameters<typeof convertUiWorkflowToPrompt>[0]
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Backend widget declarations and their order remain unvalidated converter input; a strict parallel schema would change custom-node compatibility.
     const objectInfo = rawObjectInfo as ObjectInfo
 
     // A seed the workflow set to `randomize` is redrawn per run, as the frontend

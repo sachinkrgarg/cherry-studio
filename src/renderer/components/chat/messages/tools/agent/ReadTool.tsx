@@ -47,7 +47,6 @@ const getReadImages = (output: unknown): Array<{ data: string; mimeType: string 
   })
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Read results include SDK files, raw text and mixed runtime content; retain only verified text without discarding valid sibling blocks.
 const normalizeOutputString = (output: unknown): string | null => {
   if (!output) return null
 

@@ -148,7 +148,7 @@ export interface AgentRuntimeToolApprovalRequest {
   approvalId: string
   toolCallId: string
   toolName: string
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Approval transports tool-specific raw input; selected guards and the chosen tool own its field checks.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Approval transports tool-specific raw input; selected guards and the chosen tool own its field checks.
   input: Record<string, unknown>
   presentation: 'stream' | 'message'
   providerMetadata?: LanguageModelV3ToolApprovalRequest['providerMetadata']
@@ -410,7 +410,6 @@ export interface AgentSessionRuntimeDriver {
   recoverWork?(blocked: ReadonlySet<string>, canWrite: () => boolean): Promise<void>
   fork?(input: RuntimeForkInput): Promise<RuntimeForkResult>
   /** Validate the opaque checkpoint and its claimed product binding when supplied. */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Persisted checkpoints remain opaque until the selected driver validates its schema and native binding.
   isForkCheckpoint?(value: unknown, binding?: Pick<AgentSessionContextRow, 'backendId' | 'nativeThreadId'>): boolean
   /**
    * Per-driver session prerequisite check: throws if the session can't be
@@ -452,7 +451,7 @@ export interface AgentSessionRuntimeDriver {
    * Diagnostic events (API errors, retries, failing tools, hook errors) from the tail of this runtime's
    * own transcript for a resume token, unredacted. Undefined when no readable transcript exists.
    */
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Runtime-native diagnostic values remain opaque until Doctor redacts them for model use.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Runtime-native diagnostic values remain opaque until Doctor redacts them for model use.
   readTranscriptEvidence?(resumeToken: string, maxEntries: number): Promise<Record<string, unknown>[] | undefined>
 }
 

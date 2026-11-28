@@ -14,7 +14,7 @@ import {
 
 import { mergeDataUi } from './runtime'
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- React slots forward native and custom props verbatim; only ref, event, style, className and data-ui fields are interpreted here.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- React slots forward native and custom props verbatim; only ref, event, style, className and data-ui fields are interpreted here.
 type AnyProps = Record<string, unknown>
 
 type RefTarget = Ref<unknown> | null | undefined
@@ -22,7 +22,7 @@ type RefTarget = Ref<unknown> | null | undefined
 // Match React event callback variance while retaining the callback's result.
 type SlotHandler<Result> = { invoke(...args: unknown[]): Result }['invoke']
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Event variance adds a callable view without parsing the other forwarded native and custom props.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Event variance adds a callable view without parsing the other forwarded native and custom props.
 type SlotProps<Result> = AnyProps & {
   [Name in `on${Capitalize<string>}`]?: SlotHandler<Result>
 } & {
@@ -33,7 +33,6 @@ type UiDataSlotProps<Result> = SlotProps<Result> & {
   children?: ReactElement<SlotProps<Result>> | ReactPortal | Exclude<ReactNode, ReactElement>
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- React asChild refs may hold DOM nodes or custom imperative handles; forward the opaque instance and preserve cleanup semantics.
 function setForwardedRef(ref: RefTarget, node: unknown): void | (() => void) {
   if (typeof ref === 'function') return ref(node)
 
@@ -47,7 +46,7 @@ function setForwardedRef(ref: RefTarget, node: unknown): void | (() => void) {
  * UiDataSlot can merge slot props itself — see the UiDataSlot comment.
  */
 function mergeSlotProps<Result>(slotProps: SlotProps<Result>, childProps: SlotProps<Result>): SlotProps<Result> {
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- Slot props remain open so native and custom child fields survive event composition verbatim.
+  // oxlint-disable-next-line quality/no-known-value-widening -- Slot props remain open so native and custom child fields survive event composition verbatim.
   const overrideProps: SlotProps<Result> = { ...childProps }
 
   for (const propName in childProps) {
@@ -76,7 +75,7 @@ function mergeSlotProps<Result>(slotProps: SlotProps<Result>, childProps: SlotPr
     }
   }
 
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- The merged child keeps the same opaque prop and callback-result contract as both inputs.
+  // oxlint-disable-next-line quality/no-known-value-widening -- The merged child keeps the same opaque prop and callback-result contract as both inputs.
   return { ...slotProps, ...overrideProps }
 }
 
@@ -114,7 +113,6 @@ export function UiDataSlot<Result>({ ref, children, ...slotProps }: UiDataSlotPr
   latest.current.forwarded = ref
 
   const stableRef = useMemo(() => {
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The cloned child's React ref owns the instance type; this stable callback transparently forwards it to both captured targets.
     return (node: unknown) => {
       const refs = [latest.current.forwarded, latest.current.child]
       let hasCleanup = false

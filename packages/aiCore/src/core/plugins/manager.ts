@@ -143,7 +143,6 @@ export class PluginManager<TParams = unknown, TResult = unknown> {
     hookName: 'onRequestStart' | 'onRequestEnd' | 'onError',
     context: AiRequestContext<TParams, TResult>,
     result?: TResult,
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Executors may reject with any value; error hooks receive the original rejection without an Error wrapper.
     error?: unknown
   ): Promise<void> {
     const promises = this.plugins

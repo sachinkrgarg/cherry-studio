@@ -59,11 +59,10 @@ function choices(field: FormField) {
 
 function McpInteractionDialog({ current, remove }: { current: Interaction; remove: (id: string) => void }) {
   const { t } = useTranslation()
-  // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Main checks canonical elicitation fields with URL compatibility but forwards raw extensions; this existing view does not validate all FormField extensions.
   const params = (current.payload as { params?: ElicitationParams })?.params ?? {}
   const schema = params.requestedSchema
 
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Server defaults remain unvalidated until the requested form schema is checked on acceptance; preserve them for the controls and validator.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Server defaults remain unvalidated until the requested form schema is checked on acceptance; preserve them for the controls and validator.
   const [values, setValues] = useState<Record<string, unknown>>(() =>
     Object.fromEntries(
       Object.entries(schema?.properties ?? {})

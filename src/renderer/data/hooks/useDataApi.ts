@@ -650,7 +650,6 @@ export function useMutation<TPath extends ApiPath, TMethod extends 'POST' | 'PUT
         }
 
         try {
-          // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Preserve the legacy callback's raw rejection; SWR side-effect failures are not guaranteed Error instances.
           opts?.onError?.(err as Error)
         } catch (callbackErr) {
           logger.warn(`onError callback failed while handling ${method} ${String(path)}`, {
@@ -796,7 +795,7 @@ export function useReadCache() {
   return useCallback(
     <TResponse = unknown>(
       path: ConcreteApiPaths | TemplateApiPaths,
-      // oxlint-disable-next-line anti-slop/no-object-parameters -- Cache identity accepts endpoint-owned query objects without interpreting or validating their fields.
+      // oxlint-disable-next-line quality/no-object-parameters -- Cache identity accepts endpoint-owned query objects without interpreting or validating their fields.
       query?: object,
       infinite?: { limit: number }
     ): TResponse | undefined => {
@@ -853,7 +852,7 @@ export function useWriteCache() {
     async <TResponse = unknown>(
       path: ConcreteApiPaths | TemplateApiPaths,
       value: TResponse,
-      // oxlint-disable-next-line anti-slop/no-object-parameters -- Cache identity accepts endpoint-owned query objects without interpreting or validating their fields.
+      // oxlint-disable-next-line quality/no-object-parameters -- Cache identity accepts endpoint-owned query objects without interpreting or validating their fields.
       query?: object
     ): Promise<void> => {
       const hasQuery = query !== undefined && Object.keys(query).length > 0
@@ -1170,7 +1169,7 @@ function useInfiniteCacheWriter<Page>(resolvedPath: string, options?: InfiniteCa
 
       if (!Array.isArray(pages)) {
         const aggregateState = { ...cache.get(infiniteCacheKey) }
-        // oxlint-disable-next-line anti-slop/no-known-value-widening -- SAFETY: Only SWR's private length key is deleted from a detached clone; its value is never interpreted.
+        // oxlint-disable-next-line quality/no-known-value-widening -- SAFETY: Only SWR's private length key is deleted from a detached clone; its value is never interpreted.
         delete (aggregateState as { _l?: unknown })._l
         cache.set(infiniteCacheKey, aggregateState)
       }
@@ -1560,7 +1559,6 @@ function assertValidPattern(pattern: string): void {
  * @param pattern - Path pattern; trailing `/*` enables prefix matching
  * @returns Filter function for use with SWR's mutate
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- SWR global mutation visits keys owned by unrelated cache users; match only array keys with the selected DataApi path.
 function createKeyMatcher(pattern: string): (key: unknown) => boolean {
   assertValidPattern(pattern)
 
@@ -1583,7 +1581,6 @@ function createKeyMatcher(pattern: string): (key: unknown) => boolean {
  * @param patterns - Array of API paths; each may end with `/*` for prefix matching
  * @returns Filter function for use with SWR's mutate
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- SWR supplies keys from a heterogeneous shared cache; validate the array and leading string before exact or prefix path matching.
 function createMultiKeyMatcher(patterns: string[]): (key: unknown) => boolean {
   patterns.forEach(assertValidPattern)
   const exact = patterns.filter((p) => !p.endsWith('/*'))

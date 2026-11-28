@@ -17,7 +17,6 @@ interface SessionCreateInput {
   title?: string
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Historical and streamed arguments are opaque; project only the string fields used by this card.
 function getInput(input: unknown): SessionCreateInput {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) return {}
   const message = 'message' in input ? input.message : undefined

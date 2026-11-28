@@ -1177,7 +1177,7 @@ export class CacheService {
    */
   private savePersistCache(): void {
     try {
-      // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Persisted values may come from older localStorage data; preserve raw values until JSON serialization handles them.
+      // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Persisted values may come from older localStorage data; preserve raw values until JSON serialization handles them.
       const data: Record<string, unknown> = {}
 
       for (const [key, value] of this.persistCache.entries()) {

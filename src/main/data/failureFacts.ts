@@ -2,7 +2,6 @@ import { type DataApiError, ErrorCode } from '@shared/data/api/errors'
 import type { FailureFacts } from '@shared/types/errorReporting'
 import { isCancellation } from '@shared/utils/errorReporting'
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Database calls and wrapped storage failures can throw any value; inspect bounded cause chains for recognized SQLite codes without changing the failure.
 export function classifyDatabaseFailure(error: unknown): FailureFacts {
   let cause = error
 
@@ -22,7 +21,6 @@ export function classifyDatabaseFailure(error: unknown): FailureFacts {
   return { source: 'application', kind: 'reliability', reason: 'database_failed', outcome: 'failed' }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- ApiServer and middleware catches retain the original rejection beside its normalized DataApiError so cancellation and driver causes remain classifiable.
 export function classifyDataApiFailure(error: unknown, apiError: DataApiError): FailureFacts {
   if (isCancellation(error)) {
     return { source: 'application', kind: 'expected', reason: 'cancelled', outcome: 'cancelled' }

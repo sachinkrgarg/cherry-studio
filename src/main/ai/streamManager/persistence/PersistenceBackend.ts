@@ -93,7 +93,6 @@ export function finalizeInterruptedParts(
 
     if (part.state && TERMINAL_TOOL_STATES.has(part.state)) return part
 
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Interrupted approvals and historical fields survive; output-error deliberately exceeds the SDK union requiring approved:true.
     return {
       ...part,
       state: 'output-error',

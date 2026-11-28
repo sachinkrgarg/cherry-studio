@@ -51,7 +51,7 @@ const RESOLVED_TOOL_STATES: ReadonlySet<string> = new Set([
 ])
 
 function getToolName(part: PermissionToolPart): string {
-  // oxlint-disable-next-line anti-slop/no-reflect-get -- Historical static tool parts can expose a toolName extension; retain its original inherited/virtual read without claiming it is an SDK field.
+  // oxlint-disable-next-line quality/no-reflect-get -- Historical static tool parts can expose a toolName extension; retain its original inherited/virtual read without claiming it is an SDK field.
   const toolName: unknown = Reflect.get(part, 'toolName')
 
   if (typeof toolName === 'string' && toolName.trim()) return toolName
@@ -65,12 +65,11 @@ function getToolDisplayName(toolResponse: ToolResponseLike): string {
   return toolResponse.tool.name
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Permission UI reads versioned runtime tool inputs; only nonempty string fields may become a display title.
 function getStringField(value: unknown, fields: string[]): string | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
 
   for (const field of fields) {
-    // oxlint-disable-next-line anti-slop/no-reflect-get -- Runtime-defined title fields retain inherited and virtual property reads; only nonblank strings are consumed.
+    // oxlint-disable-next-line quality/no-reflect-get -- Runtime-defined title fields retain inherited and virtual property reads; only nonblank strings are consumed.
     const candidate: unknown = Reflect.get(value, field)
 
     if (typeof candidate === 'string' && candidate.trim()) return candidate.trim()

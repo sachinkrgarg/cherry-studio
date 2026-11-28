@@ -473,7 +473,6 @@ export class LifecycleManager extends EventEmitter {
   /**
    * Handle service initialization error based on strategy
    */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Hook failures are arbitrary thrown values; classification and fail-fast wrapping preserve the original cause.
   private handleError(serviceName: string, error: unknown, strategy: 'fail-fast' | 'graceful' | 'custom'): void {
     const cancelled = isCancellation(error)
     logFailure(logger, `Service '${serviceName}' initialization failed:`, error, 'service.initialize', {
@@ -498,7 +497,6 @@ export class LifecycleManager extends EventEmitter {
   /**
    * Emit a lifecycle event
    */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Error events carry the original hook rejection; event consumers own field narrowing.
   private emitLifecycleEvent(event: LifecycleEvent, name: string, state: LifecycleState, error?: unknown): void {
     const payload: LifecycleEventPayload = { name, state, error }
     this.emit(event, payload)
@@ -645,7 +643,6 @@ export class LifecycleManager extends EventEmitter {
       const instance = this.container.getInstance(serviceName)
 
       if (!instance) continue
-      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Promise rejections can contain any value; forward it unchanged to logging and lifecycle observers.
       void instance._doAllReady().catch((error: unknown) => {
         logger.error(`Service '${serviceName}' onAllReady failed:`, error)
         this.emitLifecycleEvent(LifecycleEvents.SERVICE_ERROR, serviceName, LifecycleState.Ready, error)

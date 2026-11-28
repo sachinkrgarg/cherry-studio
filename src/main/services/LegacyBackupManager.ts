@@ -83,7 +83,6 @@ const WINDOWS_UV_EBUSY_ERRNO = -4082
 const BACKUP_ARCHIVE_FILE_MODE = 0o600
 const BACKUP_TEMP_DIR_MODE = 0o700
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Filesystem copy failures can reject arbitrary values; only LevelDB lock Error codes qualify for this exception.
 const isSkippableLevelDbLockError = (sourcePath: string, error: unknown): boolean => {
   const parentDirectory = path.basename(path.dirname(sourcePath)).toLowerCase()
   const isLevelDbDirectory = parentDirectory === 'leveldb' || parentDirectory.endsWith('.leveldb')
@@ -161,7 +160,6 @@ export class BackupActiveWritersError extends Error {
 
 class BackupInputError extends Error {}
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Backup/restore and WebDAV/S3 operations catch arbitrary failures; classify known preconditions, storage, database and file errors without replacing the thrown value.
 export function classifyBackupFailure(error: unknown): FailureFacts {
   if (
     error instanceof BackupOperationBusyError ||
@@ -553,7 +551,6 @@ class BackupManager {
           resolve()
         }
 
-        // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Archive/output stream errors and arbitrary AbortSignal.reason share this reject path, which removes the abort listener first.
         function fail(error: unknown) {
           cleanup()
           reject(error)
@@ -2063,7 +2060,6 @@ class BackupManager {
     }
   }
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Symlink resolution and filesystem reads reject without a typed failure guarantee; record the skipped path and original failure.
   private logSkippedSymlink(sourcePath: string, error: unknown) {
     logger.warn('[BackupManager] Skipping broken or unreadable symlink', { path: sourcePath, error })
   }

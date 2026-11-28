@@ -236,7 +236,6 @@ function toGroupFooterDroppableId(id: UniqueIdentifier) {
 }
 
 function getEventData<TGroup, TItem>(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Dnd-kit copies erased metadata; a private marker must resolve to this list's registered generic group/item payload.
   data: unknown,
   registry: WeakMap<object, RowDragData<TGroup, TItem>>
 ): RowDragData<TGroup, TItem> | null {

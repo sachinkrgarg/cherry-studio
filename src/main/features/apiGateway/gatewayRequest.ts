@@ -73,7 +73,6 @@ export interface MessageConfig {
   /** Raw request headers used only to validate Cherry-internal usage correlation. */
   requestHeaders?: Headers
   agentContext?: AgentGatewayContext
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Gateway callbacks and address resolution may throw arbitrary JavaScript values; normalize failures before setting client-facing status.
   onError?: (error: unknown) => void
   onComplete?: () => void
 }
@@ -81,7 +80,6 @@ export interface MessageConfig {
 /** Read the authenticated request envelope before admitting an upstream model. */
 export function readGatewayRequest(config: MessageConfig) {
   const { inputFormat = 'anthropic', outputFormat = 'anthropic' } = config
-  // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Routes validate a loose envelope, not the complete SDK payload; converters retain this legacy consumption contract and provider extension fields.
   const params = config.params as InputParams
 
   // Client-addressing mistakes are 400s, not 500s. Notably gemini-cli's internal
@@ -89,7 +87,6 @@ export function readGatewayRequest(config: MessageConfig) {
   // model names that can never carry the gateway's providerId prefix — those requests
   // fail here by design (gemini-cli swallows them silently) and must not read as
   // gateway server errors in the logs.
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Gateway callbacks and address resolution may throw arbitrary JavaScript values; normalize failures before setting client-facing status.
   const asClientError = (error: unknown): Error & { status: number } => {
     return Object.assign(error instanceof Error ? error : new Error(String(error)), { status: 400 })
   }

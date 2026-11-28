@@ -28,7 +28,7 @@ function paramsSchema(modelId: string, mode: ImageGenerationMode) {
 
 async function captureRequest(
   mode: ImageGenerationMode,
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Per-model schemas preserve opaque extension fields; the production catalog gate below establishes canonical values.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Per-model schemas preserve opaque extension fields; the production catalog gate below establishes canonical values.
   parsed: Record<string, unknown>,
   files?: ImageModelV3CallOptions['files']
 ) {

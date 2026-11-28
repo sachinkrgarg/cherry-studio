@@ -38,7 +38,6 @@ export interface BuiltinAgentDefinition {
 }
 
 /** Resolve a localized field: string passes through; locale-keyed object resolves by language. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Bundled agent.json is read as raw JSON; accept plain strings or locale maps with string values before provisioning typed defaults.
 function resolveLocalizedField(value: unknown, language: string): string | undefined {
   if (typeof value === 'string') return value
 
@@ -100,7 +99,6 @@ export function loadBuiltinAgentDefinition(
     for (const field of ['skills', 'disabled_tools'] as const) {
       const value = agentConfig[field]
 
-      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Raw skills and disabled_tools arrays must contain only string IDs before the bundle is returned to provisioning.
       if (value !== undefined && (!Array.isArray(value) || value.some((item: unknown) => typeof item !== 'string'))) {
         throw new Error(`Builtin agent ${field} must be a string array`)
       }

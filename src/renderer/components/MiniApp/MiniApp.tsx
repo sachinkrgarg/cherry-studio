@@ -131,7 +131,6 @@ const MiniApp: FC<Props> = ({
         } as const)
       : {}
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Mini-app mutations may reject arbitrary values; DataApi guards select structured failures before generic reporting.
   const reportFailure = (fallbackKey: string) => (err: unknown) => {
     const e = toDataApiError(err)
 

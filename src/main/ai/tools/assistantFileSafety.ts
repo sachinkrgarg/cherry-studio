@@ -57,7 +57,6 @@ try {
 }
 `
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Filesystem rejections are untyped; only a matching code permits recovery.
 export function isErrno(error: unknown, code: string): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === code
 }
@@ -193,7 +192,6 @@ function sameStableFile(
   )
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Preserve arbitrary link rejections; only recognized filesystem codes allow an exclusive-copy fallback.
 function shouldFallbackFromHardLink(error: unknown): boolean {
   return (
     typeof error === 'object' &&

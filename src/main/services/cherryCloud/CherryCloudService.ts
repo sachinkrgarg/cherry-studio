@@ -829,7 +829,6 @@ export class CherryCloudService extends BaseService {
     this.receiptReason = 'initial'
   }
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Endpoint fetch/schema failures and Promise.allSettled rejection reasons must become receipt errors while retaining the last successful value.
   private failedFact<T>(fact: CherryCloudEndpointFact<T>, error: unknown): CherryCloudEndpointFact<T> {
     const message = error instanceof Error ? error.message : String(error)
 

@@ -11,7 +11,6 @@ type StructuredAgentToolProps = {
 
 const PRIMARY_PARAM_KEYS = ['description', 'subject', 'taskId', 'task_id', 'name', 'path', 'action', 'server', 'uri']
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Generic previews accept raw streamed arguments; only strings or individually checked display fields become labels.
 function getPrimaryParam(value: unknown): string | undefined {
   if (typeof value === 'string') return value
 

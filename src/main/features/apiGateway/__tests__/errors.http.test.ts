@@ -64,7 +64,7 @@ type Mode = 'non-streaming' | 'before-commit' | 'after-commit'
 type Case = {
   id: string
   origin: string
-  // oxlint-disable-next-line anti-slop/no-unknown-returns -- Error-boundary cases intentionally return arbitrary thrown values or asynchronous failures; the gateway must classify them without trusting an Error shape.
+  // oxlint-disable-next-line quality/no-unknown-returns -- Error-boundary cases intentionally return arbitrary thrown values or asynchronous failures; the gateway must classify them without trusting an Error shape.
   input: () => unknown
   status: number
   message: string

@@ -83,7 +83,6 @@ export class BootConfigService {
   }
 
   /** Validate runtime input with the selected key's schema before changing state. */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Preference routing validates the key; the corresponding BootConfig schema validates this value before storage or notification.
   public setFromInput<K extends BootConfigKey>(key: K, value: unknown): void {
     const parsed = bootConfigSchema.shape[key].safeParse(value)
 

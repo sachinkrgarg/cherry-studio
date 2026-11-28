@@ -9,7 +9,6 @@ import type { InputFor, OutputFor } from '@shared/ipc/types'
 
 const logger = loggerService.withContext('useMiniAppUpdate')
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Mini-app check and apply IPC failures are unrestricted rejection values; normalize them before interpolating update-error notifications.
 const errorMessage = (error: unknown): string => {
   try {
     const message = error instanceof Error ? error.message : String(error)

@@ -34,7 +34,6 @@ export async function tryRemoteAnthropicCount(
   try {
     const cfg = await providerToAiSdkConfig(provider, model)
 
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Provider settings remain a heterogeneous union; this legacy four-field SDK view is not a decoder, and unsupported configurations keep the existing local fallback.
     const settings = cfg.providerSettings as {
       baseURL?: ClientOptions['baseURL']
       apiKey?: ClientOptions['apiKey']

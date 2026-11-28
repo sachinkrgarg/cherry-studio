@@ -108,7 +108,6 @@ const MdEntry = z
   })
   .loose()
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Cached or fetched models.dev entries pass only a container schema upstream; MdEntry validates each model and skips malformed entries.
 export function parseMdEntry(raw: unknown): CherryMeta | null {
   const p = MdEntry.safeParse(raw)
 
@@ -215,7 +214,6 @@ const OrEntry = z
   .loose()
 
 /** Endpoint-specific reasoning controls published by OpenRouter's model catalog. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- OpenRouter's loaded catalog validates identity only; OrEntry validates the raw reasoning descriptor before deriving endpoint controls.
 export function parseOpenRouterReasoning(raw: unknown): ReasoningSupport | null {
   const parsed = OrEntry.safeParse(raw)
 
@@ -275,7 +273,6 @@ export function mergeOpenRouterReasoningContracts(
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- OpenRouter text/image catalogs contain unvalidated model metadata; OrEntry checks each entry before mapping capabilities and pricing.
 export function parseOrEntry(raw: unknown): CherryMeta | null {
   const p = OrEntry.safeParse(raw)
 
@@ -351,7 +348,6 @@ function toSupportSpec(
 }
 
 /** Convert `/images/models` parameter descriptors into OpenRouter-specific painting controls. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- OpenRouter image entries contain raw supported_parameters; OrEntry and OrParamDescriptor validate the envelope and each advertised control.
 export function parseOrImageGeneration(raw: unknown): ImageGenerationSupport | null {
   const p = OrEntry.safeParse(raw)
 

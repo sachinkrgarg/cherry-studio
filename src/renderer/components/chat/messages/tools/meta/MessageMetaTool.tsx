@@ -110,7 +110,7 @@ const MessageMetaTool: FC<Props> = ({ toolResponse, toolName }) => {
 
 function useTitleLabel(toolResponse: ToolResponseLike, name: MetaToolName): string {
   const { arguments: args } = toolResponse
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- Native, streamed and persisted arguments may be arrays or text; this guard verifies the envelope before each field is checked.
+  // oxlint-disable-next-line quality/no-known-value-widening -- Native, streamed and persisted arguments may be arrays or text; this guard verifies the envelope before each field is checked.
   const argRecord = isRecord(args) ? args : undefined
 
   switch (name) {
@@ -348,7 +348,7 @@ const ToolExecBody: FC<{ toolResponse: ToolResponseLike }> = ({ toolResponse }) 
 
 // ── Shared render helpers ──────────────────────────────────────────
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Native and extension arguments have no shared value schema; formatArgValue safely formats each raw entry for display.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Native and extension arguments have no shared value schema; formatArgValue safely formats each raw entry for display.
 const ArgsBlock: FC<{ args?: Record<string, unknown> }> = ({ args }) => {
   const { t } = useTranslation()
   const entries = useMemo(() => (args ? Object.entries(args) : []), [args])
@@ -379,12 +379,11 @@ const ResponseBlock: FC<{ title: string; children: React.ReactNode }> = ({ title
   </ResponseSectionStyled>
 )
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Meta-tool envelopes and inner arguments retain native values; field readers check strings and argument tables use safeToString.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Meta-tool envelopes and inner arguments retain native values; field readers check strings and argument tables use safeToString.
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Native and extension tool results have heterogeneous payloads; render them without trusting serialization hooks.
 function stringifyResponse(value: unknown): string {
   return safeToString(value, 2)
 }

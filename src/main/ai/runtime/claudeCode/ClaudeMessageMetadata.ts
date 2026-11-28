@@ -347,11 +347,7 @@ export class ClaudeMessageMetadata {
     }
   }
 
-  private buildToolOutput(
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Runtime tool output includes native and archived tool-specific bodies; inspect raw non-text content before adding MCP display metadata.
-    output: unknown,
-    state: ToolMetadata
-  ): unknown {
+  private buildToolOutput(output: unknown, state: ToolMetadata): unknown {
     if (state.toolType !== 'mcp') return normalizeClaudeToolResult(output)
     const content = hasMcpNonTextContent(output) ? normalizeMcpToolContent(output) : normalizeClaudeToolResult(output)
     const metadata: JSONObject = {
@@ -367,12 +363,11 @@ export class ClaudeMessageMetadata {
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Native and archived tool blocks are opaque until MCP recognition or selected legacy-field checks; this guard verifies only their container.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Native and archived tool blocks are opaque until MCP recognition or selected legacy-field checks; this guard verifies only their container.
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Unrecognized tool-result values and content blocks need a text fallback; JSON serialization may fail for non-JSON native values.
 function stringifyJsonValue(value: unknown): string {
   if (typeof value === 'string') return value
 
@@ -383,7 +378,6 @@ function stringifyJsonValue(value: unknown): string {
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Native and archived results may be a block array, a content envelope or a scalar; verify the array container before traversing blocks.
 function getContentArray(value: unknown): unknown[] | undefined {
   if (Array.isArray(value)) return value
 
@@ -392,7 +386,6 @@ function getContentArray(value: unknown): unknown[] | undefined {
   return undefined
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Mixed native/archive blocks must pass MCP recognition or checked legacy base64-image fields; unrecognized blocks become text.
 function normalizeMcpContentBlock(block: unknown): JSONObject {
   if (isMcpContentBlock(block)) {
     try {
@@ -421,7 +414,6 @@ function normalizeMcpContentBlock(block: unknown): JSONObject {
   return { type: 'text', text: stringifyJsonValue(block) }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Raw MCP results can use array or content-envelope forms; recognize the container and normalize each block before display.
 function normalizeMcpToolContent(value: unknown): JSONValue[] {
   const content = getContentArray(value)
 
@@ -430,7 +422,6 @@ function normalizeMcpToolContent(value: unknown): JSONValue[] {
   return [{ type: 'text', text: stringifyJsonValue(value) }]
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Archived result bodies are not a guaranteed block union; check containers, block tags and resource.blob before selecting rich MCP rendering.
 function hasMcpNonTextContent(value: unknown): boolean {
   const content = getContentArray(value)
 
@@ -445,7 +436,6 @@ function hasMcpNonTextContent(value: unknown): boolean {
   })
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Runtime ToolResult.output preserves SDK and archive tool-specific bodies; distinguish JSON/text strings, block arrays and object results here.
 export function normalizeClaudeToolResult(result: unknown): unknown {
   if (Array.isArray(result) && result.length > 0) {
     if (

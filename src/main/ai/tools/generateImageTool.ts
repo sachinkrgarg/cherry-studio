@@ -25,7 +25,7 @@ const GENERATE_IMAGE_PROMPT_FIELD = z
 
 type ToolMode = Extract<ImageGenerationMode, 'generate' | 'edit'>
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Model-selected schemas own canonical validation; catalog fallbacks do not establish a universal static value type.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Model-selected schemas own canonical validation; catalog fallbacks do not establish a universal static value type.
 export type GenerateImageToolInput = Partial<Record<CanonicalParamKey, unknown>> & {
   prompt: string
   image_ids?: string[] | null
@@ -145,7 +145,7 @@ export function buildGenerateImageToolSchema(support: ImageGenerationSupport | n
     }
   }
 
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- Model-selected canonical keys need heterogeneous validators; fixed prompt and edit fields keep their own types below.
+  // oxlint-disable-next-line quality/no-known-value-widening -- Model-selected canonical keys need heterogeneous validators; fixed prompt and edit fields keep their own types below.
   const inputShape: Record<string, z.ZodType> = {}
 
   for (const [key, entries] of params) {

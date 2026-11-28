@@ -77,7 +77,6 @@ export class DoctorExecution {
           this.memo.set(key, value)
         }
 
-        // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- The caller-owned memo key must keep one result type across factories; this heterogeneous cache does not validate that contract at runtime.
         return value as ReturnType<typeof factory>
       }
     }

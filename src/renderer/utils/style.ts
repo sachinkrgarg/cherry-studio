@@ -6,7 +6,7 @@ import { type HexColor, isHexColor } from '@renderer/utils/color'
 type ClassValue = string | number | boolean | undefined | null | ClassDictionary | ClassArray
 
 interface ClassDictionary {
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Class values are arbitrary; classNames and clsx only test their truthiness.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Class values are arbitrary; classNames and clsx only test their truthiness.
   [id: string]: unknown
 }
 

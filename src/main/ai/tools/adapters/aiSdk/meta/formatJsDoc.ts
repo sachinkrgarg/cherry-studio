@@ -1,12 +1,11 @@
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Foreign schema keywords stay opaque until their individual fields are checked below.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Foreign schema keywords stay opaque until their individual fields are checked below.
 type PropertySchema = Record<string, unknown>
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- This container check does not establish a schema dialect or validate child values.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- This container check does not establish a schema dialect or validate child values.
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- External JSON Schema type fields can be unions or malformed values; only recognized scalar names produce a concrete JSDoc type.
 function jsonSchemaTypeToJs(schemaType: unknown): string {
   if (typeof schemaType !== 'string') {
     return '*'
@@ -54,7 +53,7 @@ const MAX_NESTING_DEPTH = 5
 
 function appendPropertyParams(
   lines: string[],
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Property entries may be boolean schemas or malformed; inspect each before emitting documentation.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Property entries may be boolean schemas or malformed; inspect each before emitting documentation.
   properties: Record<string, unknown>,
   required: Set<string>,
   prefix: string,
@@ -115,7 +114,6 @@ function appendPropertyParams(
  *
  * This mirrors mcphub's `inspect` output style.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Serialized tool schemas are not deep-validated by their wrappers; verify each consumed field and keep wildcard documentation for supported boolean schemas.
 export function schemaToJSDoc(toolName: string, description: string | undefined, inputSchema: unknown): string {
   const schema = isRecord(inputSchema) ? inputSchema : undefined
 

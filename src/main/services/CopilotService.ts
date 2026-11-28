@@ -75,7 +75,7 @@ const copilotTokenResponseSchema = z.object({ token: z.string().min(1) })
 
 type CopilotTokenResponse = z.infer<typeof copilotTokenResponseSchema>
 
-// oxlint-disable-next-line anti-slop/no-unknown-returns -- Credential-bearing JSON stays untrusted until its endpoint schema parses it; decode errors must omit response-body excerpts.
+// oxlint-disable-next-line quality/no-unknown-returns -- Credential-bearing JSON stays untrusted until its endpoint schema parses it; decode errors must omit response-body excerpts.
 async function readAuthorizationJson(response: Response): Promise<unknown> {
   try {
     return await response.json()

@@ -96,7 +96,7 @@ function rendererSender() {
     send: vi.fn<Electron.WebContents['send']>()
   }) satisfies Pick<Electron.WebContents, 'id' | 'isDestroyed' | 'send'>
   // SAFETY: Real emitter events and typed send/liveness members cover these tests; native window lookup is mocked centrally.
-  // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Node unit tests cannot construct Electron's native WebContents.
+  // oxlint-disable-next-line quality/no-chained-type-assertions -- Node unit tests cannot construct Electron's native WebContents.
   return sender as unknown as Electron.WebContents & typeof sender
 }
 

@@ -4,7 +4,6 @@ import type { FailureFacts } from '@shared/types/errorReporting'
 import { classifyErrorCategory } from '@shared/utils/errorCategory'
 import { hasReportingOwner, markReportingHandled } from '@shared/utils/errorReporting'
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Provider setup and generation catches pass arbitrary failures; classify only validated numeric status and string message fields.
 export function providerFailureFacts(error: unknown): FailureFacts | undefined {
   if (!error || typeof error !== 'object') return
   const status = 'statusCode' in error && typeof error.statusCode === 'number' ? error.statusCode : undefined
@@ -38,11 +37,10 @@ export function providerFailureFacts(error: unknown): FailureFacts | undefined {
 export function logAiFailure(
   logger: Pick<LoggerService, 'error' | 'warn' | 'debug'>,
   message: string,
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- AI execution catches retain the original rejection for sanitized chat context and capture ownership; reporting must not replace it with a fabricated Error.
   error: unknown,
   operation: string,
   failure: FailureFacts,
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Caller diagnostic fields pass through the logger's sanitization boundary; do not claim raw values are already serializable.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Caller diagnostic fields pass through the logger's sanitization boundary; do not claim raw values are already serializable.
   context: Record<string, unknown> = {},
   level: 'error' | 'warn' | 'debug' = 'error'
 ): void {

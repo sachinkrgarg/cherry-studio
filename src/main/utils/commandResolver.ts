@@ -407,7 +407,7 @@ export async function findViaMise(
 
     try {
       if (error !== null && (typeof error === 'object' || typeof error === 'function')) {
-        // oxlint-disable-next-line anti-slop/no-reflect-get -- execFile uses numeric exit statuses and string system codes; only the numeric missing-runtime status is recoverable.
+        // oxlint-disable-next-line quality/no-reflect-get -- execFile uses numeric exit statuses and string system codes; only the numeric missing-runtime status is recoverable.
         runtimeMissing = Reflect.get(error, 'code') === 1
       }
     } catch {

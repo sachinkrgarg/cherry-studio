@@ -401,7 +401,6 @@ function rotationCacheKey(providerId: string): string {
 }
 
 class ProviderService {
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Provider ordering can throw arbitrary values; only the owned missing-provider error is translated before all other failures are rethrown unchanged.
   private rethrowOrderError(error: unknown): never {
     if (
       error instanceof DataApiError &&
@@ -680,7 +679,6 @@ class ProviderService {
       }
 
       if (dto.providerSettings !== undefined) {
-        // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Compatibility: merge patch may remove nested required defaults, and historical JSON is not fully revalidated here.
         updates.providerSettings = applyJsonMergePatch(
           current.providerSettings,
           dto.providerSettings

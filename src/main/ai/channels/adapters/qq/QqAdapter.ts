@@ -421,7 +421,6 @@ class QqAdapter extends ChannelAdapter {
     }
   }
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Gateway JSON needs event-specific validation before connection, reply-window or deduplication state changes.
   private async handleDispatch(eventType: string, data: unknown): Promise<void> {
     switch (eventType) {
       case 'READY': {

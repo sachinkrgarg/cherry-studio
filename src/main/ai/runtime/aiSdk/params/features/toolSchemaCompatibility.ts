@@ -97,7 +97,7 @@ const SCHEMA_VALUES = new Set([
   'else'
 ])
 
-/* oxlint-disable anti-slop/no-unknown-parameters, anti-slop/no-unknown-returns, anti-slop/no-unsafe-dictionary-type -- Schema traversal preserves uninterpreted third-party values; it validates only containers and fields consumed by each rewrite. */
+/* oxlint-disable quality/no-unknown-returns, quality/no-unsafe-dictionary-type -- Schema traversal preserves uninterpreted third-party values; it validates only containers and fields consumed by each rewrite. */
 type SchemaNode = Record<string, unknown>
 
 function isObjectRecord(value: unknown): value is SchemaNode {
@@ -390,7 +390,7 @@ function hasIncompatibleGeminiArray(schema: unknown): boolean {
     return false
   })
 }
-/* oxlint-enable anti-slop/no-unknown-parameters, anti-slop/no-unknown-returns, anti-slop/no-unsafe-dictionary-type */
+/* oxlint-enable quality/no-unknown-returns, quality/no-unsafe-dictionary-type */
 
 function normalizeToolSchemas(params: LanguageModelV3CallOptions, scope: RequestScope): LanguageModelV3CallOptions {
   const tools = params.tools

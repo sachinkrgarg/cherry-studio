@@ -979,7 +979,6 @@ export class ScreenshotOverlayService extends BaseService {
   }
 
   /** Report a capture that failed for any reason other than a missing permission. */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Native capture failures are untyped; the localized dialog must still open when diagnostic text cannot be formatted.
   private async showCaptureFailedDialog(error: unknown): Promise<void> {
     await dialog.showMessageBox({
       type: 'error',

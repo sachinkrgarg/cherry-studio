@@ -26,7 +26,6 @@ const termSchema = z.object({
 
 const escapeCell = (value: string): string => value.replaceAll('|', '\\|').replaceAll('\n', ' ')
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- The repository glossary is read from JSON; validate the envelope and every rendered term before generating Markdown.
 export const generateTerminology = (glossary: unknown): string => {
   const { doNotTranslate, terms: rawTerms } = glossarySchema.parse(glossary)
 

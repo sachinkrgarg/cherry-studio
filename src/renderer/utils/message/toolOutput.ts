@@ -20,7 +20,7 @@ export type ToolMetadata = {
   type?: ToolType
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Tool envelopes and nested metadata are unvalidated; this checks only the container, and consumed metadata fields are narrowed below.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Tool envelopes and nested metadata are unvalidated; this checks only the container, and consumed metadata fields are narrowed below.
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -33,7 +33,6 @@ function isMcpContentArray(value: unknown): value is unknown[] {
   return Array.isArray(value) && value.every(isMcpContentBlock)
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Persisted tool output may be raw or MCP-enveloped; recognize the envelope while preserving the opaque result payload.
 export function extractOutputMetadata(output: unknown) {
   if (!isRecord(output)) return { response: output }
 

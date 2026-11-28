@@ -1,15 +1,14 @@
 import type { TypedProviderOptions } from './types'
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SDK-specific options include opaque fields such as Anthropic fallback thinking/output_config; merging preserves their values without recursively validating them as JSON.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SDK-specific options include opaque fields such as Anthropic fallback thinking/output_config; merging preserves their values without recursively validating them as JSON.
 type ProviderOptionObject = Record<string, unknown>
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Nested SDK option values can be opaque; only distinguish mergeable objects from scalars and arrays here.
 const isPlainObject = (value: unknown): value is ProviderOptionObject => {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function deepMergeObjects(target: ProviderOptionObject, source: ProviderOptionObject): ProviderOptionObject {
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- This merge container preserves opaque SDK values; cloning it does not validate those fields as JSON or a closed shape.
+  // oxlint-disable-next-line quality/no-known-value-widening -- This merge container preserves opaque SDK values; cloning it does not validate those fields as JSON or a closed shape.
   const result: ProviderOptionObject = { ...target }
   Object.entries(source).forEach(([key, value]) => {
     const merged =
@@ -20,7 +19,7 @@ function deepMergeObjects(target: ProviderOptionObject, source: ProviderOptionOb
     Object.defineProperty(result, key, { value: merged, enumerable: true, configurable: true, writable: true })
   })
 
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- Merging preserves opaque nested SDK values; the result does not certify a closed or JSON-only shape.
+  // oxlint-disable-next-line quality/no-known-value-widening -- Merging preserves opaque nested SDK values; the result does not certify a closed or JSON-only shape.
   return result
 }
 

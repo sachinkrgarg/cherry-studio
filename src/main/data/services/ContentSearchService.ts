@@ -32,7 +32,6 @@ type ContentSearchSourceAdapter<T extends ContentSearchSourceType> = {
   search(input: ContentSearchAdapterInput<T>): Extract<ContentSearchGroup, { sourceType: T }>
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Search adapters can reject arbitrary values; normalize at this boundary while retaining validated cursor details and DataApi request context.
 function withSourceContext(sourceType: ContentSearchSourceType, error: unknown) {
   const context = `content search source ${sourceType}`
 

@@ -9,7 +9,6 @@ import { hasReportingOwner } from '@shared/utils/errorReporting'
 /** Lenient JSON serialization with circular-reference safety.
  *  Returns null for absent values so callers can preserve the `string | null`
  *  contract instead of emitting the literal string "null". */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Error extension fields are untrusted until this serializer converts them to IPC-safe values.
 function toSerializable(value: unknown): Serializable {
   if (value == null) return null
   const seen = new WeakSet<object>()
@@ -36,7 +35,6 @@ function toSerializable(value: unknown): Serializable {
 /** Serialize failure identity and selected provider extensions for display.
  * SDK response failures are redacted. Other extensions remain opaque;
  * consumers must validate values before using them. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- AI operations may throw arbitrary values; this boundary normalizes them for IPC without trusting extension fields.
 export function serializeError(error: unknown): SerializedError {
   const ownership: Record<string, Serializable> = hasReportingOwner(error) ? { reportingHandled: true } : {}
 

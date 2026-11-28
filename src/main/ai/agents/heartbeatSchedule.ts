@@ -72,7 +72,7 @@ type HeartbeatJobInputTemplate = {
   reuseRevision: number
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Historical job templates retain arbitrary fields; heartbeat identity and drift checks validate only the fields they consume.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Historical job templates retain arbitrary fields; heartbeat identity and drift checks validate only the fields they consume.
 type TemplateFields = Readonly<Record<string, unknown>>
 
 function isTemplateContainer(value: unknown): value is TemplateFields {
@@ -136,7 +136,6 @@ export function reclaimHeartbeatWorkspacesTx(tx: DbOrTx, deletedSchedules: JobSc
 }
 
 /** True when the error is the (type, name) UNIQUE-conflict from registerJobScheduleTx. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Schedule registration catches include arbitrary failures; recognize only the named conflict and let the caller rethrow every other value unchanged.
 function isScheduleNameConflict(error: unknown): boolean {
   try {
     const prefix = JOB_ERROR_CODES.SCHEDULE_NAME_CONFLICT
@@ -154,7 +153,6 @@ function isScheduleNameConflict(error: unknown): boolean {
 }
 
 /** True when the stored template no longer matches what sync would write. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- JobScheduleSnapshot retains raw persisted jobInputTemplate JSON; compare consumed heartbeat fields without trusting a current-template assertion.
 function templateDrifted(current: unknown, target: HeartbeatJobInputTemplate): boolean {
   if (!isTemplateContainer(current)) return true
   const template = current

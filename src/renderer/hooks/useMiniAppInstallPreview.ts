@@ -29,7 +29,6 @@ export interface InstallDecision {
 
 const logger = loggerService.withContext('useMiniAppInstallPreview')
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Preview and confirm IPC failures are unrestricted; normalize them for superseded-request detection and translated install-error details.
 const errorMessage = (error: unknown): string => {
   try {
     const message = error instanceof Error ? error.message : String(error)

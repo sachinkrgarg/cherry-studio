@@ -14,7 +14,6 @@ interface SessionSendInput {
   message?: string
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Historical and streamed arguments are opaque; only a checked string becomes the message preview.
 function getInput(input: unknown): SessionSendInput {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) return {}
   const message = 'message' in input ? input.message : undefined

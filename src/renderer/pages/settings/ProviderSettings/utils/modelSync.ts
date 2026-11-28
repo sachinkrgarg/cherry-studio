@@ -23,7 +23,7 @@ export class ModelSyncError extends Error {
   constructor(
     message: string,
     public readonly code: ModelSyncErrorCode,
-    // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Diagnostic metadata is caller-owned and carried unchanged with the error, without interpreting its fields.
+    // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Diagnostic metadata is caller-owned and carried unchanged with the error, without interpreting its fields.
     public readonly meta?: Record<string, unknown>
   ) {
     super(message)

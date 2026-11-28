@@ -16,7 +16,7 @@ export function getSentryBuildContext(name: string, version: string, edition: Ap
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Log entries carry arbitrary error/context values; failure facts and selected report tags are validated below.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Log entries carry arbitrary error/context values; failure facts and selected report tags are validated below.
 export function getSentryLogContext(info: Record<string, unknown>) {
   const data = Array.isArray(info.data) ? info.data : []
   const failure = parseFailureFacts(info.failure ?? data.find((item) => item?.failure)?.failure)
@@ -61,7 +61,6 @@ export function sanitizeSentryEvent(event: ErrorEvent): ErrorEvent {
   // SAFETY: The SDK beforeSend producers supply finite numeric fields and closed literals unchanged by text redaction.
   // Sensitive optional/dictionary fields are omitted; the undefined discriminator and opaque SDK metadata bypass JSON projection.
   const sanitized = JSON.parse(
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- JSON serialization supplies arbitrary property and toJSON values; only strings and sensitive key names are interpreted here.
     JSON.stringify(payload, (key, value: unknown) => {
       if (isSensitiveKey(key)) return undefined
 

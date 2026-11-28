@@ -27,7 +27,6 @@ export async function listEntries(dir: string): Promise<Dirent[]> {
  * propagate so callers cannot authorize reclamation with unknown freshness.
  */
 export async function newestMtimeMs(target: string): Promise<number | null> {
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- lstat may reject any value; only a readable ENOENT establishes absence.
   const stats = await fs.lstat(target).catch((error: unknown) => {
     if (getErrorCode(error) === 'ENOENT') return null
     throw error

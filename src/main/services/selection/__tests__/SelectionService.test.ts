@@ -225,7 +225,7 @@ describe('SelectionService toolbar sizing contract', () => {
       showInactive: vi.fn()
     }
     // SAFETY: The geometry fixture implements the toolbar operations consumed here; Electron cannot run in this Node suite.
-    // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Keep the partial native window at its fixture boundary.
+    // oxlint-disable-next-line quality/no-chained-type-assertions -- Keep the partial native window at its fixture boundary.
     svc['toolbarWindow'] = toolbarWindow as unknown as BrowserWindow
     svc.determineToolbarSize(widthCss, 43)
     const show = () => svc['showToolbarAtPosition']({ x: 1278, y: 300 }, 'bottomMiddle', 'com.kangfenmao.CherryStudio')
@@ -303,7 +303,7 @@ describe('SelectionService macOS toolbar', () => {
       showInactive: vi.fn()
     }
     // SAFETY: The fixture supplies native toolbar operations; sizing and positioning run through the real service.
-    // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Electron windows are unavailable in the Node runner.
+    // oxlint-disable-next-line quality/no-chained-type-assertions -- Electron windows are unavailable in the Node runner.
     svc['toolbarWindow'] = toolbarWindow as unknown as BrowserWindow
 
     return { show: svc['showToolbarAtPosition'].bind(svc), toolbarWindow }
@@ -443,7 +443,7 @@ describe('SelectionService macOS action window', () => {
         }
 
         // SAFETY: This fixture records the native show/focus operations exercised by the panel sequence.
-        // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Electron windows are unavailable in the Node runner.
+        // oxlint-disable-next-line quality/no-chained-type-assertions -- Electron windows are unavailable in the Node runner.
         svc['showActionWindow'](actionWindow as unknown as BrowserWindow, fullScreen)
 
         expect(actionWindow.setAlwaysOnTop.mock.calls).toEqual(fullScreen ? [[true]] : [[true], [false]])

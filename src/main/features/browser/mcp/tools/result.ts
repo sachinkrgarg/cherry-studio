@@ -11,7 +11,7 @@ export async function browserResult(
   controller: BrowserController,
   target: TabTarget,
   signal: AbortSignal | undefined,
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Each action owns its raw result fields; add the common envelope without validating or rewriting page values before serialization.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Each action owns its raw result fields; add the common envelope without validating or rewriting page values before serialization.
   action: (session: GuestSession, options: BrowserActionOptions) => Promise<Record<string, unknown>>
 ) {
   try {

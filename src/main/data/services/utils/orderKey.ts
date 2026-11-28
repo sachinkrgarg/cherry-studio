@@ -390,7 +390,7 @@ function dedupMoves(moves: Array<{ id: string; anchor: OrderRequest }>) {
  * Read the primary-key value from a plain row using the Drizzle column's name.
  * Throws if absent — a silent `undefined` pk would cause an unscoped UPDATE.
  */
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Caller-selected row snapshots can contain partial fields; check the named primary key before constructing an update.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Caller-selected row snapshots can contain partial fields; check the named primary key before constructing an update.
 function resolvePkValue(row: Record<string, unknown>, pkColumn: AnyColumn): string {
   const name = pkColumn.name
   const value = row[name]

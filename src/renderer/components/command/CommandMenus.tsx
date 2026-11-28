@@ -130,7 +130,7 @@ type ExtraRenderableMenuItem = Extract<CommandContextMenuExtraItem, { type: 'ite
 function isExtraItemsPromise(
   value: MaybePromise<readonly CommandContextMenuExtraItem[]>
 ): value is PromiseLike<readonly CommandContextMenuExtraItem[]> {
-  // oxlint-disable-next-line anti-slop/no-reflect-get -- Promise resolution reads then directly; a has check would reject get-only Proxy thenables.
+  // oxlint-disable-next-line quality/no-reflect-get -- Promise resolution reads then directly; a has check would reject get-only Proxy thenables.
   return value instanceof Promise || typeof Reflect.get(value, 'then') === 'function'
 }
 

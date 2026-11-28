@@ -325,7 +325,6 @@ function projectSchemaSupportedValue(schema: OpenClawConfigSchemaNode, value: Se
 function pickSchemaSupportedProperties(
   schema: OpenClawConfigSchemaNode,
   basePath: string[],
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Hand-edited openclaw.json provider/model fields reach this projection unvalidated; SerializableSchema rejects non-JSON values.
   value: unknown
 ): Record<string, Serializable> {
   const parsed = SerializableSchema.safeParse(value)
@@ -380,7 +379,7 @@ export interface OpenClawModelConfig {
       range: [number, number] | [number]
     }>
   }
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Hand-edited model extensions remain unvalidated until pickSchemaSupportedProperties checks serialization and CLI schema support.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Hand-edited model extensions remain unvalidated until pickSchemaSupportedProperties checks serialization and CLI schema support.
   [key: string]: unknown
 }
 
@@ -1737,7 +1736,6 @@ export class OpenClawService extends BaseService {
   }
 
   private async resolveSyncConfig(
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Non-IPC service callers can bypass the nominal model ID type; validate the selection before provider/model lookups.
     uniqueModelId: unknown
   ): Promise<{ provider: OpenClawSyncProvider; primaryModel: OpenClawSyncModel }> {
     const parsed = UniqueModelIdSchema.safeParse(uniqueModelId)

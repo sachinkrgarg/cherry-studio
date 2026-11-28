@@ -101,7 +101,6 @@ function survivingHistoryNeighbor<T extends { id: string }>(
   return fallback ? remaining.find((item) => item.id === fallback.id) : remaining[0]
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Permanent history deletion may fail with arbitrary values; recognized trash errors select localized stale/busy guidance.
 function historyPermanentDeleteFailureMessage(err: unknown, translate: (key: string) => string): string {
   if (isTrashTargetNotFoundError(err)) return translate('recycle_bin.delete.stale')
 

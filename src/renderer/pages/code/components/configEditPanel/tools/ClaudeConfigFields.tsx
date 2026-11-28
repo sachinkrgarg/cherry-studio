@@ -102,19 +102,19 @@ export interface ClaudeConfigFieldsProps {
   gatewayModels?: Map<UniqueModelId, Model>
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Raw environment values are preserved during edits; only individual fields used by controls are checked.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Raw environment values are preserved during edits; only individual fields used by controls are checked.
 function getEnv(config: NonNullable<CliConfigWriteArgs['configBlob']>): Record<string, unknown> {
   if (!config || typeof config.env !== 'object' || config.env === null) {
     return {}
   }
 
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- SAFETY: The object container is checked above; no claim is made about the values it contains.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- SAFETY: The object container is checked above; no claim is made about the values it contains.
   return config.env as Record<string, unknown>
 }
 
 function getPermissions(config: NonNullable<CliConfigWriteArgs['configBlob']>): { defaultMode?: unknown } {
   if (!config || typeof config.permissions !== 'object' || config.permissions === null) {
-    // oxlint-disable-next-line anti-slop/no-known-value-widening -- Missing permission objects stay empty; defaultMode remains unvalidated until controls inspect it.
+    // oxlint-disable-next-line quality/no-known-value-widening -- Missing permission objects stay empty; defaultMode remains unvalidated until controls inspect it.
     return {}
   }
 

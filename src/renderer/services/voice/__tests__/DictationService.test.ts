@@ -58,7 +58,7 @@ function operation<T>(sessionId: string, requestId: string, result: Promise<T>) 
 function recordingStream(tracks: Pick<MediaStreamTrack, 'stop'>[]): MediaStream {
   const stream = { getTracks: () => tracks }
   // SAFETY: Fixtures provide track stopping; DictationService installs onended and uses the injected recorder.
-  // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- The DOM test environment cannot construct native microphone MediaStreams.
+  // oxlint-disable-next-line quality/no-chained-type-assertions -- The DOM test environment cannot construct native microphone MediaStreams.
   return stream as unknown as MediaStream
 }
 
@@ -227,7 +227,7 @@ describe('DictationService recording lifecycle', () => {
       window.api = {
         ...previousApi,
         // SAFETY: This legacy IPC fixture injects absent/invalid recognition snapshots and push races.
-        // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Generic preload typing cannot express malformed wire responses for one preference key.
+        // oxlint-disable-next-line quality/no-chained-type-assertions -- Generic preload typing cannot express malformed wire responses for one preference key.
         preference: {
           ...previousApi.preference,
           get,
@@ -291,7 +291,7 @@ describe('DictationService recording lifecycle', () => {
     window.api = {
       ...previousApi,
       // SAFETY: This legacy IPC fixture injects absent/invalid recognition snapshots and push races.
-      // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Generic preload typing cannot express malformed wire responses for one preference key.
+      // oxlint-disable-next-line quality/no-chained-type-assertions -- Generic preload typing cannot express malformed wire responses for one preference key.
       preference: {
         ...previousApi.preference,
         get,
@@ -352,7 +352,7 @@ describe('DictationService recording lifecycle', () => {
     window.api = {
       ...previousApi,
       // SAFETY: This legacy IPC fixture injects absent/invalid recognition snapshots and push races.
-      // oxlint-disable-next-line anti-slop/no-chained-type-assertions -- Generic preload typing cannot express malformed wire responses for one preference key.
+      // oxlint-disable-next-line quality/no-chained-type-assertions -- Generic preload typing cannot express malformed wire responses for one preference key.
       preference: {
         ...previousApi.preference,
         get,

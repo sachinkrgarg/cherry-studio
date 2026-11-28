@@ -59,7 +59,7 @@ export interface AiRequestContext<TParams = unknown, TResult = unknown> {
 
   middlewares?: LanguageModelMiddleware[]
 
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Third-party plugins own undeclared context fields; retain arbitrary values and require narrowing before use.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Third-party plugins own undeclared context fields; retain arbitrary values and require narrowing before use.
   [key: string]: unknown
 }
 
@@ -95,7 +95,6 @@ export interface AiPlugin<TParams = unknown, TResult = unknown> {
 
   onRequestEnd?: (context: AiRequestContext<TParams, TResult>, result: TResult) => void | Promise<void>
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- An executor can reject with a non-Error value; hooks must narrow the original rejection before reading its fields.
   onError?: (error: unknown, context: AiRequestContext<TParams, TResult>) => void | Promise<void>
 
   // 【Stream】流处理 - 直接使用 AI SDK

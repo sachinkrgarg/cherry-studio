@@ -363,7 +363,6 @@ export function goalCounts(
 
 const goalEntry = (value: GoalSnapshot): HistoryEntry => ({
   kind: 'record',
-  // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- This local goalCounts projection never persists or exposes entry IDs; usage/progress folds consume only record order and content.
   id: '' as ItemId,
   record: { type: 'goal', value }
 })

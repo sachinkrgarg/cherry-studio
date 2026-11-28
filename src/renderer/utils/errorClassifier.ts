@@ -4,10 +4,9 @@ import { classifyErrorCategory, type ErrorCategory, isErrorCategory } from '@sha
 
 export type { ErrorCategory } from '@shared/utils/errorCategory'
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Nested provider failures are partial and may retain native extensions; classification checks only selected fields.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Nested provider failures are partial and may retain native extensions; classification checks only selected fields.
 type RawErrorSource = Readonly<Record<string, unknown>>
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Nested failures may be primitive or partial; establish only a non-array object before field reads.
 function isRawErrorSource(value: unknown): value is RawErrorSource {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -113,7 +112,6 @@ function unwrapNestedErrors(error: RawErrorSource): RawErrorSource[] {
 }
 
 /** `statusCode` or `status`, numeric or a numeric string. Unparseable values count as absent. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Native and partial serialized failures carry untrusted status fields; validate only the consumed scalars.
 function readStructuredStatus(value: unknown): number | undefined {
   if (!isRawErrorSource(value)) return undefined
   const status = value.statusCode ?? value.status

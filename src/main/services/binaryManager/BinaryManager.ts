@@ -1558,7 +1558,6 @@ export class BinaryManager extends BaseService {
 
       if (!Array.isArray(parsed)) return null
 
-      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- mise bin-paths JSON leaves each array item unvalidated; only executable names are consumed here.
       return parsed.flatMap((entry: unknown) =>
         entry !== null && typeof entry === 'object' && 'name' in entry && typeof entry.name === 'string'
           ? [entry.name]
@@ -3050,7 +3049,6 @@ export class BinaryManager extends BaseService {
    * drops every other field by rebuilding the object. Grammar is validated by the
    * caller. Returns null when the entry cannot be a definition at all.
    */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Persisted custom-tool entries may be legacy or malformed; reconstruct only checked fields before the caller validates their grammar.
   private reconstructCustomDefinition(entry: unknown): CustomToolDefinition | null {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null
     const name = 'name' in entry ? entry.name : undefined
@@ -3071,7 +3069,6 @@ export class BinaryManager extends BaseService {
   }
 
   /** A label for a skipped raw entry that never carried a usable name. */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Skipped registry entries have not passed reconstruction; use only a verified string name for their diagnostic label.
   private describeSkipped(entry: unknown): string {
     if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
       const name = 'name' in entry ? entry.name : undefined

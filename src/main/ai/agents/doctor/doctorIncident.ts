@@ -64,7 +64,6 @@ export function truncateText(text: string, limit: number): string {
 }
 
 /** Redacts secrets, then neutralizes prompt-boundary tricks in every string. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Incident errors, conversation evidence, logs and native transcripts have different shapes; redact all values before neutralizing every model-bound string.
 export function untrustedForModel(value: unknown): Serializable {
   const walk = (val: Serializable): Serializable => {
     if (typeof val === 'string') return defangSystemReminderTags(sanitizeUntrustedText(val))
@@ -103,9 +102,9 @@ export function readIncidentMessage(incident: DoctorAgentIncident): IncidentMess
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Stored error extensions are unvalidated; selected fields remain opaque until model-bound redaction.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Stored error extensions are unvalidated; selected fields remain opaque until model-bound redaction.
 function projectError(data: Record<string, unknown>) {
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Projection limits field names but does not establish types for cause and provider extensions.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Projection limits field names but does not establish types for cause and provider extensions.
   const projected: Partial<Record<(typeof ERROR_FIELDS)[number], unknown>> & {
     responseBody?: string
     attempts?: Array<{ statusCode: unknown; message: string | undefined }>
@@ -118,7 +117,6 @@ function projectError(data: Record<string, unknown>) {
   if (typeof data.responseBody === 'string') projected.responseBody = truncateText(data.responseBody, BODY_LIMIT)
 
   if (Array.isArray(data.errors)) {
-    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Stored retry arrays may contain arbitrary values; only two checked fields reach the redacted projection.
     projected.attempts = data.errors.map((attempt: unknown) => {
       if (typeof attempt !== 'object' || attempt === null) return { statusCode: undefined, message: undefined }
       const statusCode = 'statusCode' in attempt ? attempt.statusCode : undefined
@@ -326,12 +324,12 @@ export function incidentLogs(incident: DoctorAgentIncident, limit: number): Seri
   return untrustedForModel({ count: matches.length, entries })
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters, anti-slop/no-unsafe-dictionary-type -- Stored request values remain opaque until redaction; this projection only bounds content and selected fields.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Stored request values remain opaque until redaction; this projection only bounds content and selected fields.
 function requestShape(body: unknown): Record<string, unknown> | undefined {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) return undefined
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type, anti-slop/no-known-value-widening -- This summary combines runtime content keys with raw parameters; model-bound redaction owns its output contract.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type, quality/no-known-value-widening -- This summary combines runtime content keys with raw parameters; model-bound redaction owns its output contract.
   const shape: Record<string, unknown> = { keys: Object.keys(body) }
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Measuring JSON length does not parse or validate the retained raw parameter values.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Measuring JSON length does not parse or validate the retained raw parameter values.
   const params: Record<string, unknown> = {}
 
   for (const [key, value] of Object.entries(body)) {
@@ -378,7 +376,6 @@ function requestShape(body: unknown): Record<string, unknown> | undefined {
   return shape
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Historical data-error.url is untyped alongside the current route URL; accept only valid strings when comparing request origins.
 function originOf(url: unknown): string | undefined {
   try {
     return typeof url === 'string' ? new URL(url).origin : undefined

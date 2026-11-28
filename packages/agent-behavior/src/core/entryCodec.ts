@@ -30,10 +30,9 @@ export type RawEntry = {
   readonly text?: string
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Native extension records contain unvalidated values; individual decoders check only the fields they consume.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Native extension records contain unvalidated values; individual decoders check only the fields they consume.
 type RawFields = { readonly [field: string]: unknown }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Recognize an object container from native extension data without claiming its values are JSON.
 const isRawFields = (value: unknown): value is RawFields =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -72,20 +71,13 @@ const STOP_CAUSES: Members<TurnStop['cause']> = {
   'goal-withdraw': true
 }
 
-const isMember = <T extends string>(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- A native record field must be a string member before it becomes a fact's discriminant.
-  value: unknown,
-  members: Members<T>
-): value is T => typeof value === 'string' && Object.hasOwn(members, value)
+const isMember = <T extends string>(value: unknown, members: Members<T>): value is T =>
+  typeof value === 'string' && Object.hasOwn(members, value)
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Historical record fields are unvalidated; absent and null goal ownership remain compatible with stored entries.
 const optionalGoalId = (value: unknown): boolean => value === undefined || value === null || typeof value === 'string'
 
-const isOptionalMember = <T extends string>(
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Optional native discriminants allow absence but must otherwise pass the same membership check.
-  value: unknown,
-  members: Members<T>
-): value is T | undefined => value === undefined || isMember(value, members)
+const isOptionalMember = <T extends string>(value: unknown, members: Members<T>): value is T | undefined =>
+  value === undefined || isMember(value, members)
 
 const withKey = (fields: Fields, key: string | undefined): Fields => (key === undefined ? fields : { ...fields, key })
 
@@ -172,7 +164,7 @@ function decodeRecord(kind: string, f: RawFields): PolicyRecord | undefined {
           ? f.cleared === true && typeof f.at === 'number'
           : isMember(f.phase, GOAL_PHASES) && typeof f.armed === 'boolean'
 
-      return valid ? { type: 'goal', value: f as GoalSnapshot | GoalCleared } : undefined // oxlint-disable-line anti-slop/require-safety-comment-for-type-assertion -- Historical snapshots retain unchecked fields under the documented compatibility contract.
+      return valid ? { type: 'goal', value: f as GoalSnapshot | GoalCleared } : undefined
     }
 
     case ENTRY_KINDS.goalNotice:
@@ -188,7 +180,7 @@ function decodeRecord(kind: string, f: RawFields): PolicyRecord | undefined {
         isMember(f.status, RUN_STATUSES) &&
         isOptionalMember(f.outcome, OUTCOMES) &&
         isOptionalMember(f.stoppedBy, STOPPERS)
-        ? { type: 'subagent-run', value: f as SubagentRunRecord } // oxlint-disable-line anti-slop/require-safety-comment-for-type-assertion -- Historical runs check compatibility fields; remaining fields rely on native writers.
+        ? { type: 'subagent-run', value: f as SubagentRunRecord }
         : undefined
     case ENTRY_KINDS.subagentOrigin:
       // SAFETY: All four fields required by SubagentOrigin pass the scalar checks before this branch is selected.
@@ -220,13 +212,13 @@ function decodeRecord(kind: string, f: RawFields): PolicyRecord | undefined {
         (f.goalRoundId === undefined || typeof f.goalRoundId === 'string') &&
         typeof f.digest === 'string' &&
         typeof f.withdrawn === 'boolean'
-        ? { type: 'subagent-steer', value: f as SubagentSteer } // oxlint-disable-line anti-slop/require-safety-comment-for-type-assertion -- Legacy session IDs remain stored strings; compatibility decoding does not revalidate ThreadId branding.
+        ? { type: 'subagent-steer', value: f as SubagentSteer }
         : undefined
     case ENTRY_KINDS.subagentUserStop:
       return typeof f.sessionId === 'string' &&
         typeof f.at === 'number' &&
         (f.run === undefined || typeof f.run === 'number')
-        ? { type: 'subagent-user-stop', value: f as SubagentUserStop } // oxlint-disable-line anti-slop/require-safety-comment-for-type-assertion -- Legacy session IDs remain stored strings; compatibility decoding does not revalidate ThreadId branding.
+        ? { type: 'subagent-user-stop', value: f as SubagentUserStop }
         : undefined
     default:
       return undefined
@@ -260,7 +252,6 @@ function decodeMarker(kind: string, f: RawFields): MarkerFact | undefined {
 }
 
 /** Keeps what a notification delivers today; the per-run `usage` older entries carry is dropped (R3). */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- A native notification's run list is opaque until its array and consumed member fields are checked.
 function decodeRuns(list: unknown): DeliveredRun[] | undefined {
   if (!Array.isArray(list)) return undefined
   const runs: DeliveredRun[] = []
@@ -273,7 +264,6 @@ function decodeRuns(list: unknown): DeliveredRun[] | undefined {
 
     if (!isOptionalMember(stoppedBy, STOPPERS)) return undefined
 
-    // oxlint-disable-next-line anti-slop/require-safety-comment-for-type-assertion -- Compatibility notifications preserve stored session IDs without revalidating ThreadId branding.
     const delivered = { sessionId: sessionId as ThreadId, run, outcome }
     runs.push(stoppedBy === undefined ? delivered : { ...delivered, stoppedBy })
   }

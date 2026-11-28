@@ -187,7 +187,6 @@ export class PiMessageMetadata {
   }
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Native Pi events and saved tool outputs have no validated result type; only claim the consumed content envelope.
 function hasToolContent(result: unknown): result is z.infer<typeof toolContentSchema> {
   return toolContentSchema.safeParse(result).success
 }

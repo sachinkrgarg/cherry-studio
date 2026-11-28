@@ -80,7 +80,6 @@ function taskRunSessionId(job: JobSnapshot): string | null {
   return typeof saved === 'string' ? saved : typeof legacy === 'string' ? legacy : null
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- JobScheduleSnapshot.jobInputTemplate is untyped handler-specific JSON; check task fields and parse workspace before projecting a task.
 function normalizeAgentTaskTemplate(value: unknown): AgentTaskJobInputTemplate | null {
   if (typeof value !== 'object' || value === null) return null
 
@@ -117,7 +116,7 @@ const TASK_REUSE_METADATA_KEY = 'reuse'
 const CIRCUIT_BREAKER_PAUSED_KEY = 'circuitBreakerPaused'
 
 /** A JSON column can legally hold an array or a primitive; both would spread into garbage. */
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Stored task inputs, outputs and metadata are handler-specific; this checks the container before field-level validation.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Stored task inputs, outputs and metadata are handler-specific; this checks the container before field-level validation.
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -127,13 +126,11 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
  * config-driven convergence (heartbeat sync) can tell "paused by the breaker"
  * apart from plain drift and must not silently re-arm it.
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Schedule metadata is read directly from its JSON column; accept the breaker marker only from a record with the literal true value.
 export function isCircuitBreakerPaused(metadata: unknown): boolean {
   return isPlainRecord(metadata) && metadata[CIRCUIT_BREAKER_PAUSED_KEY] === true
 }
 
 /** Same merge discipline as writeTaskSessionReuse — the column replaces wholesale. */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Snapshot metadata comes directly from stored JSON; discard primitive/array containers instead of spreading them into replacement metadata.
 export function writeCircuitBreakerPaused(metadata: unknown, paused: boolean): JobScheduleSnapshot['metadata'] {
   if (!isPlainRecord(metadata)) return { [CIRCUIT_BREAKER_PAUSED_KEY]: paused }
   const next = { ...metadata }
@@ -142,7 +139,7 @@ export function writeCircuitBreakerPaused(metadata: unknown, paused: boolean): J
   return next
 }
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Only workspace identity is parsed; the rest of the stored template must remain intact when its workspace is reset.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Only workspace identity is parsed; the rest of the stored template must remain intact when its workspace is reset.
 function referencesWorkspace(value: unknown, workspaceId: string): value is Record<string, unknown> {
   if (!isPlainRecord(value)) return false
   const workspace = AgentSessionWorkspaceSourceSchema.safeParse(value.workspace)
@@ -153,7 +150,7 @@ function referencesWorkspace(value: unknown, workspaceId: string): value is Reco
 }
 
 function findWorkspaceScheduleReferences(schedules: JobScheduleSnapshot[], workspaceId: string) {
-  // oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- Referenced templates retain unvalidated handler fields; workspace deletion replaces only their validated workspace reference.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- Referenced templates retain unvalidated handler fields; workspace deletion replaces only their validated workspace reference.
   const references: Array<{ schedule: JobScheduleSnapshot; template: Record<string, unknown> }> = []
 
   for (const schedule of schedules) {
@@ -165,7 +162,6 @@ function findWorkspaceScheduleReferences(schedules: JobScheduleSnapshot[], works
   return references
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Schedule metadata, queued job inputs and legacy templates supply raw reuse epochs; reject missing or malformed revisions as zero.
 export function normalizeTaskSessionReuseRevision(value: unknown): number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : 0
 }
@@ -188,7 +184,7 @@ export function writeTaskSessionReuse(
   metadata: JobScheduleSnapshot['metadata'] | undefined,
   reuse: TaskSessionReuse
 ): JobScheduleSnapshot['metadata'] {
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- Historical SQLite metadata can hold non-object JSON despite the snapshot type; do not spread those values.
+  // oxlint-disable-next-line quality/no-known-value-widening -- Historical SQLite metadata can hold non-object JSON despite the snapshot type; do not spread those values.
   if (!isPlainRecord(metadata)) return { [TASK_REUSE_METADATA_KEY]: reuse }
   const next = { ...metadata }
   next[TASK_REUSE_METADATA_KEY] = reuse
