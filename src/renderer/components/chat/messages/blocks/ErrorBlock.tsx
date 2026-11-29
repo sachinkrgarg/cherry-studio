@@ -79,7 +79,7 @@ const ErrorMessage: React.FC<{ error: Props['error']; category: ErrorCategory }>
             provider: navigateToRoute ? (
               <button
                 type="button"
-                className="cursor-pointer text-link hover:underline focus-visible:underline focus-visible:outline-none"
+                className="cursor-pointer rounded-sm text-link hover:underline focus-visible:underline"
                 onClick={(event) => {
                   event.stopPropagation()
                   void navigateToRoute({ path: '/settings/provider', query: { id: providerId } })
@@ -274,7 +274,7 @@ const MessageErrorInfo: React.FC<{
       {canRemoveErrorPart && (
         <button
           type="button"
-          className="absolute top-2 right-2 flex h-5.5 w-5.5 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted-foreground opacity-0 transition-all duration-150"
+          className="absolute top-2 right-2 flex h-5.5 w-5.5 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted-foreground opacity-0 transition-all duration-150 focus-visible:opacity-100"
           onClick={onRemoveErrorPart}
           aria-label="close"
           title={t('common.close')}>
